@@ -1,0 +1,81 @@
+// Three-dimensional noise keeps weather continuous across the cube faces.
+float proxyHash(float3 p)
+{
+    p = frac(p * .1031);
+    p += dot(p, p.yzx + 33.33);
+    return frac((p.x + p.y) * p.z);
+}
+
+float proxyNoise(float3 p)
+{
+    float3 i = floor(p);
+    float3 f = frac(p);
+    f = f * f * (3. - 2. * f);
+    return lerp(
+        lerp(lerp(proxyHash(i), proxyHash(i + float3(1,0,0)), f.x),
+             lerp(proxyHash(i + float3(0,1,0)), proxyHash(i + float3(1,1,0)), f.x), f.y),
+        lerp(lerp(proxyHash(i + float3(0,0,1)), proxyHash(i + float3(1,0,1)), f.x),
+             lerp(proxyHash(i + float3(0,1,1)), proxyHash(i + float3(1,1,1)), f.x), f.y), f.z);
+}
+
+float3 weatherRotate(float3 n, float angle)
+{
+    float s = sin(angle), c = cos(angle);
+    return float3(c * n.x - s * n.y, s * n.x + c * n.y, n.z);
+}
+
+float weatherCover(float3 n, float seconds, float period, float kind)
+{
+    float phase = seconds / max(period, 1.) * 6.2831853;
+    float polar = abs(n.z);
+    // Latitude-dependent advection stretches fronts without a longitude seam.
+    float3 p = weatherRotate(n, -phase * (.53 + .47 * (1. - polar * polar)));
+    float broad = proxyNoise(p * 4.8 + float3(8.7, 2.6, 4.8) * (1. + kind));
+    float3 band = p * float3(6.5, 6.5, 19.) + broad * 2.5 + 12.3 * kind;
+    float front = broad * .63 + proxyNoise(band) * .37;
+    if (kind < .5) return smoothstep(.535, .745, front) * (.58 + .42 * (1. - polar));
+    if (kind < 1.5) return smoothstep(.49, .76, front) * (.62 + .38 * (1. - polar));
+    if (kind < 2.5) return smoothstep(.54, .735, front + .11 * polar);
+
+    // Intermittent, advected ash over sparse, fixed source regions.
+    float region = proxyNoise(n * 5.2 + float3(12.9, 21.4, 2.6));
+    return smoothstep(.64, .79, front) * smoothstep(.56, .77, region);
+}
+
+float3 weatherTint(float kind)
+{
+    if (kind < .5) return float3(.45, .405, .34);
+    if (kind < 1.5) return float3(.55, .37, .22);
+    if (kind < 2.5) return float3(.68, .76, .84);
+    return float3(.34, .30, .24);
+}
+
+float3 weatherOverSurface(float3 surface, float3 n, float3 view, float3 sun, float4 weather, float seconds)
+{
+    if (weather.x <= 0.) return surface;
+    float viewMu = max(dot(n, view), .05);
+    float shift = weather.w / (viewMu + sqrt(max(2. * weather.w, 0.)));
+    float3 layer = normalize(n + view * shift);
+    float cloud = weatherCover(layer, seconds, weather.y, weather.z);
+    float coverage = 1. - exp(-weather.x * cloud / (viewMu + .22));
+    float light = dot(layer, sun);
+    float daylight = smoothstep(-.07, .09, light);
+    float3 scattered = weatherTint(weather.z) * (.13 + .87 * max(light, 0.)) * daylight;
+    return lerp(surface, scattered, coverage);
+}
+
+float3 weatherAtLimb(float3 origin, float3 ray, float distance, float3 sun, float4 weather, float seconds)
+{
+    if (weather.x <= 0.) return float3(0,0,0);
+    float nearest = clamp(-dot(origin, ray), 0., distance);
+    float3 p = origin + ray * nearest;
+    float height = length(p) - 1.;
+    // Tangent rays only. The opaque pass handles on-disc extinction.
+    if (height <= 0. || height >= weather.w * 1.25) return float3(0,0,0);
+    float envelope = smoothstep(0., weather.w * .34, height)
+        * (1. - smoothstep(weather.w * .66, weather.w * 1.25, height));
+    float3 direction = normalize(p);
+    float density = weatherCover(direction, seconds, weather.y, weather.z);
+    float lit = smoothstep(-.10, .17, dot(direction, sun));
+    return weatherTint(weather.z) * (.34 * weather.x * density * envelope * lit);
+}

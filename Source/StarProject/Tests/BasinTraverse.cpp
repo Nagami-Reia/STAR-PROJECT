@@ -115,7 +115,8 @@ bool FBasinTraverse::RunTest(const FString&)
     if (!TestNotNull(TEXT("Volume and shadow material"),Cloud ? Cloud->GetMaterial() : nullptr)) return false;
     TestTrue(TEXT("Uses authored volume"),Cloud->GetMaterial()->GetPathName().Contains(TEXT("M_BasinCloud")));
     TestTrue(TEXT("Casts cloud shadows on terrain"),Star->Sunlight->bCastCloudShadows && Star->Sunlight->CloudShadowOnSurfaceStrength>0);
-    TestTrue(TEXT("3 to 7 km above datum"),Cloud->LayerBottomAltitude==5.f && Cloud->LayerHeight==4.f);
+    TestTrue(TEXT("Volume spans low drifting dust and the higher veil"),
+        FMath::IsNearlyEqual(Cloud->LayerBottomAltitude, 1.55f) && FMath::IsNearlyEqual(Cloud->LayerHeight, 8.45f));
     ADD_LATENT_AUTOMATION_COMMAND(FCloudRoute(this,World->GetFirstPlayerController(),*Planet));
     return true;
 }

@@ -1,4 +1,5 @@
 #include "SurveyWorld.h"
+#include "PlanetProxyComponent.h"
 #include "SurveyAtmosphereModel.h"
 #include "SurveyTerrain.h"
 #include "Components/DirectionalLightComponent.h"
@@ -10,6 +11,9 @@
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "ProceduralMeshComponent.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -68,14 +72,29 @@ ASurveyPlanet::ASurveyPlanet()
 }
 void ASurveyPlanet::ConfigureAtmosphere()
 {
-    const auto& Planet = SurveyAtmosphere::GetPlanet(0);
+    const auto* Profile = PlanetOrbit::FindProfile(FName(TEXT("meridian")));
+    check(Profile);
+    const auto& Planet = *PlanetOrbit::FindOptics(*Profile);
     // The native renderer uses one spherical density profile. Sample at the
     // latitude whose sin² is the area mean, and put its floor below the basins.
     constexpr double BasinAllowanceKm = 2.;
     const auto Optics = SurveyAtmosphere::SampleOptics(Planet, -1000. * BasinAllowanceKm, DustOpticalDepth);
-    // Cloud altitude is relative to the atmosphere floor, 2 km below datum.
-    Clouds->SetLayerBottomAltitude(BasinAllowanceKm + 3.);
-    Clouds->SetLayerHeight(4.f);
+    // The shared volume contains a low dust layer and a higher suspended veil.
+    Clouds->SetLayerBottomAltitude(BasinAllowanceKm - .45);
+    Clouds->SetLayerHeight(8.45f);
+    if (!CloudWeatherMaterial && Clouds->GetMaterial())
+    {
+        CloudWeatherMaterial = UMaterialInstanceDynamic::Create(Clouds->GetMaterial(), this, TEXT("M_BasinCloud_Weather"));
+        Clouds->SetMaterial(CloudWeatherMaterial);
+    }
+    if (CloudWeatherMaterial)
+    {
+        const FVector Center = GetActorLocation();
+        CloudWeatherMaterial->SetVectorParameterValue(TEXT("PlanetCenterCm"), FLinearColor(Center.X, Center.Y, Center.Z));
+        CloudWeatherMaterial->SetScalarParameterValue(TEXT("PlanetRadiusKm"), Planet.RadiusKm);
+        CloudWeatherMaterial->SetVectorParameterValue(TEXT("Weather"), FLinearColor(
+            Profile->WeatherOpticalDepth, Profile->WeatherDriftPeriodS, Profile->MockStyle, Profile->WeatherLayerM * .001f));
+    }
     Clouds->SetTracingStartMaxDistance(6500.f);
     Clouds->SetTracingMaxDistance(340.f);
     Clouds->SetbUsePerSampleAtmosphericLightTransmittance(true);
@@ -84,7 +103,8 @@ void ASurveyPlanet::ConfigureAtmosphere()
     Atmosphere->SetBottomRadius(Planet.RadiusKm - BasinAllowanceKm);
     Atmosphere->SetAtmosphereHeight(8. * Optics.GasHeightKm + BasinAllowanceKm);
     Atmosphere->SetRayleighExponentialDistribution(Optics.GasHeightKm);
-    Atmosphere->SetRayleighScattering(FLinearColor(Optics.Red, Optics.Green, Optics.Blue));
+    Atmosphere->SetRayleighScattering(PlanetOrbit::BalanceRayleigh(
+        FLinearColor(Optics.Red, Optics.Green, Optics.Blue), Profile->RayleighChroma));
     Atmosphere->SetRayleighScatteringScale(1.f);
     Atmosphere->SetMieExponentialDistribution(Optics.DustHeightKm);
     Atmosphere->SetMieScattering(FLinearColor(.98f, .95f, .87f));
@@ -93,7 +113,7 @@ void ASurveyPlanet::ConfigureAtmosphere()
     Atmosphere->SetMieAbsorptionScale(.07 * Optics.DustExtinction);
     Atmosphere->SetMieAnisotropy(.76f);
     Atmosphere->SetOtherAbsorptionScale(0.f); // No prescribed ozone layer.
-    Atmosphere->SetGroundAlbedo(FColor(111, 91, 76));
+    Atmosphere->SetGroundAlbedo(FColor(109, 103, 91));
 }
 void ASurveyPlanet::BuildTerrain()
 {
@@ -125,13 +145,8 @@ void ASurveyPlanet::BuildTerrain()
             {
                 const FVector P=SurveyTerrain::Vertex(Face,Col*TileCells+X,Row*TileCells+Y);
                 const FVector Radial=P.GetSafeNormal(), Normal=SurveyTerrain::Normal(Radial);
-                const double Height=P.Size()-SurveyTerrain::MeanRadius;
-                const float Elevation=FMath::SmoothStep(-1150.,3100.,Height);
-                const float Slope=FMath::SmoothStep(.02,.36,1.-FVector::DotProduct(Radial,Normal));
-                FLinearColor Base=FMath::Lerp(FLinearColor(.16f,.075f,.039f),FLinearColor(.34f,.28f,.22f),Elevation);
-                Base=FMath::Lerp(Base,FLinearColor(.088f,.082f,.079f),Slope);
-                const float Band=1.f+.09f*FMath::Sin(Height*.009+Radial.Z*11.);
-                C.Add(Base*Band); V.Add(P-Origin); N.Add(Normal);
+                C.Add(PlanetOrbit::MeridianAlbedo(Radial, Normal, (P.Size()-SurveyTerrain::MeanRadius)*.01));
+                V.Add(P-Origin); N.Add(Normal);
             }
         for(int J:SourceIndices) { FarV.Add(V[J]); FarN.Add(N[J]); FarC.Add(C[J]); }
         auto* Tile=Tiles[I].Get();
@@ -264,6 +279,47 @@ void ASurveyStar::BeginPlay()
     DistantStars->CreateMeshSection_LinearColor(0,Vertices,Indices,{},{},{},{},false);
     Sunlight->SetAtmosphereSunLight(true);
     Sunlight->SetAtmosphereSunDiskColorScale(FLinearColor::Black);
+    BuildOrbitProxies();
+}
+
+void ASurveyStar::BuildOrbitProxies()
+{
+    const bool bGallery = FParse::Param(FCommandLine::Get(), TEXT("OrbitProxyGallery"));
+    ASurveyPlanet* Meridian = nullptr;
+    for (TActorIterator<ASurveyPlanet> It(GetWorld()); It; ++It)
+    {
+        Meridian = *It;
+        break;
+    }
+    const FVector OriginCm = Meridian ? Meridian->GetActorLocation() : FVector::ZeroVector;
+    for (const auto& Profile : PlanetOrbit::Profiles())
+    {
+        const bool bMeridian = Profile.BodyId == FName(TEXT("meridian"));
+        if (bMeridian && !bGallery) continue;
+        const FString Id = Profile.BodyId.ToString();
+        auto* Surface = NewObject<UPlanetProxyComponent>(this, FName(*(Id + TEXT("_OrbitSurface"))));
+        auto* Shell = NewObject<UPlanetProxyComponent>(this, FName(*(Id + TEXT("_OrbitAtmosphere"))));
+        if (!Surface->Initialize(Profile, false) || !Shell->Initialize(Profile, true))
+        {
+            Surface->DestroyComponent();
+            Shell->DestroyComponent();
+            UE_LOG(LogTemp, Warning, TEXT("Orbit proxy unavailable for %s; generate the Orbit materials before cooking."), *Id);
+            continue;
+        }
+        for (auto* Component : {Surface, Shell})
+        {
+            AddInstanceComponent(Component);
+            Component->SetWorldLocation(OriginCm + Profile.DemoCenterM * 100.);
+            Component->UpdateIllumination(GetActorLocation());
+            Component->RegisterComponent();
+        }
+        if (bMeridian && Meridian)
+        {
+            Meridian->SetActorHiddenInGame(true);
+            Meridian->Atmosphere->SetVisibility(false);
+            Meridian->Clouds->SetVisibility(false);
+        }
+    }
 }
 void ASurveyStar::OnConstruction(const FTransform& Transform)
 {

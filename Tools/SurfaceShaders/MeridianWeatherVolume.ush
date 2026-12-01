@@ -1,0 +1,18 @@
+float meridianWeatherDensity(float3 km, float radiusKm, float4 weather, float seconds)
+{
+    float h = length(km) - radiusKm;
+    float veilAltitude = weather.w;
+    float veil = smoothstep(veilAltitude - 3.2, veilAltitude - 1.4, h)
+        * (1. - smoothstep(veilAltitude + .7, veilAltitude + 3., h));
+    float groundDust = smoothstep(-.43,-.20,h) * (1. - smoothstep(.08,.62,h));
+    if (max(veil, groundDust) <= 0.) return 0.;
+
+    float cover = weatherCover(normalize(km), seconds, weather.y, weather.z);
+    float3 q = km + float3(-.016,.006,.002) * seconds;
+    float meso = proxyNoise(q * .10 + float3(5.2,8.1,2.7));
+    float ribbons = proxyNoise(q * float3(.28,.28,1.15) + 11.7);
+    float airflow = smoothstep(.37,.68,meso * .68 + ribbons * .32);
+    float high = veil * airflow * (.17 + .83 * cover) * .00020;
+    float low = groundDust * smoothstep(.48,.72,meso) * (.12 + .88 * cover) * .00054;
+    return (high + low) * weather.x;
+}

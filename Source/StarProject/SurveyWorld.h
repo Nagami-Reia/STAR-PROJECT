@@ -8,6 +8,7 @@ class UDirectionalLightComponent;
 class USkyAtmosphereComponent;
 class UVolumetricCloudComponent;
 class UStaticMeshComponent;
+class UMaterialInstanceDynamic;
 
 // Fixed fine boundaries on both LODs keep neighbouring tiles watertight.
 UCLASS()
@@ -30,6 +31,7 @@ public:
 private:
     UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Tiles;
     UPROPERTY() TObjectPtr<UMaterialInterface> Rock;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CloudWeatherMaterial;
     void BuildTerrain();
     void ConfigureAtmosphere();
 };
@@ -50,4 +52,5 @@ public:
 private:
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> DistantStars;
     UPROPERTY() TObjectPtr<UMaterialInterface> LegacySkyMaterial;
+    void BuildOrbitProxies();
 };

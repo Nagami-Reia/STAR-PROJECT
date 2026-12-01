@@ -1,0 +1,102 @@
+float3 proxyAlbedo(float3 n, float3 sharedAlbedo, float3 low, float3 high, float style, float contrast, float detail)
+{
+    if (style < .5) return sharedAlbedo;
+    float broad = proxyNoise(n * 3.7 + style * 17.);
+    float rock = proxyNoise(n * 11. + broad * 2.7 + style * 21.);
+    float fine = .5;
+    if (detail > .01)
+        fine = lerp(.5, proxyNoise(n * 39. + rock * 4. + style * 33.), detail);
+    float structure = broad * .72 + rock * .28;
+    float weight = smoothstep(.20, .78, (structure - .5) * contrast + .5);
+    float3 substrate = lerp(low, high, weight);
+    if (style < 1.5)
+    {
+        // Iron-rich uplands, dark exposed host rock and tilted sediment beds.
+        float outcrop = smoothstep(.42, .68, structure);
+        float bedding = .5 + .5 * sin(dot(n, float3(16., -14., 49.)) + broad * 5. + rock * 2.);
+        float strata = smoothstep(.61, .85, bedding) * outcrop * detail;
+        float3 scree = substrate * float3(.78, .87, .96);
+        float3 oxide = high * float3(.95, 1.12, 1.30);
+        return lerp(scree, oxide, .36 * outcrop + .23 * strata) * (.90 + .20 * fine);
+    }
+    if (style < 2.5)
+    {
+        float frost = smoothstep(.23, .70, abs(n.z) + broad * .51 - .10 * rock);
+        float divide = abs(rock - (.49 + .07 * (fine - .5)));
+        float crack = (1. - smoothstep(.012, .058, divide)) * frost * detail;
+        float3 exposed = substrate * .53;
+        float3 ice = lerp(high * float3(.48, .69, .84), high, .45 + .48 * broad);
+        return lerp(lerp(exposed, ice, frost), low * .85, crack * .63) * (.94 + .12 * fine);
+    }
+    float province = smoothstep(.41, .69, broad);
+    float rift = 1. - smoothstep(.018, .09, abs(rock - .48));
+    float vent = smoothstep(.45, .70, fine);
+    float3 ash = lerp(low, high * float3(.19, .25, .34), .68 * weight);
+    float mineral = province * rift * lerp(.23, .30 + .70 * vent, detail);
+    return lerp(ash, high, mineral) * (.91 + .18 * fine);
+}
+
+// All distances are expressed in radii. Start at the camera-facing shell
+// intersection and integrate only up to the first opaque surface hit.
+float3 proxyScatter(float3 origin, float3 ray, float distance, float3 sun,
+                    float4 optical, float4 atmosphere)
+{
+    float mu = dot(ray, sun);
+    float g = atmosphere.w;
+    float rayleighPhase = .0596831 * (1. + mu * mu);
+    float miePhase = .0795775 * (1. - g * g) / pow(max(1. + g * g - 2. * g * mu, .01), 1.5);
+    float stepSize = distance / 8.;
+    float gasInverseHeight = 1. / max(atmosphere.x, 1.e-7);
+    float dustInverseHeight = 1. / max(atmosphere.y, 1.e-7);
+    float horizonOffset = sqrt(max(atmosphere.x, 1.e-7)) * .80;
+    float3 viewDepth = float3(0,0,0);
+    float3 radiance = float3(0,0,0);
+    for (int i = 0; i < 8; ++i)
+    {
+        float3 p = origin + ray * ((float(i) + .5) * stepSize);
+        float radius = length(p);
+        float h = max(radius - 1., 0.);
+        float solarMu = dot(p, sun) / radius;
+        float horizon = -sqrt(max(0., 1. - 1. / (radius * radius)));
+        float lit = smoothstep(horizon - .009, horizon + .009, solarMu);
+        float3 molecular = optical.rgb * exp(-h * gasInverseHeight);
+        float dust = optical.a * exp(-h * dustInverseHeight);
+        float3 extinction = molecular + dust * float3(.96, .95, .93);
+        float3 midpointDepth = viewDepth + extinction * (.5 * stepSize);
+        viewDepth += extinction * stepSize;
+
+        float airMass = 1. / (max(solarMu, 0.) + horizonOffset);
+        float3 aerosol = dust * float3(.91, .88, .81);
+        float3 sunDepth = airMass * (molecular * atmosphere.x + aerosol * atmosphere.y);
+        float3 single = (molecular * rayleighPhase + aerosol * miePhase) * exp(-sunDepth) * lit;
+        float3 ambient = (molecular + aerosol) * (.014 * smoothstep(-.23, .22, solarMu));
+        radiance += (single + ambient) * exp(-midpointDepth) * stepSize;
+    }
+    return radiance * 2.6;
+}
+
+float3 proxySurface(float3 n, float3 view, float3 sun, float3 albedo,
+                    float4 optical, float4 atmosphere, float4 art)
+{
+    float light = dot(n, sun);
+    float day = smoothstep(-art.w, art.w, light);
+    float3 verticalDepth = optical.rgb * atmosphere.x
+        + optical.a * atmosphere.y * float3(.96, .95, .93);
+    float slant = max(dot(n, view), .06) + sqrt(max(atmosphere.x, 1.e-7));
+    float solar = max(light, .07) + sqrt(max(atmosphere.x, 1.e-7));
+    float3 transmission = exp(-verticalDepth * (1. / slant + 1. / solar));
+    float3 direct = albedo * (art.x + day * (.12 + .88 * max(light, 0.)) * transmission);
+    return direct;
+}
+
+float3 proxyLimb(float3 n, float3 view, float3 sun, float4 optical, float4 atmosphere, float4 art,
+                 float4 weather, float seconds)
+{
+    float3 start = n * atmosphere.z;
+    float along = max(dot(start, view), 0.);
+    float impact2 = dot(start, start) - along * along;
+    float endDistance = impact2 < 1. ? along - sqrt(max(0., 1. - impact2)) : 2. * along;
+    endDistance = max(endDistance, 0.);
+    return proxyScatter(start, -view, endDistance, sun, optical, atmosphere) * art.z
+        + weatherAtLimb(start, -view, endDistance, sun, weather, seconds);
+}
