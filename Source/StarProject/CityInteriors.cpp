@@ -222,6 +222,31 @@ bool ASurveyPort::InteriorParcel(double East,double North)
         if(Overlaps(Side*3920.-95.,Side*3920.+95.,N-38.,N+38.))return true;
     return false;
 }
+namespace
+{
+// Physical port coordinates in metres. Front and back share an opaque, trimmed panel.
+struct FArrivalPanel
+{
+    FVector Floor;
+    double Yaw, CentreHeight, Width, Letter;
+    const TCHAR *Front, *FrontDetail, *Back, *BackDetail;
+};
+TArray<FArrivalPanel> ArrivalPanels(const ASurveyPort& Port)
+{
+    const FVector Platform=Port.RailPoint(Port.Spans)-FVector(0,0,.30);
+    const FVector Lobby(Platform.X+7.,81.,Platform.Z);
+    const FVector Hall=Port.TradeHallLocal(),Lift=Hall-FVector(0,580.,0);
+    return {
+        {Platform+FVector(9.,5.4,0),180.,3.25,5.8,.40,TEXT("Central Hub  >"),TEXT("Civic station / lobby lift"),TEXT("<  Central Hub"),TEXT("Civic station / lobby lift")},
+        {Platform+FVector(0,28.40,0),-90.,4.32,8.4,.48,TEXT("Central Hub"),TEXT("Ahead   /   Civic station / lobby"),TEXT("Meridian Express"),TEXT("Platform ahead")},
+        {{Platform.X,68.50,Platform.Z},-90.,4.02,8.8,.53,TEXT("<  Civic station / lobby"),TEXT("Lift to Trade skywalk"),TEXT("Meridian Express"),TEXT("Straight ahead to platform")},
+        {Lobby+FVector(-.9,-.8,0),-90.,2.85,5.8,.38,TEXT("Civic station / lobby"),TEXT("F   LIFT   /   Trade skywalk"),TEXT("Civic station / lobby"),TEXT("F   LIFT   /   Trade skywalk")},
+        {Lift+FVector(0,-12.,0),90.,3.12,6.6,.42,TEXT("Trade skywalk"),TEXT("Turn around   /   Geological Exchange"),TEXT("Trade skywalk"),TEXT("Ahead   /   Geological Exchange")},
+        {Lift+FVector(0,18.,0),-90.,3.65,7.4,.46,TEXT("Trade skywalk"),TEXT("Ahead   /   Geological Exchange"),TEXT("Civic station / lobby"),TEXT("Lift straight ahead")},
+        {Hall+FVector(0,-216.,0),-90.,3.86,6.5,.42,TEXT("Geological Exchange"),TEXT("Market Hall   /   follow the brass inlay"),TEXT("Trade skywalk"),TEXT("Civic station / lobby   via lift")}
+    };
+}
+}
 void ASurveyPort::LabelInteriorStops()
 {
     auto* Ink=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/EngineMaterials/UnlitText"));
@@ -232,15 +257,26 @@ void ASurveyPort::LabelInteriorStops()
         T->SetHorizontalAlignment(EHTA_Center);T->SetTextMaterial(Ink);
         T->SetTextRenderColor(Color);T->SetText(FText::FromString(Name));T->SetCullDistance(22000.f);T->RegisterComponent();return T;
     };
-    auto EntranceLamp=[&](FVector Position,FLinearColor Tint){
+    auto EntranceLamp=[&](FVector Position,FLinearColor Tint,float Lumens=360.f){
         auto* Light=NewObject<UPointLightComponent>(this);
         Light->SetMobility(EComponentMobility::Movable);Light->SetupAttachment(GetRootComponent());
         Light->SetRelativeLocation(Position*100.);
-        Light->SetIntensityUnits(ELightUnits::Lumens);Light->SetIntensity(360.);
+        Light->SetIntensityUnits(ELightUnits::Lumens);Light->SetIntensity(Lumens);
         Light->SetAttenuationRadius(1000.);Light->SetSourceRadius(18.);
-        Light->SetLightColor(Tint);Light->SetCastShadows(false);Light->MaxDrawDistance=8500.;
+        Light->SetLightColor(Tint);Light->SetCastShadows(false);Light->SetSpecularScale(.035f);Light->MaxDrawDistance=8500.;
         Light->RegisterComponent();
     };
+    for(const FArrivalPanel& Panel:ArrivalPanels(*this)){
+        const FVector Normal=FRotator(0,Panel.Yaw,0).Vector();
+        for(int Side:{-1,1}){
+            const FVector Face=Panel.Floor+FVector(0,0,Panel.CentreHeight)+Normal*(Side*.162);
+            const double Facing=Panel.Yaw+(Side<0?180.:0.);
+            Sign(Side>0?Panel.Front:Panel.Back,Face+FVector(0,0,.18),Panel.Letter*100.,Facing)
+                ->SetVerticalAlignment(EVRTA_TextCenter);
+            Sign(Side>0?Panel.FrontDetail:Panel.BackDetail,Face-FVector(0,0,.27),Panel.Letter*57.,Facing,FColor(142,220,216))
+                ->SetVerticalAlignment(EVRTA_TextCenter);
+        }
+    }
     const FColor Colors[]={FColor(93,247,186),FColor(255,186,86),FColor(255,151,129),FColor(130,207,255),FColor(210,174,255)};
     for(auto& S:InteriorStops){
         const bool Fixed=S.Network=="AirLift" || S.Label==TEXT("Civic station / lobby");
@@ -257,16 +293,18 @@ void ASurveyPort::LabelInteriorStops()
                 Sign(LineTitle(Line),S.Local+FVector(4.55+Side*.13,0,3.95),32.,Side>0?0.:180.,Colors[Line]);
             continue;
         }
+        if(S.Label==TEXT("Civic station / lobby") || S.Label==TEXT("Trade skywalk"))continue;
         Sign(StopTitle(S),S.Local+(Fixed?FVector(-1.65,-2.6,2.15):FVector(-2.6,-1.65,2.15)),30.,Fixed?0.:90.);
     }
     for(auto& S:InteriorStops){
         if(S.Label==TEXT("Civic station / lobby")){
             const FVector Map=S.Local+FVector(-14.,3.,0);
+            EntranceLamp(S.Local+FVector(-1.85,-2.85,1.75),FLinearColor(.72,.86,1.),95.f);
             EntranceLamp(Map+FVector(4.9,-1.2,3.8),FLinearColor(1.,.84,.68));
             Sign(TEXT("CIVIC CENTRAL  /  INTERCHANGE"),Map+FVector(0,-.14,4.25),43.,-90.);
             for(int L=0;L<5;++L)
                 Sign(FString::Printf(TEXT("L%02d    %s"),L+2,LineTitle(L)),Map+FVector(-1.,-.14,3.50-.52*L),30.,-90.,Colors[L]);
-            Sign(TEXT("F   /   LIFT TO PLATFORMS"),Map+FVector(0,-.14,.72),24.,-90.);
+            Sign(TEXT("<   LIFT   /   TRADE SKYWALK"),Map+FVector(0,-.14,.72),24.,-90.);
         }
         if(S.Label==TEXT("Trade skywalk")){
             const FVector E=S.Local+FVector(0,580.,0);
@@ -285,7 +323,7 @@ void ASurveyPort::LabelInteriorStops()
             EntranceLamp(E+FVector(23.,-36.,4.15),FLinearColor(.80,1.,.92));
             const FVector Gateway=E+FVector(10.,-193.,0);
             PanelText(TEXT("MARKET HALL"),Gateway+FVector(0,-.32,3.52),79.,-90.);
-            PanelText(TEXT("GEOLOGICAL EXCHANGE  /  AHEAD"),Gateway+FVector(0,-.32,2.65),45.,-90.);
+            PanelText(TEXT("Geological Exchange  /  brass inlay"),Gateway+FVector(0,-.32,2.65),45.,-90.);
             PanelText(TEXT("FORUMS   /   RIGHT"),Gateway+FVector(0,-.32,1.96),46.,-90.);
             const FVector Fork=E+FVector(-18.,0,0);
             PanelText(TEXT("<  02  ASSEMBLY     |     01  EXHIBITIONS  >"),Fork+FVector(.32,0,3.40),68.,0.);
@@ -469,9 +507,29 @@ void ASurveyPort::BuildInteriors()
                         Girder("Steel",Foot+Up*.96,End+Up*.96,.12,.13);
                     }
                 }
+                if(J==0 || J==Bays){
+                    // A deep double collar seals the end of the glass barrel to the building.
+                    // The dark gasket and the projecting white cover share the arch's spring line.
+                    const FVector Inside=Axis*(J==0?1.:-1.);
+                    for(int K=0;K<12;++K){
+                        const FVector L=Arch(P,K),R=Arch(P,K+1);
+                        Girder("Steel",L+Inside*.34,R+Inside*.34,.56,.47);
+                        Girder("Ceramic",L+Inside*.71,R+Inside*.71,.30,.52);
+                    }
+                    for(int Side:{-1,1}){
+                        const FVector Foot=P+Side*Right;
+                        Girder("Steel",Foot+Up*.23,Foot+Inside*1.6+Up*.23,.55,.46);
+                        Girder("Bronze",Foot+Up*1.02,Foot+Inside*2.4+Up*1.02,.17,.12);
+                    }
+                }
                 if(J<Bays){
                     const FVector Mid=P+Axis*(Length/(2*Bays));
-                    Girder("Solar",Mid-Axis*1.6+Up*.014,Mid+Axis*1.6+Up*.014,2.1,.028);
+                    // Matte tread cassettes keep the reflected skyline off the walking surface.
+                    for(int T=-1;T<=1;++T){
+                        const FVector Centre=Mid+Axis*(T*Length/(3.*Bays));
+                        Girder("Rubber",Centre-Axis*1.22+Up*.013,Centre+Axis*1.22+Up*.013,2.1,.026);
+                        Girder("Steel",Centre-Axis*1.34+Up*.012,Centre-Axis*1.23+Up*.012,2.12,.024);
+                    }
                     if(J%5==2)Planter(Mid+Right*.79,1.75,J);
                 }
             }
@@ -785,6 +843,8 @@ void ASurveyPort::BuildInteriors()
             // Closed structural ring at the foot of the glazing. Each main rib
             // transfers to a floor pier, or to a pair of jambs beside a passage.
             Girder("Alloy",A,B,.80,.72);
+            // A continuous compression ring frames the oculus at the top of the nave.
+            Girder("Ceramic",Pt(S,Bands-1),Pt(S+1,Bands-1),2.7,1.2);
             Girder("MarketBeacon",Pt(S,2),Pt(S+1,2),2.4,2.1);
             if(S%4==0){
                 const FVector Foot(A.X,A.Y,P.Z);
@@ -847,6 +907,12 @@ void ASurveyPort::BuildInteriors()
     }
     // The atrium gardens flank the arrival axis; maintain the view to the exchange.
     for(int Side:{-1,1}){
+        // Low counters in the arrivals court. Their rounded wings frame the view
+        // of the crystal and leave the original axial and transverse aisles open.
+        for(FVector Offset:{FVector(-162.,Side*20.5,0),FVector(-126.,Side*35.,0)}){
+            const FVector Island=CityPoint(Trade+Offset);
+            Batches.FindOrAdd("GalleryIsland").Emplace(FRotator(0,Side*90.,0),Island*100.,FVector::OneVector);
+        }
         for(int Bay=0;Bay<3;++Bay){
             const FVector Garden=Trade+FVector(-149.+28.*Bay,Side*(22.+2.*Bay),0.);
             Planter(Garden,7.+Bay*1.4,Side+Bay);
@@ -1061,6 +1127,41 @@ void ASurveyPort::BuildInteriors()
                 Glass.Quad(L,R,{R.X,R.Y,Tip.Z+5.08},{L.X,L.Y,Tip.Z+5.08});
             }
         }
+    }
+    CityMode(false);
+    for(const FArrivalPanel& Panel:ArrivalPanels(*this)){
+        const FVector Normal=FRotator(0,Panel.Yaw,0).Vector();
+        const FVector Side=FVector::CrossProduct(FVector::UpVector,Normal);
+        const FVector Mid=Panel.Floor+FVector(0,0,Panel.CentreHeight);
+        const FVector Edge=Side*(Panel.Width*.5);
+        Girder("Asphalt",Mid-Edge,Mid+Edge,.30,1.10);
+        for(int S:{-1,1}){
+            const FVector End=Mid+S*Edge;
+            Girder("Steel",End-FVector(0,0,.56),End+FVector(0,0,.56),.34,.09);
+            // Keep the middle clear below overhead signs; narrow uprights stand at their edges.
+            Girder("Steel",End-FVector(0,0,Panel.CentreHeight),End-FVector(0,0,.55),.12,.12);
+        }
+        Girder("Bronze",Mid-Edge-FVector(0,0,.57),Mid+Edge-FVector(0,0,.57),.34,.08);
+    }
+    // Kerb-level brass leads the eye through the platform portal, toward the lift, then onto the bridge.
+    const FVector Threshold=RailPoint(Spans)-FVector(0,0,.30);
+    auto Inlay=[&](FVector A,FVector B){
+        A.Z+=.011;B.Z+=.011;
+        Girder("Bronze",A,B,.24,.020);
+    };
+    Inlay(Threshold+FVector(1.45,5.8,0),Threshold+FVector(1.45,72.,0));
+    Inlay(Threshold+FVector(1.45,72.,0),HubGround+FVector(-5.55,-12.,0));
+    Inlay(HubGround+FVector(-5.55,-12.,0),HubGround+FVector(-1.55,-4.,0));
+    const FVector Upper=TradeHallLocal()-FVector(0,580.,0);
+    Inlay(Upper+FVector(1.45,3.,0),Upper+FVector(1.45,69.,0));
+    for(double Y:{49.,69.}){
+        const FVector Jamb(Threshold.X,Y,Threshold.Z);
+        for(int S:{-1,1}){
+            Box("Ceramic",Jamb+FVector(S*4.45,0,2.3),{.58,.74,4.6});
+            Box("Steel",Jamb+FVector(S*4.45,-.40,2.3),{.30,.10,4.2});
+            Box("IceLight",Jamb+FVector(S*4.45,-.46,2.55),{.07,.04,1.15});
+        }
+        Box("Ceramic",Jamb+FVector(0,0,4.66),{9.46,.74,.20});
     }
     for(auto& Pair:Batches){
         auto* Layer=CastChecked<UHierarchicalInstancedStaticMeshComponent>(GetDefaultSubobjectByName(Pair.Key));

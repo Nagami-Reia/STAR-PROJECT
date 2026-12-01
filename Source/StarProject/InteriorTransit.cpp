@@ -18,17 +18,27 @@ void ASurveyPawn::OpenTransitPanel(int Origin)
     auto Form=SNew(SVerticalBox);
     Form->AddSlot().AutoHeight().Padding(4)[SNew(STextBlock).Text(FText::FromString(Port->StopTitle(Here)))];
     auto Dest=SNew(SScrollBox);
+    TSharedPtr<SButton> FirstDestination;
     for(int I=0;I<Port->Stops().Num();++I){
         const auto& There=Port->Stops()[I];
-        if(I!=Origin && Here.Network==There.Network)Dest->AddSlot()[SNew(SButton)
-            .Text(FText::FromString(Port->StopTitle(There))).OnClicked_Lambda([this,I]{CloseNavigation();StartInteriorTrip(I);return FReply::Handled();})];
+        if(I==Origin || Here.Network!=There.Network)continue;
+        auto Rows=SNew(SVerticalBox);
+        Rows->AddSlot().AutoHeight()[SNew(STextBlock).Text(FText::FromString(Port->StopTitle(There)))];
+        if(There.Label==TEXT("Trade skywalk") || There.Label==TEXT("Civic station / lobby"))
+            Rows->AddSlot().AutoHeight()[SNew(STextBlock).ColorAndOpacity(FLinearColor(.44,.84,.82))
+                .Text(FText::FromString(There.Label==TEXT("Trade skywalk")?TEXT("Market Hall  /  Geological Exchange"):TEXT("Central Hub  /  Meridian Express")))];
+        auto Button=SNew(SButton).ContentPadding(FMargin(8,3)).OnClicked_Lambda([this,I]{
+            CloseNavigation();StartInteriorTrip(I);return FReply::Handled();})[Rows];
+        Dest->AddSlot()[Button];
+        if(!FirstDestination)FirstDestination=Button;
     }
     Form->AddSlot().FillHeight(1)[Dest];
-    Form->AddSlot().AutoHeight()[SNew(SButton).Text(FText::FromString(TEXT("Return"))).OnClicked_Lambda([this]{CloseNavigation();return FReply::Handled();})];
+    auto Return=SNew(SButton).Text(FText::FromString(TEXT("Return"))).OnClicked_Lambda([this]{CloseNavigation();return FReply::Handled();});
+    Form->AddSlot().AutoHeight()[Return];
     NavigationPanel=SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(460).HeightOverride(400)
         [SNew(SBorder).Padding(14)[Form]]];
     V->AddViewportWidgetContent(NavigationPanel.ToSharedRef(),21);
-    FInputModeUIOnly Mode;Mode.SetWidgetToFocus(Dest);PC->SetInputMode(Mode);PC->bShowMouseCursor=true;
+    FInputModeUIOnly Mode;Mode.SetWidgetToFocus(FirstDestination?FirstDestination:Return.ToSharedPtr());PC->SetInputMode(Mode);PC->bShowMouseCursor=true;
 }
 bool ASurveyPawn::StartInteriorTrip(int Index)
 {
