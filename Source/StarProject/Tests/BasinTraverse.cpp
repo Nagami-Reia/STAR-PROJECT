@@ -129,12 +129,12 @@ bool FBasinFlight::RunTest(const FString&)
     if (!TestNotNull(TEXT("Pilot"),Pilot)) return false;
     const FVector Start=Pilot->GetActorLocation();
     const FVector ShipStart=Pilot->ShipPosition();
-    Key(PC,EKeys::E,true);
+    Key(PC,EKeys::F,true);
     auto After=[](float Delay,TFunction<void()> Action){
         FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FDelayedFunctionLatentCommand>(MoveTemp(Action),Delay));
     };
     After(.25f,[=,this]{
-        Key(PC,EKeys::E,false);
+        Key(PC,EKeys::F,false);
         TestTrue(TEXT("Boarded vessel"),Pilot->IsFlying());
         Pilot->SetActorLocation(Basin*(SurveyTerrain::GroundRadius(Basin)+220.));
         Key(PC,EKeys::SpaceBar,true);
@@ -146,9 +146,9 @@ bool FBasinFlight::RunTest(const FString&)
         TestTrue(TEXT("Uninterrupted ascent beyond 40 km and into orbital view"),Pilot->GetActorLocation().Size()>SurveyTerrain::MeanRadius+200.e5);
         TestTrue(TEXT("Remains in flight"),Pilot->IsFlying());
         Pilot->SetActorLocation(ShipStart);
-        Key(PC,EKeys::E,true);
+        Key(PC,EKeys::F,true);
     });
-    After(.25f,[=]{ Key(PC,EKeys::E,false); Pilot->SetActorLocation(Start); });
+    After(.25f,[=]{ Key(PC,EKeys::F,false); Pilot->SetActorLocation(Start); });
     return true;
 }
 // Keep the camera below the cloud base and pointed at terrain; only change

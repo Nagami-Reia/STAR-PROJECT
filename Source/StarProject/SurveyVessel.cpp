@@ -211,6 +211,7 @@ void SurveyVessel::Build(AActor& Ship,TArray<TObjectPtr<UProceduralMeshComponent
         const double Y=Panel*49.;
         auto Screen=[Y](double U,double V){return FVector(635.+V*.36,Y+U,14.+V);};
         H.Plate(Composite,{Screen(-23,0),Screen(23,0),Screen(23,18),Screen(-23,18)},{4,0,-1});
+        if(Panel==0) continue; // The centre display carries live landing guidance.
         for(int Line=0;Line<3;++Line)
             H.Beam(Line==1 && Panel<0?Amber:Lamp,Screen(-18,4+Line*4)-FVector(1,0,0),
                 Screen(12.-Line*5,4+Line*4)-FVector(1,0,0),1.1,1.);

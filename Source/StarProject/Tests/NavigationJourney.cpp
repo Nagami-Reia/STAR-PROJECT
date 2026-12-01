@@ -37,7 +37,7 @@ public:
         }
         if(Assigned && Gap<430.) Descending=true;
         if(Gap>650.) Descending=false;
-        bool Done=Descending && Gap<450. && H<1.;
+        bool Done=Descending && Gap<450. && H<1. && Pilot->IsShipLanded();
         bool Timeout=FPlatformTime::Seconds()-Started>100.;
         const double F=Delta.Dot(Pilot->GetActorForwardVector()),R=Delta.Dot(Pilot->GetActorRightVector());
         auto Set=[&](FKey K,bool Desired){
@@ -77,8 +77,8 @@ bool FNavigationJourney::RunTest(const FString&)
     }
     Key(PC,EKeys::N,true);
     After(.18f,[=,this]{Key(PC,EKeys::N,false);TestTrue(TEXT("Navigation book takes pointer focus"),PC->bShowMouseCursor);P->CloseNavigation();Key(PC,EKeys::R,true);});
-    After(.18f,[=,this]{Key(PC,EKeys::R,false);TestTrue(TEXT("On-foot scan selected contact"),P->Marks.Num()>=2);Key(PC,EKeys::E,true);});
-    After(.2f,[=,this]{Key(PC,EKeys::E,false);TestTrue(TEXT("Boarded ship"),P->IsFlying());TestTrue(TEXT("Ship scanner acquires airport"),P->Scan());
+    After(.18f,[=,this]{Key(PC,EKeys::R,false);TestTrue(TEXT("On-foot scan selected contact"),P->Marks.Num()>=2);Key(PC,EKeys::F,true);});
+    After(.2f,[=,this]{Key(PC,EKeys::F,false);TestTrue(TEXT("Boarded ship"),P->IsFlying());TestTrue(TEXT("Ship scanner acquires airport"),P->Scan());
         Key(PC,EKeys::M,true);});
     After(.2f,[=,this]{Key(PC,EKeys::M,false);
         TestTrue(TEXT("Name the current-position waypoint"),P->RenameSelected(TEXT("Return stand")));
@@ -88,8 +88,8 @@ bool FNavigationJourney::RunTest(const FString&)
         TestTrue(TEXT("Start over city at least ten kilometres from recorded fix"),FVector::Dist(P->GetActorLocation(),P->TargetPosition())>1000000.);
     });
     FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FReturnFlight>(P,this));
-    After(.15f,[=]{Key(PC,EKeys::E,true);});
-    After(.2f,[=,this]{Key(PC,EKeys::E,false);TestFalse(TEXT("Disembarked on assigned stand"),P->IsFlying());
+    After(.15f,[=]{Key(PC,EKeys::F,true);});
+    After(.2f,[=,this]{Key(PC,EKeys::F,false);TestFalse(TEXT("Disembarked on assigned stand"),P->IsFlying());
         TestTrue(TEXT("Ship rests on assigned pad"),FVector::Dist(P->ShipPosition(),Port->PadPosition(0))<600.);});
     return true;
 }
@@ -99,9 +99,9 @@ bool FHangarArrival::RunTest(const FString&)
 {
     auto* W=GEngine->GameViewport->GetWorld();auto* PC=W->GetFirstPlayerController();
     auto* P=CastChecked<ASurveyPawn>(PC->GetPawn());auto* Port=*TActorIterator<ASurveyPort>(W);
-    P->SetActorLocation(P->ShipPosition());Key(PC,EKeys::E,true);
+    P->SetActorLocation(P->ShipPosition());Key(PC,EKeys::F,true);
     After(.2f,[=,this]{
-        Key(PC,EKeys::E,false);TestTrue(TEXT("Pilot boarded for inbound flight"),P->IsFlying());
+        Key(PC,EKeys::F,false);TestTrue(TEXT("Pilot boarded for inbound flight"),P->IsFlying());
         P->Destination=0;
         const FVector Outside=Port->GetActorTransform().TransformPosition(FVector(Port->CityStation+6200.,170.,1600.)*100.);
         P->SetActorLocation(Outside);
@@ -112,9 +112,9 @@ bool FHangarArrival::RunTest(const FString&)
     After(.15f,[=,this]{
         int Pad=0;double Lateral=0.;
         TestTrue(TEXT("Arrival guidance identifies touchdown on 01"),P->PadGuidance(Pad,Lateral) && Pad==1 && Lateral<5. && P->SurfaceClearance()<=222.);
-        Key(PC,EKeys::E,true);
+        Key(PC,EKeys::F,true);
     });
-    After(.15f,[=,this]{Key(PC,EKeys::E,false);TestFalse(TEXT("Pilot disembarks at 01"),P->IsFlying());});
+    After(.15f,[=,this]{Key(PC,EKeys::F,false);TestFalse(TEXT("Pilot disembarks at 01"),P->IsFlying() || P->InCabin());});
     const FVector North=Port->GetActorTransform().GetUnitAxis(EAxis::Y);
     const FVector Hall=Port->PadPosition(0)+North*6100.+Port->GetActorUpVector()*175.;
     FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FWalkThroughHall>(P,Hall,North,this));
@@ -138,8 +138,8 @@ bool FCheckpointRestart::RunTest(const FString&)
     const FVector Expected=Airport?(*TActorIterator<ASurveyPort>(W))->PadPosition(0):N*(SurveyTerrain::GroundRadius(N)+(Orbit?4200000.:175.));
     const FString Name=TEXT("Survey ")+Site;
     if(Phase==TEXT("Write")){
-        if(Orbit){P->SetActorLocation(P->ShipPosition());Key(PC,EKeys::E,true);}
-        After(.25f,[=,this]{Key(PC,EKeys::E,false);P->SetActorLocation(Expected+Expected.GetSafeNormal()*(Airport?175.:0.));TestEqual(TEXT("Initial travel mode"),P->IsFlying(),Orbit);});
+        if(Orbit){P->SetActorLocation(P->ShipPosition());Key(PC,EKeys::F,true);}
+        After(.25f,[=,this]{Key(PC,EKeys::F,false);P->SetActorLocation(Expected+Expected.GetSafeNormal()*(Airport?175.:0.));TestEqual(TEXT("Initial travel mode"),P->IsFlying(),Orbit);});
         After(.25f,[=,this]{TestTrue(TEXT("Mark the site"),P->MarkPosition(Name,P->GetActorLocation(),TEXT("")));
             TestTrue(TEXT("Manual checkpoint"),P->WriteCheckpoint());
             TestTrue(TEXT("Edit journal immediately before exit"),P->RenameSelected(Name+TEXT(" final")));

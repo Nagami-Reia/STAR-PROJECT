@@ -47,9 +47,9 @@ bool FSurveyCabinTest::RunTest(const FString&)
     PC->GetHUD()->bShowHUD=false;
     Frame({1030,-980,640});
     After(1.f,[=]{Capture(TEXT("VesselAtHangar.png"));});
-    After(.2f,[=]{PC->SetViewTarget(Pilot);Input(EKeys::E,true);});
+    After(.2f,[=]{PC->SetViewTarget(Pilot);Input(EKeys::F,true);});
     After(.25f,[=,this]{
-        Input(EKeys::E,false);TestTrue(TEXT("Board from launch pad"),Pilot->IsFlying());
+        Input(EKeys::F,false);TestTrue(TEXT("Board from launch pad"),Pilot->IsFlying());
         Pilot->SetActorLocation(FVector(1,.45,.2).GetSafeNormal()*(SurveyTerrain::MeanRadius+24000000.));
     });
     After(.3f,[=]{Frame({1030,-980,640});});
@@ -69,10 +69,10 @@ bool FSurveyCabinTest::RunTest(const FString&)
         const FVector Eye=Held->InverseTransformPosition(Pilot->GetActorLocation());
         TestTrue(TEXT("Walk along and across deck"),Eye.X<300 && Eye.Y>60. && FMath::IsNearlyEqual(Eye.Z,79.,.1));
         TestTrue(TEXT("Ship holds position and attitude"),Held->Equals(Ship->GetActorTransform(),.001));
-        Input(EKeys::E,true);
+        Input(EKeys::F,true);
     });
     After(.2f,[=,this]{
-        Input(EKeys::E,false);TestTrue(TEXT("Airborne hatch retains pilot"),Pilot->InCabin());
+        Input(EKeys::F,false);TestTrue(TEXT("Airborne hatch retains pilot"),Pilot->InCabin());
         Capture(TEXT("VesselCabin.png"));
         if(FParse::Param(FCommandLine::Get(),TEXT("VerifyCabinCheckpoint")))
         {
@@ -85,9 +85,9 @@ bool FSurveyCabinTest::RunTest(const FString&)
         Input(EKeys::W,true);Input(EKeys::A,true);
     });
     After(.42f,[=]{Input(EKeys::A,false);});
-    After(1.3f,[=]{Input(EKeys::W,false);Input(EKeys::E,true);});
+    After(1.3f,[=]{Input(EKeys::W,false);Input(EKeys::F,true);});
     After(.3f,[=,this]{
-        Input(EKeys::E,false);TestTrue(TEXT("Return to flight station"),Pilot->IsFlying());
+        Input(EKeys::F,false);TestTrue(TEXT("Return to flight station"),Pilot->IsFlying());
         TestTrue(TEXT("Seating preserves hovering hull"),Held->Equals(Ship->GetActorTransform(),.01));
         Capture(TEXT("VesselPilot.png"));Input(EKeys::SpaceBar,true);
     });
@@ -98,10 +98,10 @@ bool FSurveyCabinTest::RunTest(const FString&)
     });
     After(.2f,[=,this]{
         Input(EKeys::X,false);TestTrue(TEXT("Board front cabin at side hatch"),Pilot->InCabin());
-        Input(EKeys::E,true);
+        Input(EKeys::F,true);
     });
     After(.2f,[=,this]{
-        Input(EKeys::E,false);TestTrue(TEXT("Exit at landed hatch"),!Pilot->InCabin() && !Pilot->IsFlying());
+        Input(EKeys::F,false);TestTrue(TEXT("Exit at landed hatch"),!Pilot->InCabin() && !Pilot->IsFlying());
         PC->GetHUD()->bShowHUD=true;View->Destroy();
     });
     return true;

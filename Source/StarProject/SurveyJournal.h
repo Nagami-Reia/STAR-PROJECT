@@ -34,6 +34,7 @@ public:
     UPROPERTY() FVector Forward=FVector::YAxisVector;
     UPROPERTY() FVector ShipForward=FVector::YAxisVector;
     UPROPERTY() double Pitch=0.;
+    UPROPERTY() double MouseBank=0.;
     UPROPERTY() FRotator VesselTilt=FRotator::ZeroRotator;
     UPROPERTY() bool Flying=false;
     UPROPERTY() bool InCabin=false;

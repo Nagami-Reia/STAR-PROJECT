@@ -123,15 +123,15 @@ bool FMeridianPort::RunTest(const FString&)
     auto Key=[=](FKey K,bool Down){PC->InputKey(FInputKeyEventArgs::CreateSimulated(K,Down?IE_Pressed:IE_Released,Down?1.f:0.f));};
     auto After=[](float Time,TFunction<void()> Action){FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FDelayedFunctionLatentCommand>(MoveTemp(Action),Time));};
     Pawn->SetActorLocation(Pawn->ShipPosition());
-    Key(EKeys::E,true);
-    After(.18,[=,this]{Key(EKeys::E,false);TestTrue(TEXT("Board for port approach"),Pawn->IsFlying()); Pawn->SetActorLocation(Port->PadPosition(2)+FVector::XAxisVector*1800.);Key(EKeys::LeftControl,true);});
-    After(.95,[=,this]{Key(EKeys::LeftControl,false);TestTrue(TEXT("Touch down on north pad"),FMath::IsNearlyEqual(Pawn->SurfaceClearance(),220.,2.)); Key(EKeys::E,true);});
-    After(.18,[=,this]{Key(EKeys::E,false);TestFalse(TEXT("Step out onto north pad"),Pawn->IsFlying());});
-    After(.12,[=]{Key(EKeys::E,true);});
-    After(.18,[=]{Key(EKeys::E,false);Key(EKeys::SpaceBar,true);});
+    Key(EKeys::F,true);
+    After(.18,[=,this]{Key(EKeys::F,false);TestTrue(TEXT("Board for port approach"),Pawn->IsFlying()); Pawn->SetActorLocation(Port->PadPosition(2)+FVector::XAxisVector*1800.);Key(EKeys::LeftControl,true);});
+    After(.95,[=,this]{Key(EKeys::LeftControl,false);TestTrue(TEXT("Touch down on north pad"),FMath::IsNearlyEqual(Pawn->SurfaceClearance(),220.,2.)); Key(EKeys::F,true);});
+    After(.18,[=,this]{Key(EKeys::F,false);TestFalse(TEXT("Step out onto north pad"),Pawn->IsFlying());});
+    After(.12,[=]{Key(EKeys::F,true);});
+    After(.18,[=]{Key(EKeys::F,false);Key(EKeys::SpaceBar,true);});
     After(.6,[=,this]{Key(EKeys::SpaceBar,false);TestTrue(TEXT("Lift off from the port"),Pawn->IsFlying() && Pawn->SurfaceClearance()>500.);Pawn->SetActorLocation(Port->PadPosition(0)+FVector::XAxisVector*220.);});
-    After(.2,[=]{Key(EKeys::E,true);});
-    After(.2,[=]{Key(EKeys::E,false);Pawn->SetActorLocation(Original);});
+    After(.2,[=]{Key(EKeys::F,true);});
+    After(.2,[=]{Key(EKeys::F,false);Pawn->SetActorLocation(Original);});
     // Run the production train clock faster; inputs, movement, arrival and unloading use the normal path.
     After(.2f,[=]{Port->CustomTimeDilation=40.f;Pawn->SetActorLocation(Port->StationExit(false));Key(EKeys::T,true);});
     After(.20f,[=,this]{Key(EKeys::T,false);TestTrue(TEXT("Board express at airport"),Pawn->IsOnExpress());});

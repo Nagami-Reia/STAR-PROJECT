@@ -8,6 +8,8 @@
 #include "SurveyMode.generated.h"
 
 class UCameraComponent;
+class UTextRenderComponent;
+enum class EDeckStatus { Offline, Flight, Landing, AlignGear, Landed };
 class ASurveyPort;
 class ASurveySettlement;
 
@@ -42,6 +44,7 @@ public:
     FString Notice;
     double NoticeUntil=0.;
     bool InCabin() const { return bInCabin; }
+    bool IsShipLanded() const { return DeckStatus==EDeckStatus::Landed; }
     bool IsFlying() const { return bFlying; }
     bool IsOnExpress() const { return bRiding; }
     bool StartInteriorTrip(int Index);
@@ -70,8 +73,12 @@ private:
     UPROPERTY() TObjectPtr<AActor> Ship;
     FVector Heading = FVector::YAxisVector;
     double Pitch = 0; // Free look when walking.
-    FRotator FlightTilt = FRotator::ZeroRotator; // Relative to local level, yaw belongs to Heading.
+    double MouseBank=0.;
     double JumpSpeed = 0;
+    UPROPERTY() TObjectPtr<UTextRenderComponent> LandingScreen;
+    EDeckStatus DeckStatus=EDeckStatus::Offline;
+    void RefreshSkidContact();
+    void SetDeckStatus(EDeckStatus Status);
     bool bFlying = false;
     bool bInCabin=false;
     double CabinYaw=0.;
@@ -79,6 +86,7 @@ private:
     float LadderExtension=1.f;
     bool bLaddersDeployed=true;
     void UpdateLadders(float Dt);
+    FVector ShipLevelHeading() const;
     void EnterCabin(FVector LocalEye);
     void TickCabin(APlayerController& PC,float Dt,float Dx);
     void SetLaddersDeployed(bool Deployed);

@@ -29,9 +29,9 @@ bool FSurfaceFlightTest::RunTest(const FString& Parameters)
         FAutomationTestFramework::Get().EnqueueLatentCommand(
             MakeShared<FDelayedFunctionLatentCommand>(MoveTemp(Action), Seconds));
     };
-    Input(EKeys::E,true);
+    Input(EKeys::F,true);
     After(.15f,[=,this] {
-        Input(EKeys::E,false);
+        Input(EKeys::F,false);
         TestTrue(TEXT("Board at spawn"),Pilot->IsFlying());
         Input(EKeys::SpaceBar,true);
     });
@@ -47,10 +47,10 @@ bool FSurfaceFlightTest::RunTest(const FString& Parameters)
     After(1.5f,[=,this] {
         Input(EKeys::LeftControl,false);
         TestTrue(TEXT("Land on the local surface"),FMath::IsNearlyEqual(Pilot->SurfaceClearance(),220.,1.));
-        Input(EKeys::E,true);
+        Input(EKeys::F,true);
     });
     After(.2f,[=,this] {
-        Input(EKeys::E,false);
+        Input(EKeys::F,false);
         TestFalse(TEXT("Disembark on foot"),Pilot->IsFlying());
         TestTrue(TEXT("Land away from the launch site"),FVector::Dist(Start,Pilot->GetActorLocation())>1500.);
         TestTrue(TEXT("Stand at eye height"),FMath::IsNearlyEqual(Pilot->SurfaceClearance(),175.,1.));

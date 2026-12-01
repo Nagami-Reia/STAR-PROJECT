@@ -1,4 +1,5 @@
 #include "SurveyMode.h"
+#include "SurveyOrbitalStation.h"
 #include "SurveyVessel.h"
 #include "SurveyPort.h"
 #include "SurveyTerrain.h"
@@ -20,6 +21,8 @@ void ASurveyPawn::Report(const FString& Text)
 }
 FString ASurveyPawn::TargetLabel(int I) const
 {
+    if(I==ASurveyOrbitalStation::DatumDestination) return TEXT("Civic Commons / orbital datum");
+    if(I==ASurveyOrbitalStation::StationDestination) return TEXT("Meridian orbital station");
     if(I==1) return TEXT("Civic Commons");
     if(I>=20 && Marks.IsValidIndex(I-20)) return Marks[I-20].Name;
     return FString::Printf(TEXT("Meridian Spaceport / Hangar %02d"),I==0?1:I);
@@ -27,13 +30,19 @@ FString ASurveyPawn::TargetLabel(int I) const
 FVector ASurveyPawn::TargetPosition() const
 {
     if(Destination>=20 && Marks.IsValidIndex(Destination-20)) return Marks[Destination-20].Fix.Resolve();
+    if(Destination==ASurveyOrbitalStation::DatumDestination || Destination==ASurveyOrbitalStation::StationDestination){
+        TActorIterator<ASurveyOrbitalStation> Station(GetWorld());
+        if(Station) return Destination==ASurveyOrbitalStation::DatumDestination
+            ? (*Station)->FrameAtPhase(0.).GetLocation() : (*Station)->GetActorLocation();
+        return FVector::ZeroVector;
+    }
     if(!Port) return FVector(SurveyTerrain::MeanRadius,0,0);
     if(Destination==1) return Port->StationExit(true);
     return Port->PadPosition(Destination==0?0:Destination-1);
 }
 bool ASurveyPawn::PadGuidance(int& Pad,double& Lateral) const
 {
-    if(!Port || Destination==1 || Destination>=20) return false;
+    if(!Port || Destination==1 || Destination>ASurveyPort::HangarCount) return false;
     Pad=Destination==0?1:Destination;
     const FVector T=TargetPosition();
     Lateral=FVector::VectorPlaneProject(GetActorLocation()-T,T.GetSafeNormal()).Size()/100.;
@@ -138,12 +147,17 @@ bool ASurveyPawn::WriteCheckpoint()
     const FVector P=TravelTarget!=INDEX_NONE && Port?Port->StopEye(TravelTarget):bRiding && Port?Port->StationExit(Port->CityBound()):GetActorLocation();
     S->Version=2;
     S->Pilot=FSurveyFix::At(P);S->Vessel=FSurveyFix::At(ShipPosition());
-    S->Forward=Heading;S->ShipForward=Ship->GetActorForwardVector();S->Pitch=Pitch;S->VesselTilt=FlightTilt;
-    S->Flying=bFlying;S->PilotLanded=TravelTarget!=INDEX_NONE || bRiding || SurfaceClearance()<=(bFlying?221.:176.);
-    S->VesselLanded=(!bFlying && !bInCabin) || (bFlying && S->PilotLanded);
+    S->ShipForward=ShipLevelHeading();
+    S->Forward=bFlying?S->ShipForward:Heading;
+    S->Pitch=Pitch;
+    const FQuat Level=FRotationMatrix::MakeFromZX(ShipPosition().GetSafeNormal(),S->ShipForward).ToQuat();
+    S->VesselTilt=(Level.Inverse()*Ship->GetActorQuat()).Rotator();
+    S->MouseBank=MouseBank;
+    S->Flying=bFlying;S->PilotLanded=TravelTarget!=INDEX_NONE || bRiding || (bFlying ? DeckStatus==EDeckStatus::Landed : SurfaceClearance()<=176.);
+    S->VesselLanded=DeckStatus==EDeckStatus::Landed;
     if(bInCabin){
         S->InCabin=true;S->CabinEye=Ship->GetActorTransform().InverseTransformPosition(P);S->CabinYaw=CabinYaw;
-        S->PilotLanded=false; S->VesselLanded=bLaddersDeployed;
+        S->PilotLanded=false;
     }
     S->Marks=Marks;S->Destination=Destination;S->Generation=SaveGeneration+1;
     // Repeated saves at the same state (e.g. Save and quit followed by window
@@ -217,9 +231,9 @@ bool ASurveyPawn::ContinueCheckpoint(bool Previous)
     const FVector Up=P.GetSafeNormal(),ShipUp=V.GetSafeNormal();
     Heading=Tangent(Best->Forward,Up); Pitch=FMath::Clamp(Best->Pitch,-85.,85.);
     SetActorLocationAndRotation(P,FRotationMatrix::MakeFromZX(Up,Heading).Rotator());
-    FlightTilt=Best->VesselTilt;
+    MouseBank=FMath::Clamp(Best->MouseBank,-12.,12.);
     const FQuat Level=FRotationMatrix::MakeFromZX(ShipUp,Tangent(Best->ShipForward,ShipUp)).ToQuat();
-    Ship->SetActorLocationAndRotation(V,Level*FlightTilt.Quaternion());
+    Ship->SetActorLocationAndRotation(V,Level*Best->VesselTilt.Quaternion());
     if(bFlying) SetActorRotation(Ship->GetActorQuat());
     bInCabin=Best->InCabin;
     if(bInCabin){
@@ -227,7 +241,7 @@ bool ASurveyPawn::ContinueCheckpoint(bool Previous)
         SetActorRotation(Ship->GetActorQuat()*FRotator(0,CabinYaw,0).Quaternion());Heading=GetActorForwardVector();
     }
     Camera->SetRelativeLocationAndRotation(bFlying?SurveyVessel::SeatEye:FVector::ZeroVector,bFlying?FRotator::ZeroRotator:FRotator(Pitch,0.,0.));
-    SetLaddersDeployed(Best->VesselLanded);
+    RefreshSkidContact();
     Marks=Best->Marks;Destination=Best->Destination;
     // Journal entries retain their stable IDs (20+). Remap retired pad IDs spatially.
     if(Port && Best->Version==1 && Destination!=1 && Destination<20){

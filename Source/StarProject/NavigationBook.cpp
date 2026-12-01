@@ -1,4 +1,5 @@
 #include "SurveyMode.h"
+#include "SurveyOrbitalStation.h"
 #include "SurveyPort.h"
 #include "SurveyTerrain.h"
 #include "Engine/GameViewportClient.h"
@@ -68,6 +69,8 @@ private:
                 return FReply::Handled();})];
         };
         Add(0);Add(1);
+        Add(ASurveyOrbitalStation::DatumDestination);
+        Add(ASurveyOrbitalStation::StationDestination);
         for(int I=Pilot->Marks.Num()-1;I>=0;--I)Add(20+I);
         for(int I=2;I<=ASurveyPort::HangarCount;++I)Add(I);
     }

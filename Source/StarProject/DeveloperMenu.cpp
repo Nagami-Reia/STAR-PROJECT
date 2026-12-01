@@ -113,10 +113,11 @@ void ASurveyPawn::TeleportDeveloper(FVector Eye,FVector Facing)
     if(bFlying || bInCabin){
         const FVector Pad=Port->PadPosition(0),Up=Pad.GetSafeNormal();
         Ship->SetActorLocationAndRotation(Pad+Up*220.,FRotationMatrix::MakeFromZX(Up,Port->GetActorForwardVector()).Rotator());
+        MouseBank=0.;
     }
     CancelTransit();
-    FlightTilt=FRotator::ZeroRotator;
-    bFlying=false;bInCabin=false;SetLaddersDeployed(true);Camera->SetRelativeLocation(FVector::ZeroVector);JumpSpeed=0.;VerticalSpeed=0.;Pitch=0.;
+    RefreshSkidContact();
+    bFlying=false;bInCabin=false;Camera->SetRelativeLocation(FVector::ZeroVector);JumpSpeed=0.;VerticalSpeed=0.;Pitch=0.;
     const FVector Up=Eye.GetSafeNormal();
     Heading=FVector::VectorPlaneProject(Facing.IsNearlyZero()?Port->GetActorForwardVector():Facing,Up).GetSafeNormal();
     Camera->SetRelativeRotation(FRotator::ZeroRotator);
@@ -128,7 +129,9 @@ void ASurveyPawn::ResetDeveloperPosition()
     if(!Port || !IsValid(Ship))return;
     const FVector Pad=Port->PadPosition(0),Up=Pad.GetSafeNormal();
     TeleportDeveloper(Pad+Up*175.-Port->GetActorForwardVector()*600.);
+    MouseBank=0.;
     Ship->SetActorLocationAndRotation(Pad+Up*220.,GetActorRotation());
     SetActorLocation(Pad+Up*175.+Ship->GetActorForwardVector()*220.+Ship->GetActorRightVector()*460.);
+    RefreshSkidContact();
     Report(TEXT("Pilot and ship returned to Hangar 01"));
 }
