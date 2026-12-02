@@ -10,9 +10,9 @@ port.build_districts()
 counts={c.get_name():c.get_instance_count() for c in
         port.get_components_by_class(u.HierarchicalInstancedStaticMeshComponent)}
 assert counts["JadePlatforms"]==counts["IrisPlatforms"]==6 and counts["BoardingSills"]==12,counts
-assert counts["JadeExpressThroat"]==counts["IrisExpressThroat"]==1
-assert counts["JadeDistrictThroats"]==counts["IrisDistrictThroats"]==5
+assert counts["IrisExpressThroat"]==2 and counts["IrisDistrictThroats"]==10,counts
 assert counts["GuideRails"]>0 and counts["BufferStops"]==12
-assert min(counts[n] for n in ("JadePortalBays","IrisPortalBays","RunningTunnelBays","ObservationBays"))>0
+assert counts["ObservationBays"]>counts["IrisPortalBays"]>0,counts
+assert not any(counts.get(n,0) for n in ("JadePortalBays","RunningTunnelBays","JadeExpressThroat","JadeDistrictThroats")),counts
 assert level.save_current_level()
 print("TRANSIT_BAKED",port.get_actor_label(),counts)

@@ -145,7 +145,7 @@ void ASurveyPort::BeginPlay()
     if(InteriorStops.IsEmpty()) BuildDistricts();
     GlazedFloor->SetMaterial(1,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Survey/Port/M_ArcadePaving")));
     CivicJoinery::Install(*this);
-    if(CastChecked<UHierarchicalInstancedStaticMeshComponent>(GetDefaultSubobjectByName(TEXT("JadePlatforms")))->GetInstanceCount()==0)
+    if(CastChecked<UHierarchicalInstancedStaticMeshComponent>(GetDefaultSubobjectByName(TEXT("IrisExpressThroat")))->GetInstanceCount()!=2)
         BuildTransitArchitecture();
     InstallPlatform(AirportPlatform,false,TEXT("MERIDIAN TERMINAL"),TEXT("MX  /  CIVIC COMMONS"));
     InstallPlatform(CivicPlatform,true,TEXT("CIVIC COMMONS"),TEXT("MX  /  MERIDIAN TERMINAL"));

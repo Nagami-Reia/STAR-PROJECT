@@ -64,7 +64,7 @@ FTransform ASurveyPort::PlatformFrame(int Stop) const
 void ASurveyPort::BuildTransitArchitecture()
 {
     constexpr auto& Kit=MeridianTransit::Layers;
-    enum {Jade,Iris,Sill,JadePortal,IrisPortal,Running,Observation,JadeExpress,IrisExpress,JadeDistrict,IrisDistrict,Rails,Buffers};
+    enum {Jade,Iris,Sill,IrisPortal,Observation,IrisExpress,IrisDistrict,Rails,Buffers};
     TArray<FTransform> Parts[UE_ARRAY_COUNT(Kit)];
     auto Platform=[&](int Stop,bool Violet){
         const FTransform Frame=PlatformFrame(Stop);
@@ -89,7 +89,7 @@ void ASurveyPort::BuildTransitArchitecture()
             const int I=Last?Path.Num()-1:0;
             const FVector Inward=(Path[I+(Last?-1:1)]-Path[I]).GetSafeNormal();
             const double Lead=Last?End:Start;
-            const int Layer=Radius>5.?(Last?IrisExpress:JadeExpress):(Last?IrisDistrict:JadeDistrict);
+            const int Layer=Radius>5.?IrisExpress:IrisDistrict;
             Parts[Layer].Emplace(Inward.Rotation(),(Path[I]+Inward*((Lead+12.)*.5))*100.,FVector((Lead-12.)/12.,1,1));
             const FVector Buffer=Path[I]-Inward*11.;
             Parts[Buffers].Emplace((-Inward).Rotation(),Buffer*100.,FVector::OneVector);
@@ -106,8 +106,8 @@ void ASurveyPort::BuildTransitArchitecture()
             for(int J=0;J<Bays;++J){
                 const double BayLength=(B-A)/Bays;
                 const double Mid=A+(J+.5)*BayLength;
-                const int Layer=Mid-Start<125.?JadePortal:Length-End-Mid<125.?IrisPortal:
-                    FMath::Fmod(Mid,980.)<240.?Observation:Running;
+                // Between the two station approaches, expose the existing continuous curtain glass.
+                const int Layer=FMath::Min(Mid-Start,Length-End-Mid)<125.?IrisPortal:Observation;
                 const FVector P=Path[I-1]+D*((Mid-Chain)/Span);
                 Parts[Layer].Emplace(D.Rotation(),P*100.,FVector(BayLength/12.,Radius/5.,Radius/5.));
             }
@@ -136,10 +136,6 @@ void ASurveyPort::BuildTransitArchitecture()
         if(Kit[I].Walkable)Mesh->SetCollisionResponseToChannel(ECC_GameTraceChannel1,ECR_Block);
         Mesh->SetStaticMesh(Model(Kit[I].Asset));
         if(I==Iris || I==IrisPortal || I==IrisExpress || I==IrisDistrict)Finish(*Mesh,TEXT("LineLight"),TEXT("Iris"));
-        if(I==Running){
-            Finish(*Mesh,TEXT("Porcelain"),TEXT("Graphite"));
-            Finish(*Mesh,TEXT("LineLight"),TEXT("Titanium"));
-        }
         Mesh->ClearInstances();
         Mesh->AddInstances(Parts[I],false,false,false);
     }

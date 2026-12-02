@@ -4,6 +4,8 @@
 #include "../SurveyMode.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
+#include "ProceduralMeshComponent.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/GameViewportClient.h"
@@ -35,6 +37,36 @@ bool FMeridianTransitSurvey::RunTest(const FString&)
         auto* Batch=CastChecked<UHierarchicalInstancedStaticMeshComponent>(Port->GetDefaultSubobjectByName(N));
         TestEqual(*N.ToString(),Batch->GetInstanceCount(),N==TEXT("BoardingSills")?12:6);
     }
+    const auto* Glazing=CastChecked<UProceduralMeshComponent>(Port->GetDefaultSubobjectByName(TEXT("ContinuousGlazing")));
+    TestEqual(TEXT("Continuous track glazing uses the observation glass"),GetNameSafe(Glazing->GetMaterial(0)),FString(TEXT("M_CurtainGlass")));
+    TArray<FVector> GlassBays,ShieldBays;
+    for(auto* Batch:TInlineComponentArray<UHierarchicalInstancedStaticMeshComponent*>(Port)){
+        const FName ModelName=GetFNameSafe(Batch->GetStaticMesh());
+        if(Batch->GetInstanceCount()==0)continue;
+        const bool Shield=ModelName==TEXT("SM_TransitBore");
+        if(Shield || ModelName==TEXT("SM_ExpressThroat") || ModelName==TEXT("SM_DistrictThroat")){
+            const int Slot=Batch->GetMaterialIndex(TEXT("LineLight"));
+            TestTrue(TEXT("Every solid track shield has violet strips"),Slot>=0 && GetNameSafe(Batch->GetMaterial(Slot))==TEXT("M_Iris"));
+        }
+        if(!Shield && ModelName!=TEXT("SM_TransitViaduct"))continue;
+        for(int I=0;I<Batch->GetInstanceCount();++I){
+            FTransform Bay;
+            Batch->GetInstanceTransform(I,Bay);
+            (Shield?ShieldBays:GlassBays).Add(Bay.GetLocation()/100.);
+        }
+    }
+    TArray<FVector> Ends;
+    auto CheckCover=[&](const TArray<FVector>& Path){
+        Ends.Append({Path[0],Path.Last()});
+        auto HasBay=[](const TArray<FVector>& Bays,FVector P){
+            return Bays.ContainsByPredicate([&](FVector C){return FVector::DistSquared(C,P)<FMath::Square(7.);});
+        };
+        TestTrue(TEXT("Both station approaches have solid shields"),
+            HasBay(ShieldBays,Path[0]+(Path[1]-Path[0]).GetSafeNormal()*70.) &&
+            HasBay(ShieldBays,Path.Last()+(Path.Last(1)-Path.Last()).GetSafeNormal()*70.));
+        for(int Part=1;Part<=3;++Part)
+            TestTrue(TEXT("Open line uses observation bays"),HasBay(GlassBays,Path[(Path.Num()-1)*Part/4]));
+    };
     auto Gate=[=](FVector Track,FVector Side){
         FHitResult Hit;
         Track+=FVector::CrossProduct(Side,FVector::UpVector)*.26;
@@ -59,6 +91,7 @@ bool FMeridianTransitSurvey::RunTest(const FString&)
         if(A<0 || B<0){AddError(TEXT("Missing track endpoint"));return false;}
         if(!Port->MetroAt(A))Swap(A,B);
         auto Path=Port->MetroPath(A,B);
+        CheckCover(Path);
         Sill(Path[0],FVector::ForwardVector);
         Sill(Path.Last(),FVector::ForwardVector);
         TestFalse(TEXT("Only the occupied station unlocks"),Gate(Path[0],FVector::ForwardVector));
@@ -75,6 +108,16 @@ bool FMeridianTransitSurvey::RunTest(const FString&)
         Port->AdvanceMetroServices(180.);
     }
     const FVector Airport=Port->RailPoint(0),Civic=Port->RailPoint(Port->Spans);
+    TArray<FVector> ExpressPath;
+    for(int I=0;I<=Port->Spans;++I)ExpressPath.Add(Port->RailPoint(I));
+    CheckCover(ExpressPath);
+    for(FVector Bay:ShieldBays){
+        // The longest throat is 45 m; beyond the next 125 m every route is glazed.
+        if(!Ends.ContainsByPredicate([&](FVector P){return FVector::DistSquared(Bay,P)<=FMath::Square(170.01);})){
+            AddError(FString::Printf(TEXT("Opaque shield in open line at %s"),*Bay.ToString()));
+            break;
+        }
+    }
     Sill(Airport,FVector::RightVector);
     Sill(Civic,FVector::RightVector);
     TestEqual(TEXT("Airport gate follows the express"),Gate(Airport,FVector::RightVector),Port->CityBound());
@@ -106,13 +149,13 @@ bool FMeridianTransitSurvey::RunTest(const FString&)
     Shot(TEXT("04-exterior"),Airport+FVector(-11.35,.72,1.53),Airport+FVector(-4.80,.03,1.28));
     const FVector Mouth=FMath::Lerp(Port->RailPoint(0),Port->RailPoint(1),.52);
     Shot(TEXT("05-guideway"),Mouth+FVector(0,0,1.7),Port->RailPoint(1)+FVector(0,0,1.75));
-    const FVector Dark=Port->RailPoint(7);
-    Shot(TEXT("06-running-tunnel"),Dark+FVector(0,0,1.75),Port->RailPoint(8)+FVector(0,0,1.7));
+    const FVector Mid=Port->RailPoint(Port->Spans/2);
+    Shot(TEXT("06-glass-guideway"),Mid+FVector(0,0,1.75),Port->RailPoint(Port->Spans/2+1)+FVector(0,16,3.));
     Shot(TEXT("07-civic"),Civic+FVector(11.,6.45,1.42),Civic+FVector(-3.4,2.64,1.68));
     const int West=Port->Stops().IndexOfByPredicate([](const auto& S){return S.Network==TEXT("Metro0") && S.Label==TEXT("Civic Central");});
     const FVector CityTrack=Port->Stops()[West].Local-FVector(4,0,0);
     Shot(TEXT("08-district"),CityTrack+FVector(4.8,-8.35,1.53),CityTrack+FVector(1.35,.15,1.36));
-    // Board through the production T interaction and photograph the same saloon under tunnel lighting.
+    // Board through the production T interaction and look through the glass after leaving the station shield.
     auto* Pawn=CastChecked<ASurveyPawn>(PC->GetPawn());
     const FVector Original=Pawn->GetActorLocation();
     const bool FromCity=Port->CityBound();
@@ -125,7 +168,7 @@ bool FMeridianTransitSurvey::RunTest(const FString&)
         Cam->AttachToComponent(CastChecked<USceneComponent>(Port->GetDefaultSubobjectByName(TEXT("ExpressCar"))),
             FAttachmentTransformRules::KeepRelativeTransform);
         Cam->GetRootComponent()->SetRelativeLocationAndRotation(FVector(FromCity?180.:-180.,-32.,173.),
-            FRotator(0,FromCity?180.:0.,0));
+            FRotator(0,FromCity?202.:22.,0));
     });
     After(.20f,[=,this]{
         PC->InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::T,IE_Released,0.f));
@@ -133,8 +176,7 @@ bool FMeridianTransitSurvey::RunTest(const FString&)
     });
     FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FFunctionLatentCommand>([=]{
         const FVector Local=Basis.InverseTransformPosition(Port->PassengerEye())/100.;
-        const double Offset=FMath::Fmod(Local.X-Airport.X,980.);
-        if(Port->IsMoving() && (Offset<460. || Offset>725.))return false;
+        if(Port->IsMoving() && FVector::Dist(Local,FromCity?Civic:Airport)<500.)return false;
         Port->CustomTimeDilation=1.f;
         FScreenshotRequest::RequestScreenshot(RideView,false,false);
         return true;
