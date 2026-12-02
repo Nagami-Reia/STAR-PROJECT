@@ -1,9 +1,11 @@
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
-#include "../SurveyMode.h"
+#include "SurveyFlightFixture.h"
 #include "Camera/CameraComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Components/WidgetComponent.h"
+#include "Materials/Material.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "EngineUtils.h"
@@ -17,8 +19,8 @@ namespace
 class FMouseFlightLeg : public IAutomationLatentCommand
 {
 public:
-    FMouseFlightLeg(APlayerController* InController,FVector2D Rate,double Seconds)
-        : Controller(InController), CountsPerSecond(Rate), Remaining(Seconds) {}
+    FMouseFlightLeg(APlayerController* InController,FVector2D Rate,double Seconds,bool CaptureTurn=false)
+        : Controller(InController), CountsPerSecond(Rate), Remaining(Seconds), CaptureAt(CaptureTurn?Seconds*.5:-1.) {}
 
     bool Update() override
     {
@@ -27,12 +29,17 @@ public:
                                 TPair<FKey,double>(EKeys::MouseY,CountsPerSecond.Y)})
             Controller->InputKey(FInputKeyEventArgs::CreateSimulated(Axis.Key,IE_Axis,Axis.Value*Dt,1));
         Remaining-=Dt;
+        if(CaptureAt>=0. && Remaining<=CaptureAt)
+        {
+            FScreenshotRequest::RequestScreenshot(TEXT("CockpitMfdTurning.png"),false,false);
+            CaptureAt=-1.;
+        }
         return Remaining<=0.;
     }
 private:
     APlayerController* Controller;
     FVector2D CountsPerSecond;
-    double Remaining;
+    double Remaining,CaptureAt;
 };
 
 // Measure signed travel from the rendered vessel rather than Euler pitch,
@@ -100,6 +107,13 @@ bool FSurveyMouseFlight::RunTest(const FString&)
     for(TActorIterator<AActor> It(World);It;++It)
         if(FindObjectFast<UProceduralMeshComponent>(*It,TEXT("SurveyVesselHull"))){Ship=*It;break;}
     if(!TestNotNull(TEXT("Active vessel"),Ship)) return false;
+    for(const TCHAR* Name : {TEXT("CockpitHologram"),TEXT("FlightMFD"),TEXT("NavigationMFD")})
+    {
+        auto* Display=FindObjectFast<UWidgetComponent>(Ship,FName(Name));
+        if(!TestNotNull(Name,Display)) return false;
+        auto* Ink=Display->GetMaterial(0);
+        TestTrue(TEXT("Cockpit ink bypasses temporal history"),Ink && Ink->GetMaterial()->TranslucencyPass==MTP_AfterMotionBlur);
+    }
     auto Key=[PC](FKey K,bool Pressed){
         PC->InputKey(FInputKeyEventArgs::CreateSimulated(K,Pressed?IE_Pressed:IE_Released,Pressed?1.f:0.f));
     };
@@ -122,10 +136,11 @@ bool FSurveyMouseFlight::RunTest(const FString&)
         TestTrue(TEXT("Bank is gentle"),FMath::Abs(A.Roll)<=12.01);
         TestTrue(TEXT("Pilot sees actual hull attitude"),Pilot->FindComponentByClass<UCameraComponent>()->GetComponentQuat().Equals(Ship->GetActorQuat(),.001));
     };
-    Pilot->ResetDeveloperPosition();
+    Pilot->ResetDeveloperPosition(); FSurveyFlightFixture::AtSeat(Pilot);
     Key(EKeys::F,true);
     After(.15f,[=]{Key(EKeys::F,false);Pilot->SetActorLocation(Pilot->ShipPosition()*1.1);});
-    Fly(-600,600,.9);
+    After(.2f,[]{FScreenshotRequest::RequestScreenshot(TEXT("CockpitMfdSteady.png"),false,false);});
+    FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FMouseFlightLeg>(PC,FVector2D(-600,600),.9,true));
     After(.01f,[=]{Check(true);FScreenshotRequest::RequestScreenshot(TEXT("MouseFlightBank.png"),false,false);});
     auto Course=MakeShared<FVector>();
     auto SettledNose=MakeShared<FVector>();
@@ -152,7 +167,7 @@ bool FSurveyMouseFlight::RunTest(const FString&)
     After(.2f,[=]{Key(EKeys::F,false);});
     After(1.5f,[=,this]{
         TestTrue(TEXT("Reseating preserves aim and levels bank"),Pilot->IsFlying() && Ship->GetActorForwardVector().Equals(*SettledNose,.006) && FMath::Abs(Attitude().Roll)<.2);
-        Pilot->ResetDeveloperPosition();
+        Pilot->ResetDeveloperPosition(); FSurveyFlightFixture::AtSeat(Pilot);
         Key(EKeys::F,true);
     });
     After(.2f,[=]{Key(EKeys::F,false);});
@@ -201,7 +216,7 @@ bool FSurveyMouseFlight::RunTest(const FString&)
     After(.25f,[=]{*Held=Ship->GetActorQuat();});
     After(.6f,[=,this]{
         TestTrue(TEXT("Reverse loop holds final aim"),Held->Equals(Ship->GetActorQuat(),.001));
-        Pilot->ResetDeveloperPosition();
+        Pilot->ResetDeveloperPosition(); FSurveyFlightFixture::AtSeat(Pilot);
         Key(EKeys::F,true);
     });
     After(.15f,[=]{Key(EKeys::F,false); Key(EKeys::Q,true);});
@@ -224,7 +239,7 @@ bool FSurveyMouseFlight::RunTest(const FString&)
     After(.5f,[=,this]{
         Key(EKeys::LeftControl,false);
         TestFalse(TEXT("Pitched and rolled contact is not a touchdown"),Display->Text.ToString().Contains(TEXT("LANDED")));
-        Pilot->ResetDeveloperPosition(); Key(EKeys::F,true);
+        Pilot->ResetDeveloperPosition(); FSurveyFlightFixture::AtSeat(Pilot); Key(EKeys::F,true);
     });
     After(.15f,[=]{Key(EKeys::F,false);Key(EKeys::SpaceBar,true);});
     After(.45f,[=]{Key(EKeys::SpaceBar,false);});
@@ -264,6 +279,13 @@ bool FSurveyMouseFlight::RunTest(const FString&)
                 const FVector2D Screen(Local.Y,Local.Z);
                 TestTrue(FString::Printf(TEXT("Screen drag %s at attitude %s"),*Drag.ToString(),*Pose.ToString()),
                     Local.X>0 && Screen.Size()>.01 && Screen.GetSafeNormal().Dot(Drag.GetSafeNormal())>.995);
+                FVector2D Pixel;
+                int32 Width,Height;
+                PC->GetViewportSize(Width,Height);
+                const FVector Ahead=Camera->GetComponentLocation()+Ship->GetActorForwardVector()*1.e5;
+                TestTrue(TEXT("Hull direction projects to the cockpit aiming mark"),
+                    PC->ProjectWorldLocationToScreen(Ahead,Pixel) &&
+                    Pixel.Equals(FVector2D(Width*.5,Height*.5),1.));
                 TestTrue(TEXT("Cockpit sightline follows the nose"),Camera->GetForwardVector().Equals(Ship->GetActorForwardVector(),.0001));
             });
         }

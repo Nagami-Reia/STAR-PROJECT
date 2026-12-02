@@ -1,4 +1,5 @@
 #include "SurveyPort.h"
+#include "CivicJoinery.h"
 #include "ProceduralMeshComponent.h"
 #include "SurveyTerrain.h"
 #include "Components/TextRenderComponent.h"
@@ -9,9 +10,13 @@
 
 namespace
 {
-enum ELayer { Concrete,Glass,Alloy,Bronze,Asphalt,IceLight,AmberLight,Paint,Drum,Mast,Shell,Dome,BlockDeck,Terrazzo,Enamel,Steel,Pane,Rubber,RoutePylon,CivicBeacon,MarketBeacon,HomeBeacon,Ceramic,Solar,PorcelainRing,LeafBlade,LeafVein,PalmBark,LayerCount };
-const TCHAR* const PortComponentNames[]={TEXT("Concrete"),TEXT("Glass"),TEXT("Alloy"),TEXT("Bronze"),TEXT("Asphalt"),TEXT("IceLight"),TEXT("AmberLight"),TEXT("Paint"),TEXT("Drum"),TEXT("Mast"),TEXT("Shell"),TEXT("Dome"),TEXT("BlockDeck"),TEXT("Terrazzo"),TEXT("Enamel"),TEXT("Steel"),TEXT("Pane"),TEXT("Rubber"),TEXT("RoutePylon"),TEXT("CivicBeacon"),TEXT("MarketBeacon"),TEXT("HomeBeacon"),TEXT("Ceramic"),TEXT("Solar"),TEXT("PorcelainRing"),TEXT("LeafBlade"),TEXT("LeafVein"),TEXT("PalmBark")};
+enum ELayer { Concrete,Glass,Alloy,Bronze,Asphalt,IceLight,AmberLight,Paint,Drum,Mast,Shell,Dome,BlockDeck,Terrazzo,Enamel,Steel,Pane,Rubber,RoutePylon,CivicBeacon,MarketBeacon,HomeBeacon,Ceramic,Solar,PorcelainRing,LeafBlade,LeafVein,PalmBark,LanternTower,ObservatoryTower,GalleryIsland,LayerCount };
+const TCHAR* const PortComponentNames[]={TEXT("Concrete"),TEXT("Glass"),TEXT("Alloy"),TEXT("Bronze"),TEXT("Asphalt"),TEXT("IceLight"),TEXT("AmberLight"),TEXT("Paint"),TEXT("Drum"),TEXT("Mast"),TEXT("Shell"),TEXT("Dome"),TEXT("BlockDeck"),TEXT("Terrazzo"),TEXT("Enamel"),TEXT("Steel"),TEXT("Pane"),TEXT("Rubber"),TEXT("RoutePylon"),TEXT("CivicBeacon"),TEXT("MarketBeacon"),TEXT("HomeBeacon"),TEXT("Ceramic"),TEXT("Solar"),TEXT("PorcelainRing"),TEXT("LeafBlade"),TEXT("LeafVein"),TEXT("PalmBark"),TEXT("LanternTower"),TEXT("ObservatoryTower"),TEXT("GalleryIsland")};
 const TCHAR* const Materials[]={TEXT("CastStone"),TEXT("CivicFacade"),TEXT("Alloy"),TEXT("Bronze"),TEXT("Asphalt"),TEXT("IceLight"),TEXT("AmberLight"),TEXT("Paint"),TEXT("SolarRibbon"),TEXT("Alloy"),TEXT("ZincCladding"),TEXT("SolarRibbon"),TEXT("Plaza"),TEXT("Terrazzo"),TEXT("Enamel"),TEXT("Steel"),TEXT("Pane"),TEXT("Rubber"),TEXT("RoutePylon"),TEXT("CivicBeacon"),TEXT("MarketBeacon"),TEXT("HomeBeacon"),TEXT("PolarCeramic"),TEXT("SolarRibbon"),TEXT("PolarCeramic"),TEXT("LeafBlade"),TEXT("LeafVein"),TEXT("PalmBark")};
+const TCHAR* const AuthoredMeshes[]={TEXT("/Game/Survey/Port/SM_MeridianLantern"),
+    TEXT("/Game/Survey/Port/SM_MeridianObservatory"),TEXT("/Game/Survey/Port/SM_MeridianGallery")};
+static_assert(UE_ARRAY_COUNT(Materials)==LanternTower && UE_ARRAY_COUNT(AuthoredMeshes)==LayerCount-LanternTower);
+static_assert(UE_ARRAY_COUNT(PortComponentNames)==LayerCount);
 // East, north and elevation are in metres in the airport tangent frame.
 double Ground(double East,double North)
 {
@@ -140,6 +145,8 @@ void ASurveyPort::BeginPlay()
 {
     Super::BeginPlay();
     if(InteriorStops.IsEmpty()) BuildDistricts();
+    GlazedFloor->SetMaterial(1,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Survey/Port/M_ArcadePaving")));
+    CivicJoinery::Install(*this);
     CreateMetroServices();
     LabelInteriorStops();
     RefreshPlatformBoards();
@@ -307,14 +314,21 @@ void ASurveyPort::BuildDistricts()
             const double H=FMath::Min(Typical,Roof-Z-11.);
             if(H<Typical*.7)continue;
             Developed=true;
-            const int Form=FMath::Abs(Col*17+Row*11+B*7)%7;
+            const int Form=FMath::Abs(Col*17+Row*11+B*3)%7;
             const double Height=H*(.62+.38*(.5+.5*FMath::Cos(Col*.85+Row*.64+B*2.3)));
             Block(Concrete,E,N,Z-2,W+5,D+5,6);
             // A glazed occupied podium sits under each of the three tower silhouettes.
             Block(Glass,E,N,Z+4,W*.95,D*.95,4.6);
             Block(Ceramic,E,N,Z+8.6,W+3,D+3,1.8);
             const double Base=Z+10.4, Rise=FMath::Max(12.,Height-17.);
-            if(Form==0 && Core>.45){
+            // Use the same parcel, podium and rail height envelope for the authored profiles.
+            // A sparse lantern punctuates the approach; observatory clusters share a crown height.
+            if((Form==0 && Core>.32 && B==0) || (Form==2 && Sector!=3)){
+                const bool Lantern=Form==0;
+                const double ModelHeight=Lantern?180.:174.;
+                Parts[Lantern?LanternTower:ObservatoryTower].Emplace(FQuat::Identity,
+                    FVector(E,N,Base)*100.,FVector(W/40.,D/44.,Rise/ModelHeight));
+            }else if(Form==0 && Core>.45){
                 // Split shafts and a bridging crown leave a real slot through the tower.
                 for(int S:{-1,1}){
                     Beam(Ceramic,{E+S*W*.36,N,Base},{E+S*W*.25,N,Base+Rise*.84},D*.85,W*.23);
@@ -368,14 +382,15 @@ void ASurveyPort::BuildDistricts()
             const FVector Origin(X,Y,Floor);
             Beam(Mat,Origin+A,Origin+B,W,H);
         };
+        const ELayer WallFinish=City?Ceramic:Enamel;
         Piece(Terrazzo,0,8,-.65,48,11,.65);
         Piece(Terrazzo,0,(13.5+HallEnd)*.5,-.65,20,HallEnd-13.5,.65);
-        Piece(Enamel,0,6,6.7,50,18,.36);
+        Piece(WallFinish,0,6,6.7,50,18,.36);
         Piece(Steel,0,-2.8,6.59,50,.30,.48);
         Piece(AmberLight,0,2.9,.014,47,.13,.018);
         // Platform screen and eaves; the track face and both ends remain open.
         for(int Side:{-1,1}){
-            Piece(Enamel,Side*16.6,13.26,0,13.2,.38,.98);
+            Piece(WallFinish,Side*16.6,13.26,0,13.2,.38,.98);
             Piece(Pane,Side*16.6,13.26,.98,13.2,.10,4.9);
             Piece(Steel,Side*16.6,13.26,5.88,13.2,.20,.21);
             for(int Bay=0;Bay<6;++Bay){
@@ -407,18 +422,18 @@ void ASurveyPort::BuildDistricts()
         // A glazed gallery crosses the seam between station and building. Its central
         // six-metre aisle runs all the way through the lobby to an open expansion portal.
         const double Lobby=City?29.:18.5;
-        Piece(Enamel,0,(13.5+Lobby)*.5,6.22,20.8,Lobby-13.5,.32);
+        Piece(WallFinish,0,(13.5+Lobby)*.5,6.22,20.8,Lobby-13.5,.32);
         for(int Side:{-1,1}){
             Piece(Pane,Side*9.85,(13.5+Lobby)*.5,.32,.10,Lobby-13.5,5.85);
             Piece(Steel,Side*9.85,(13.5+Lobby)*.5,0,.32,Lobby-13.5,.32);
-            Piece(Enamel,Side*9.9,(Lobby+HallEnd)*.5,0,.35,HallEnd-Lobby,1.);
+            Piece(WallFinish,Side*9.9,(Lobby+HallEnd)*.5,0,.35,HallEnd-Lobby,1.);
             Piece(Pane,Side*9.9,(Lobby+HallEnd)*.5,1.,.12,HallEnd-Lobby,7.1);
             for(double N=14.;N<HallEnd;N+=4.){
                 Piece(Steel,Side*9.87,N,.12,.28,.24,N<Lobby?6.12:8.);
                 if(N>=Lobby)Piece(Steel,Side*9.4,N,7.5,1.25,.25,.3);
             }
             for(double N:{Lobby,HallEnd}){
-                Piece(Enamel,Side*6.65,N,0,6.65,.52,2.1);
+                Piece(WallFinish,Side*6.65,N,0,6.65,.52,2.1);
                 Piece(Pane,Side*6.65,N,2.1,6.65,.13,3.);
                 Piece(Steel,Side*3.25,N,0,.22,.54,5.1);
                 Piece(Steel,Side*6.65,N,5.1,6.65,.52,.25);
@@ -428,18 +443,26 @@ void ASurveyPort::BuildDistricts()
             // Twin colours provide a continuous wayfinding band at each entrance.
             Piece(City?IceLight:AmberLight,Side*3.5,(13.5+HallEnd)*.5,.004,.075,HallEnd-13.5,.01);
         }
-        Piece(Enamel,0,(Lobby+HallEnd)*.5,8.57,20.6,HallEnd-Lobby+.6,.38);
-        Piece(Enamel,0,Lobby,5.35,20.,.55,3.21);
-        Piece(Enamel,0,HallEnd,5.35,20.,.55,3.21);
-        // The city uses a bronze civic arcade. The airport has passenger service desks,
+        Piece(WallFinish,0,(Lobby+HallEnd)*.5,8.57,20.6,HallEnd-Lobby+.6,.38);
+        Piece(WallFinish,0,Lobby,5.35,20.,.55,3.21);
+        Piece(WallFinish,0,HallEnd,5.35,20.,.55,3.21);
+        // The city uses a ceramic civic arcade. The airport has passenger service desks,
         // flight information displays and access panels along the outer edges of the hall.
         for(int Side:{-1,1}){
             for(double N=Lobby+5.;N<HallEnd-2.;N+=City?8.:12.){
                 if(City){
-                    Piece(Bronze,Side*8.96,N,.12,.56,.54,5.65);
-                    Rod(Bronze,{Side*8.96,N,5.7},{Side*6.4,N,8.36},.51,.36);
+                    Piece(Ceramic,Side*8.96,N,.12,.62,.86,5.62);
+                    // The arch widens above eye level. Silver reveals and short blue lenses
+                    // pick out its shoulders while leaving the glazing open between bays.
+                    const FVector Foot(Side*8.96,N,5.71),Knee(Side*8.38,N,6.94);
+                    const FVector Shoulder(Side*6.56,N,8.02),Crown(Side*4.15,N,8.34);
+                    Rod(Ceramic,Foot,Knee,.86,.54);
+                    Rod(Ceramic,Knee,Shoulder,.86,.54);
+                    Rod(Ceramic,Shoulder,Crown,.86,.54);
+                    Rod(IceLight,Knee-FVector(0,.445,0),Shoulder-FVector(0,.445,0),.055,.085);
+                    Piece(Solar,Side*8.96,N-.45,.55,.36,.075,4.5);
                     Piece(Steel,Side*8.95,N,0,.85,.80,.17);
-                    Piece(Enamel,Side*8.25,N+2.4,.12,1.75,3.1,.43);
+                    Piece(Ceramic,Side*8.25,N+2.4,.12,1.75,3.1,.43);
                     Piece(Steel,Side*8.25,N+2.4,.55,1.81,3.16,.075);
                 }else{
                     Piece(Enamel,Side*7.6,N,.08,2.2,4.15,.94);
@@ -467,6 +490,11 @@ void ASurveyPort::BuildDistricts()
     }
     for(int I=0;I<LayerCount;++I){
         auto* L=DistrictGeometry[I].Get();
+        if(I>=LanternTower){
+            L->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,AuthoredMeshes[I-LanternTower]));
+            L->ClearInstances();L->AddInstances(Parts[I],false,false,false);
+            continue;
+        }
         if(I==RoutePylon){
             if(auto* Mesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Survey/Port/SM_RoutePylon"))) L->SetStaticMesh(Mesh);
             L->ClearInstances();L->AddInstances(Parts[I],false,false,false);

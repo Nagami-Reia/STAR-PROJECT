@@ -10,6 +10,7 @@
 #include "Camera/CameraActor.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/HUD.h"
 #include "UnrealClient.h"
@@ -52,6 +53,37 @@ bool FIndoorCity::RunTest(const FString&)
     Walk(Gate,{Gate.X,Lift.Y,Lift.Z});Walk({Gate.X,Lift.Y,Lift.Z},Lift);
     Pawn->SetActorLocation(Port->StopEye(Lobby));if(!Reach(Trade))return false;
     const FVector H=Port->Stops()[Trade].Local;
+    FVector LanternEye=H,LanternAim=H;
+    double Nearest=DBL_MAX;
+    int MostVisible=-1;
+    for(const TCHAR* Layer:{TEXT("LanternTower"),TEXT("ObservatoryTower"),TEXT("GalleryIsland")}){
+        auto* Instances=Cast<UHierarchicalInstancedStaticMeshComponent>(Port->GetDefaultSubobjectByName(Layer));
+        if(!TestTrue(FString::Printf(TEXT("%s is populated in the playable map"),Layer),
+            Instances && Instances->GetStaticMesh() && Instances->GetInstanceCount()>0))return false;
+        AddInfo(FString::Printf(TEXT("%s: %d instances of %s"),Layer,Instances->GetInstanceCount(),*Instances->GetStaticMesh()->GetName()));
+        if(Instances->GetFName()!=TEXT("LanternTower"))continue;
+        for(int I=0;I<Instances->GetInstanceCount();++I){
+            FTransform Frame;Instances->GetInstanceTransform(I,Frame);
+            const FVector Base=Frame.GetLocation()*.01;
+            const double Distance=FVector::DistSquared2D(H,Base);
+            const FVector Scale=Frame.GetScale3D();
+            const double Height=180.*Scale.Z;
+            for(int Side:{-1,1}){
+                const FVector Eye=Base+FVector(Height*.12,Side*Height*1.15,Height*.78);
+                int Visible=0;
+                // Look across the opening and require the first visible surface at the
+                // crown and both legs to belong to this very instance, not its neighbour.
+                for(FVector Sample:{FVector(0,0,160),FVector(0,0,143),FVector(-11,0,95),
+                    FVector(11,0,95),FVector(-12,0,43),FVector(12,0,43),FVector(0,0,3)}){
+                    FHitResult Hit;
+                    if(W->LineTraceSingleByChannel(Hit,World(Eye),World(Base+Sample*Scale),ECC_Visibility) &&
+                        Hit.GetComponent()==Instances && Hit.Item==I)++Visible;
+                }
+                if(Visible<MostVisible || (Visible==MostVisible && Distance>=Nearest))continue;
+                MostVisible=Visible;Nearest=Distance;LanternEye=Eye;LanternAim=Base+FVector(0,0,Height*.52);
+            }
+        }
+    }
     TestTrue(TEXT("West campus lies to port of the approach"),Port->Stops()[West].Local.Y<H.Y);
     // Survey the actual three decks and the continuous supporting plinths below their edges.
     for(FVector Centre:{H+FVector(0,580.,0),H+FVector(-405.,475.,0),H+FVector(-405.,685.,0)}){
@@ -254,6 +286,8 @@ bool FIndoorCity::RunTest(const FString&)
     Shot(TEXT("MeridianGlassArcade"),TradingFloor+FVector(0,-248.,1.72),TradingFloor+FVector(0,-213.,2.7));
     Shot(TEXT("MeridianPalmCourt"),TradingFloor+FVector(-9.,-170.,1.72),TradingFloor+FVector(15.,-95.,5.));
     Shot(TEXT("MeridianTowerProfiles"),H+FVector(-720.,520.,420.),H+FVector(90.,860.,185.));
+    Shot(TEXT("MeridianLanternCrown"),LanternEye,LanternAim);
+    Shot(TEXT("MeridianGalleryIsland"),TradingFloor+FVector(5.,-176.,1.72),TradingFloor+FVector(20.5,-162.,2.8));
     Shot(TEXT("MarketArrival"),Entry+FVector(0,0,1.72),Desk+FVector(0,0,8.));
     Shot(TEXT("MarketForumChoice"),TradingFloor+FVector(-8.,0,1.72),TradingFloor+FVector(-204.,0,4.));
     Shot(TEXT("ExhibitionSquare"),Promenade[0]+FVector(0,0,1.72),Promenade[4]+FVector(0,0,1.72));

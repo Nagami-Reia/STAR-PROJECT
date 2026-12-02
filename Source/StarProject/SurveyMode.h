@@ -10,6 +10,8 @@
 class UCameraComponent;
 class UTextRenderComponent;
 enum class EDeckStatus { Offline, Flight, Landing, AlignGear, Landed };
+enum class EQuantumPhase { Idle, Calibrating, Ready, Travelling };
+class ASurveyOrbitalStation;
 class ASurveyPort;
 class ASurveySettlement;
 
@@ -22,6 +24,12 @@ public:
     virtual void BeginPlay() override;
     virtual void Tick(float Dt) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+    static constexpr int CityBeacon=15, StationBeacon=16;
+    static double CruiseLimitMS(double AltitudeM);
+    FVector BeaconPosition(int Beacon) const;
+    EQuantumPhase QuantumPhase() const { return DrivePhase; }
+    static constexpr double CalibrationSeconds=6.;
+    double CalibrationFraction() const { return CalibrationTime/CalibrationSeconds; }
     int Destination=0; // pad 01, city, remaining pads, then journal entries
     TArray<FSurveyMark> Marks;
     FVector TargetPosition() const;
@@ -56,7 +64,13 @@ public:
     double SurfaceClearance() const;
     FVector ShipPosition() const { return Ship->GetActorLocation(); }
 private:
+    friend struct FSurveyFlightFixture;
     friend class ASurveyHUD;
+    friend class SCockpitProjection;
+    friend class SFlightConsole;
+    int NextQuantumBeacon() const;
+    int DisplayBeacon() const;
+    void InstallCockpitProjection();
     friend class FDeveloperMenuActions;
     void Report(const FString& Text);
     FString Profile;
@@ -79,14 +93,31 @@ private:
     EDeckStatus DeckStatus=EDeckStatus::Offline;
     void RefreshSkidContact();
     void SetDeckStatus(EDeckStatus Status);
+    bool TickQuantum(APlayerController& PC,float Dt);
+    void StopQuantum();
+    UPROPERTY() TObjectPtr<ASurveyOrbitalStation> OrbitalStation;
+    EQuantumPhase DrivePhase=EQuantumPhase::Idle;
+    int DriveTarget=INDEX_NONE, LastArrival=INDEX_NONE;
+    double DriveTime=0., HoldB=0., DriveStartDistance=0., FlightSpeedMS=0.;
+    FVector2D MouseCue=FVector2D::ZeroVector;
+    double CalibrationTime=0., HoldLaunch=0.;
+    bool bLaunchArmed=false;
+    static constexpr double QuantumFloorKm=10.;
+    bool QuantumAltitudeClear() const;
+    bool BeaconAligned() const;
+    bool bHoldConsumed=false;
     bool bFlying = false;
     bool bInCabin=false;
     double CabinYaw=0.;
     UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> LadderStages;
-    float LadderExtension=1.f;
-    bool bLaddersDeployed=true;
+    UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> HatchDoors;
+    float AccessPose[2]={-.001f,-.001f};
+    bool HatchOpen[2]={false,false};
+    bool bLaddersDeployed=false;
+    void RequestHatch(int32 Side,bool Open);
     void UpdateLadders(float Dt);
     FVector ShipLevelHeading() const;
+    void UpdateViewMount();
     void EnterCabin(FVector LocalEye);
     void TickCabin(APlayerController& PC,float Dt,float Dx);
     void SetLaddersDeployed(bool Deployed);
@@ -103,6 +134,7 @@ class ASurveyHUD : public AHUD
     GENERATED_BODY()
 public:
     virtual void DrawHUD() override;
+    void DrawCockpit(const ASurveyPawn& Pilot);
     void DrawAtmosphereInstruments(const ASurveyPawn& Pilot);
 };
 

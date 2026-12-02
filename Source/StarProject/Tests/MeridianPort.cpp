@@ -1,6 +1,6 @@
 #include "Misc/AutomationTest.h"
 #if WITH_DEV_AUTOMATION_TESTS
-#include "../SurveyMode.h"
+#include "SurveyFlightFixture.h"
 #include "../SurveyPort.h"
 #include "../SurveyTerrain.h"
 #include "Camera/CameraActor.h"
@@ -122,7 +122,7 @@ bool FMeridianPort::RunTest(const FString&)
     const FVector Original=Pawn->GetActorLocation();
     auto Key=[=](FKey K,bool Down){PC->InputKey(FInputKeyEventArgs::CreateSimulated(K,Down?IE_Pressed:IE_Released,Down?1.f:0.f));};
     auto After=[](float Time,TFunction<void()> Action){FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FDelayedFunctionLatentCommand>(MoveTemp(Action),Time));};
-    Pawn->SetActorLocation(Pawn->ShipPosition());
+    FSurveyFlightFixture::AtSeat(Pawn);
     Key(EKeys::F,true);
     After(.18,[=,this]{Key(EKeys::F,false);TestTrue(TEXT("Board for port approach"),Pawn->IsFlying()); Pawn->SetActorLocation(Port->PadPosition(2)+FVector::XAxisVector*1800.);Key(EKeys::LeftControl,true);});
     After(.95,[=,this]{Key(EKeys::LeftControl,false);TestTrue(TEXT("Touch down on north pad"),FMath::IsNearlyEqual(Pawn->SurfaceClearance(),220.,2.)); Key(EKeys::F,true);});
@@ -131,7 +131,7 @@ bool FMeridianPort::RunTest(const FString&)
     After(.18,[=]{Key(EKeys::F,false);Key(EKeys::SpaceBar,true);});
     After(.6,[=,this]{Key(EKeys::SpaceBar,false);TestTrue(TEXT("Lift off from the port"),Pawn->IsFlying() && Pawn->SurfaceClearance()>500.);Pawn->SetActorLocation(Port->PadPosition(0)+FVector::XAxisVector*220.);});
     After(.2,[=]{Key(EKeys::F,true);});
-    After(.2,[=]{Key(EKeys::F,false);Pawn->SetActorLocation(Original);});
+    After(.2,[=]{Key(EKeys::F,false);Pawn->TeleportDeveloper(Original);});
     // Run the production train clock faster; inputs, movement, arrival and unloading use the normal path.
     After(.2f,[=]{Port->CustomTimeDilation=40.f;Pawn->SetActorLocation(Port->StationExit(false));Key(EKeys::T,true);});
     After(.20f,[=,this]{Key(EKeys::T,false);TestTrue(TEXT("Board express at airport"),Pawn->IsOnExpress());});
@@ -146,7 +146,7 @@ bool FMeridianPort::RunTest(const FString&)
     After(.2f,[=,this]{Key(EKeys::T,false);TestTrue(TEXT("Board return service"),Pawn->IsOnExpress());});
     After(3.2f,[=,this]{
         TestTrue(TEXT("Return safely to airport platform"),!Pawn->IsOnExpress() && FVector::Dist(Pawn->GetActorLocation(),Port->StationExit(false))<80.);
-        Port->CustomTimeDilation=1.f; Pawn->SetActorLocation(Original);
+        Port->CustomTimeDilation=1.f; Pawn->TeleportDeveloper(Original);
     });
     auto* Camera=World->SpawnActor<ACameraActor>();
     auto Frame=[=](FVector Eye,FVector Aim){

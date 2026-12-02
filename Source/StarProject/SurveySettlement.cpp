@@ -1,4 +1,5 @@
 #include "SurveySettlement.h"
+#include "CivicJoinery.h"
 #include "QuarryBasaltOutcrop.h"
 #include "SurveyPort.h"
 #include "SurveyTerrain.h"
@@ -156,6 +157,13 @@ FVector ASurveySettlement::ServicePoint() const
 void ASurveySettlement::BeginPlay()
 {
     Super::BeginPlay();
+    if(!bQuarry){
+        using namespace MeridianSites;
+        SiteMeshes[Glass]->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Survey/Port/M_CurtainGlass")));
+        SiteMeshes[Stone]->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Survey/Port/M_CastStone")));
+        SiteMeshes[Shell]->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Survey/Port/M_ZincCladding")));
+        CivicJoinery::InstallCounter(*this);
+    }
     if (bQuarry)
     {
         const FVector P = StandingPoint(8., -7.5, -.04);
@@ -222,11 +230,11 @@ void ASurveySettlement::OnConstruction(const FTransform& Transform)
     Box(Steel, 0., -4.17, 3.85, HalfWidth*2.+1.2, .26, .65);
     Box(Luminaire, 0., -4.32, 3.89, HalfWidth*2.-.6, .03, .045);
     Fascia->SetRelativeLocationAndRotation(FVector(0.,-432.,421.), FRotator(0.,-90.,0.));
-    Fascia->SetText(FText::FromString(bQuarry ? TEXT("CORE YARD   /   04") : TEXT("MERIDIAN   /   GEOLOGICAL EXCHANGE")));
+    Fascia->SetText(FText::FromString(bQuarry ? TEXT("CORE YARD   /   04") : TEXT("Meridian   /   Geological Exchange")));
     // The counter has a recessed toe-kick, a reader, sample trays and illuminated display.
     Box(Steel, 0., 2., .1, 3.4, .8, .82);
     Box(Bronze, 0., 1.94, .92, 3.7, 1.03, .13);
-    Box(Glass, .65, 2.04, 1.05, .83, .15, .46);
+    Box(bQuarry ? Glass : Steel, .65, 2.04, 1.05, .83, .15, .46);
     Box(Luminaire, 0., 1.90, 4.32, 1.25, .14, .06);
     Box(Luminaire, .65, 1.95, 1.16, .62, .025, .24);
     Box(Stone, -.85, 1.90, 1.05, .61, .38, .15);
@@ -246,6 +254,10 @@ void ASurveySettlement::OnConstruction(const FTransform& Transform)
     Box(Marking, -2.35, 2.57, 1.16, .19, .07, .10);
     if (!bQuarry)
     {
+        // A recessed survey reader and brushed brass lip identify the visitor side at arm's length.
+        Box(Steel, .69, 1.59, 1.05, .69, .28, .055);
+        Box(Luminaire, .69, 1.56, 1.108, .48, .13, .008);
+        Box(Bronze, 0., 1.42, .91, 3.58, .05, .08);
         // Three accession bays, read from the open gallery. Successive shelf edges
         // carry one to three index marks above the sorting and inspection bench.
         constexpr double RackX = -5.6;

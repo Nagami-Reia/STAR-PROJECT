@@ -1,5 +1,5 @@
 #include "SurveyJournal.h"
-#include "SurveyOrbitalStation.h"
+#include "SurveyMode.h"
 #include "SurveyTerrain.h"
 FVector FSurveyFix::Resolve() const
 {
@@ -21,9 +21,9 @@ bool USurveyJournal::Valid() const
 {
     if((Version!=1 && Version!=2) || Planet!=TEXT("Survey-01") || Generation<=0 || !Pilot.Valid() || !Vessel.Valid() ||
         Forward.ContainsNaN() || ShipForward.ContainsNaN() || (!FMath::IsFinite(MouseBank) || VesselTilt.ContainsNaN()) || !FMath::IsFinite(Pitch) ||
-        (Version==2 && Destination>ASurveyOrbitalStation::StationDestination && Destination<20) || Destination<0 || Destination>=20+Marks.Num()) return false;
+        (Version==2 && Destination>ASurveyPawn::StationBeacon && Destination<20) || Destination<0 || Destination>=20+Marks.Num()) return false;
     if(InCabin && (Flying || CabinEye.ContainsNaN() || !FMath::IsFinite(CabinYaw) ||
-        CabinEye.X<129. || CabinEye.X>461. || FMath::Abs(CabinEye.Y)>106. || FMath::Abs(CabinEye.Z-79.)>1.)) return false;
+        CabinEye.X<129. || CabinEye.X>461. || FMath::Abs(CabinEye.Y)>112. || FMath::Abs(CabinEye.Z-79.)>1.)) return false;
     for(const auto& M:Marks) if(!M.Fix.Valid() || M.Name.IsEmpty() || M.Name.Len()>64) return false;
     return true;
 }

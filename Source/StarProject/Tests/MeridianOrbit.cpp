@@ -2,6 +2,10 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "../SurveyOrbitalStation.h"
 #include "../SurveyPort.h"
+#include "SurveyFlightFixture.h"
+#include "InputKeyEventArgs.h"
+#include "../MeridianStationMesh.h"
+#include "ProceduralMeshComponent.h"
 #include "../SurveyTerrain.h"
 #include "Camera/CameraActor.h"
 #include "Engine/GameViewportClient.h"
@@ -39,30 +43,122 @@ bool FMeridianOrbitTest::RunTest(const FString&)
         return World->LineTraceSingleByChannel(Hit,Frame.TransformPosition(A*100.),Frame.TransformPosition(B*100.),
             ECC_Visibility,FCollisionQueryParams(NAME_None,true)) && Hit.GetActor()==Station;
     };
-    // Keep the bore and an axial slice through every annular deck free for future rooms.
-    TestFalse(TEXT("Continuous axial bore"),Trace({-158,1,1},{174,1,1}));
-    for (double X : {-110.,-46.,18.}) {
-        TestFalse(TEXT("12 m clear inside ring"),Trace({X-6.,65.,0},{X+6.,65.,0}));
-        TestTrue(TEXT("Ring shell encloses reserved deck"),Trace({X+10.,65.,0},{X,65.,0}));
+    auto* Hull=CastChecked<UProceduralMeshComponent>(Station->GetRootComponent());
+    double MinX=0.,MaxX=0.,MaxRadius=0.;
+    for(int I=0;I<Hull->GetNumSections();++I)
+        for(const auto& Vertex:Hull->GetProcMeshSection(I)->ProcVertexBuffer) {
+            const FVector P=Vertex.Position*.01;
+            MinX=FMath::Min(MinX,P.X); MaxX=FMath::Max(MaxX,P.X);
+            MaxRadius=FMath::Max(MaxRadius,FMath::Sqrt(P.Y*P.Y+P.Z*P.Z));
+        }
+    TestEqual(TEXT("Actual rendered axial span in metres"),MaxX-MinX,11000.,.02);
+    TestEqual(TEXT("Actual maximum disc radius in metres"),MaxRadius,2000.,.02);
+    for(double Side : {-1.,1.}) {
+        TestFalse(TEXT("Unbridged gravity disc gap"),Trace({-400,0,Side*1600},{400,0,Side*1600}));
+        TestTrue(TEXT("Sector pressure wall"),Trace({-300,Side*1660,0},{0,Side*1660,0}));
+        TestFalse(TEXT("Living volume inside sector"),Trace({-60,Side*1660,0},{60,Side*1660,0}));
     }
+    TestFalse(TEXT("Open bearing bore"),Trace({-450,2,1},{1400,2,1}));
+    TestFalse(TEXT("Daylight between long forward blades"),Trace({-4200,0,0},{-1100,0,0}));
+    for(double X : {400.,420.}) for(double Y : {280.,320.}) {
+        TestFalse(TEXT("Clear vertical final approach"),Trace({X,Y,900},{X,Y,92}));
+        TestTrue(TEXT("Landing deck supports the skids"),Trace({X,Y,92},{X,Y,88}));
+    }
+    TestFalse(TEXT("Unobstructed side approach to apron"),Trace({410,1600,110},{410,270,110}));
+    TestFalse(TEXT("Open connection to future interior"),Trace({410,230,95},{410,58,95}));
+    TestTrue(TEXT("Recessed inner pressure bulkhead"),Trace({410,60,95},{410,52,95}));
+    const auto WorldPoint=[&](FVector M){return Frame.TransformPosition(M*100.);};
+    TestTrue(TEXT("Q2 points to the outboard side before crossing the ring"),
+        Station->DockCue(WorldPoint({-730,8,-14982})).Leg==EMeridianDockLeg::ClearRing);
+    TestTrue(TEXT("Outboard gate leads to the elevated apron entry"),
+        Station->DockCue(WorldPoint({860,1200,-2200})).Leg==EMeridianDockLeg::Entry);
+    TestTrue(TEXT("Elevated entry joins inbound centreline"),
+        Station->DockCue(WorldPoint({820,1050,410})).Leg==EMeridianDockLeg::Final);
+    const auto OffsetCue=Station->DockCue(WorldPoint({469,555,158}));
+    TestTrue(TEXT("Displaced inbound pilot receives pad and signed cross-track correction"),
+        OffsetCue.Leg==EMeridianDockLeg::Berth && FMath::IsNearlyEqual(OffsetCue.CrossTrackM,59.,.01) &&
+        OffsetCue.Target.Equals(WorldPoint({410,300,90}),.1));
+    AddInfo(FString::Printf(TEXT("Measured length %.2f m, radius %.2f m"),MaxX-MinX,MaxRadius));
     auto* PC=World->GetFirstPlayerController();
     auto* Camera=World->SpawnActor<ACameraActor>();
     auto* Previous=PC->GetViewTarget();
     const bool ShowHUD=PC->GetHUD()->bShowHUD;
     PC->GetHUD()->bShowHUD=false;
     Camera->AttachToActor(Station,FAttachmentTransformRules::KeepRelativeTransform);
-    const FVector Eye(15700.,22300.,17600.);
-    Camera->SetActorRelativeLocation(Eye);
-    Camera->SetActorRelativeRotation((-Eye).Rotation());
+    auto View=[Camera](FVector Eye,FVector LookAt,float Roll=0.f){
+        Camera->SetActorRelativeLocation(Eye*100.);
+        FRotator Aim=(LookAt-Eye).Rotation(); Aim.Roll=Roll;
+        Camera->SetActorRelativeRotation(Aim);
+    };
+    View({4080,6070,3800},{1310,0,0},-11);
     PC->SetViewTarget(Camera);
     auto After=[](float Seconds,TFunction<void()> Fn) {
         FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FDelayedFunctionLatentCommand>(MoveTemp(Fn),Seconds));
     };
+    auto Capture=[](const TCHAR* Name){FScreenshotRequest::RequestScreenshot(FString(Name),false,false);};
     After(1.f,[=,this]{
-        TestTrue(TEXT("Station advances along orbit"),FVector::Dist(Frame.GetLocation(),Station->GetActorLocation())>100.);
-        FScreenshotRequest::RequestScreenshot(TEXT("MeridianOrbitalStation.png"),false,false);
+        TestTrue(TEXT("Station remains at the civic datum"),Station->GetActorLocation().Equals(Datum,.01));
+        Capture(TEXT("MeridianOrbitalStation.png"));
     });
-    After(.6f,[=]{ PC->SetViewTarget(Previous); PC->GetHUD()->bShowHUD=ShowHUD; Camera->Destroy(); });
+    After(.4f,[=]{View({-4900,-4300,3450},{-720,0,0},-17);});
+    After(.6f,[=]{Capture(TEXT("MeridianStationFork.png"));});
+    After(.4f,[=]{View({535,487,213},{407,221,100});});
+    After(.6f,[=]{Capture(TEXT("MeridianStationApron.png"));});
+    After(.4f,[=]{View({398,184,95.8},{385,149,105.5});});
+    After(.6f,[=]{Capture(TEXT("MeridianStationTransfer.png"));});
+    After(.4f,[=]{ PC->SetViewTarget(Previous); PC->GetHUD()->bShowHUD=ShowHUD; Camera->Destroy(); });
+    // Stage the production vessel above the apron, then use the normal pilot
+    // descent and disembark inputs so the real skid/support queries run.
+    auto* Pilot=CastChecked<ASurveyPawn>(PC->GetPawn());
+    AActor* Ship=nullptr;
+    for(TActorIterator<AActor> It(World);It;++It)
+        if(FindObjectFast<UProceduralMeshComponent>(*It,TEXT("SurveyVesselHull"))) { Ship=*It; break; }
+    if(!TestNotNull(TEXT("Survey ship"),Ship)) return false;
+    auto Key=[PC](FKey K,bool Down) {
+        PC->InputKey(FInputKeyEventArgs::CreateSimulated(K,Down?IE_Pressed:IE_Released,Down?1.f:0.f));
+    };
+    After(.1f,[=]{ Pilot->ResetDeveloperPosition(); FSurveyFlightFixture::AtSeat(Pilot); Key(EKeys::F,true); });
+    After(.18f,[=,this]{
+        Key(EKeys::F,false);
+        TestTrue(TEXT("Pilot boards for final approach"),Pilot->IsFlying());
+        const FVector Approach=Frame.TransformPosition(FVector(410,300,103)*100.);
+        Ship->SetActorLocationAndRotation(Approach,Frame.GetRotation());
+        Pilot->SetActorLocationAndRotation(Approach,Frame.GetRotation());
+        Key(EKeys::LeftControl,true);
+    });
+    After(.85f,[=,this]{
+        Key(EKeys::LeftControl,false);
+        TestTrue(TEXT("Production landing gear on orbital apron"),Pilot->IsShipLanded());
+        Key(EKeys::F,true);
+    });
+    After(.22f,[=,this]{
+        Key(EKeys::F,false);
+        TestTrue(TEXT("Pilot leaves seat in landed ship"),Pilot->InCabin());
+    });
+    auto Walk=[=,this](FKey Direction,TFunction<bool(FVector)> Reached) {
+        After(.05f,[=]{Key(Direction,true);});
+        FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FFunctionLatentCommand>(
+            [=,this,Elapsed=0.]() mutable {
+                Elapsed+=World->GetDeltaSeconds();
+                const FVector Eye=Ship->GetActorTransform().InverseTransformPosition(Pilot->GetActorLocation());
+                if(!Reached(Eye) && Elapsed<5.) return false;
+                Key(Direction,false);
+                TestTrue(*FString::Printf(TEXT("Walk to hatch / apron at %s"),*Eye.ToString()),Reached(Eye));
+                return true;
+            }));
+    };
+    Walk(EKeys::S,[](FVector Eye){return Eye.X<=225.;});
+    Walk(EKeys::D,[](FVector Eye){return Eye.Y>=78.;});
+    After(.05f,[=]{Key(EKeys::F,true);});
+    After(.15f,[=]{Key(EKeys::F,false);});
+    After(1.7f,[]{});
+    Walk(EKeys::D,[](FVector Eye){return Eye.Y>=390.;});
+    After(.5f,[=,this]{
+        TestFalse(TEXT("Pilot walks out onto Dock 01"),Pilot->InCabin() || Pilot->IsFlying());
+        const FVector Eye=Frame.InverseTransformPosition(Pilot->GetActorLocation())*.01;
+        TestTrue(TEXT("Pilot stands on orbital apron"),FMath::Abs(Eye.Z-91.75)<.1 && FMath::Abs(Eye.Y-300)<12.);
+        Pilot->ResetDeveloperPosition();
+    });
     return true;
 }
 #endif

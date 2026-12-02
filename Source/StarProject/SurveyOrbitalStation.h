@@ -4,6 +4,16 @@
 #include "SurveyOrbitalStation.generated.h"
 
 class ASurveyPort;
+
+enum class EMeridianDockLeg { ClearRing, Entry, Final, Berth };
+struct FMeridianDockCue
+{
+    EMeridianDockLeg Leg;
+    FVector Target;
+    double RangeM;
+    double CrossTrackM;
+    double HeightAboveDeckM;
+};
 class UProceduralMeshComponent;
 
 UCLASS()
@@ -16,6 +26,7 @@ public:
     static constexpr double DatumClearanceCm = 22000000.;
     void InitializeOrbit(const ASurveyPort& Port);
     FTransform FrameAtPhase(double Radians) const;
+    FMeridianDockCue DockCue(const FVector& ShipPosition) const;
     double PeriodSeconds() const { return 2. * UE_DOUBLE_PI / AngularSpeed; }
     virtual void Tick(float DeltaSeconds) override;
     virtual void OnConstruction(const FTransform& Transform) override;
@@ -24,6 +35,8 @@ private:
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Hull;
     FVector Datum = FVector::ZeroVector;
     FVector East = FVector::YAxisVector;
-    double Phase = 0.;
+    UPROPERTY() TObjectPtr<class UMaterialInterface> DetailMaterial;
+    TArray<float> LastCollapse;
+    void UpdateViewDetail();
     double AngularSpeed = 0.;
 };

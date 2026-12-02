@@ -69,6 +69,7 @@ private:
                 return FReply::Handled();})];
         };
         Add(0);Add(1);
+        Add(ASurveyPawn::CityBeacon);Add(ASurveyPawn::StationBeacon);
         Add(ASurveyOrbitalStation::DatumDestination);
         Add(ASurveyOrbitalStation::StationDestination);
         for(int I=Pilot->Marks.Num()-1;I>=0;--I)Add(20+I);

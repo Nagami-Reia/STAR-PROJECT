@@ -38,6 +38,8 @@ public:
     UPROPERTY() FRotator VesselTilt=FRotator::ZeroRotator;
     UPROPERTY() bool Flying=false;
     UPROPERTY() bool InCabin=false;
+    UPROPERTY() bool PortHatchOpen=false;
+    UPROPERTY() bool StarboardHatchOpen=false;
     UPROPERTY() FVector CabinEye=FVector::ZeroVector;
     UPROPERTY() double CabinYaw=0.;
     UPROPERTY() bool PilotLanded=true;

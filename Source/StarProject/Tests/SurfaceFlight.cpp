@@ -1,7 +1,7 @@
 #include "Misc/AutomationTest.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
-#include "../SurveyMode.h"
+#include "SurveyFlightFixture.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -29,6 +29,7 @@ bool FSurfaceFlightTest::RunTest(const FString& Parameters)
         FAutomationTestFramework::Get().EnqueueLatentCommand(
             MakeShared<FDelayedFunctionLatentCommand>(MoveTemp(Action), Seconds));
     };
+    FSurveyFlightFixture::AtSeat(Pilot);
     Input(EKeys::F,true);
     After(.15f,[=,this] {
         Input(EKeys::F,false);
@@ -53,12 +54,16 @@ bool FSurfaceFlightTest::RunTest(const FString& Parameters)
         Input(EKeys::F,false);
         TestFalse(TEXT("Disembark on foot"),Pilot->IsFlying());
         TestTrue(TEXT("Land away from the launch site"),FVector::Dist(Start,Pilot->GetActorLocation())>1500.);
+        TestTrue(TEXT("Stand behind flight station"),Pilot->InCabin());
+    });
+    FSurveyFlightFixture::WalkOffShip(Pilot,this);
+    After(.2f,[=,this] {
         TestTrue(TEXT("Stand at eye height"),FMath::IsNearlyEqual(Pilot->SurfaceClearance(),175.,1.));
         *WalkStart = Pilot->GetActorLocation();
-        Input(EKeys::W,true);
+        Input(EKeys::D,true);
     });
     After(.8f,[=,this] {
-        Input(EKeys::W,false);
+        Input(EKeys::D,false);
         TestTrue(TEXT("Walk across the landing site"),FVector::Dist(*WalkStart,Pilot->GetActorLocation())>100.);
         TestTrue(TEXT("Follow the terrain underfoot"),FMath::IsNearlyEqual(Pilot->SurfaceClearance(),175.,1.));
     });

@@ -2,7 +2,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "../SurveyWorld.h"
 #include "../SurveyTerrain.h"
-#include "../SurveyMode.h"
+#include "SurveyFlightFixture.h"
 #include "Camera/CameraActor.h"
 #include "Components/VolumetricCloudComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -129,6 +129,7 @@ bool FBasinFlight::RunTest(const FString&)
     if (!TestNotNull(TEXT("Pilot"),Pilot)) return false;
     const FVector Start=Pilot->GetActorLocation();
     const FVector ShipStart=Pilot->ShipPosition();
+    FSurveyFlightFixture::AtSeat(Pilot);
     Key(PC,EKeys::F,true);
     auto After=[](float Delay,TFunction<void()> Action){
         FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FDelayedFunctionLatentCommand>(MoveTemp(Action),Delay));
@@ -140,15 +141,21 @@ bool FBasinFlight::RunTest(const FString&)
         Key(PC,EKeys::SpaceBar,true);
         Key(PC,EKeys::LeftShift,true);
     });
-    After(35.f,[=,this]{
+    FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FFunctionLatentCommand>(
+        [Pilot,Elapsed=0.]() mutable {
+            Elapsed+=Pilot->GetWorld()->GetDeltaSeconds();
+            return Pilot->GetActorLocation().Size()>SurveyTerrain::MeanRadius+200.e5 || Elapsed>360.;
+        }));
+    After(.1f,[=,this]{
         Key(PC,EKeys::SpaceBar,false);
         Key(PC,EKeys::LeftShift,false);
-        TestTrue(TEXT("Uninterrupted ascent beyond 40 km and into orbital view"),Pilot->GetActorLocation().Size()>SurveyTerrain::MeanRadius+200.e5);
+        TestTrue(TEXT("Uninterrupted cruise through the atmosphere into orbital view"),
+            Pilot->GetActorLocation().Size()>SurveyTerrain::MeanRadius+200.e5);
         TestTrue(TEXT("Remains in flight"),Pilot->IsFlying());
         Pilot->SetActorLocation(ShipStart);
         Key(PC,EKeys::F,true);
     });
-    After(.25f,[=]{ Key(PC,EKeys::F,false); Pilot->SetActorLocation(Start); });
+    After(.25f,[=]{ Key(PC,EKeys::F,false); Pilot->TeleportDeveloper(Start); });
     return true;
 }
 // Keep the camera below the cloud base and pointed at terrain; only change

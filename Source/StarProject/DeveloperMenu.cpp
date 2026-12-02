@@ -1,6 +1,8 @@
 #include "SurveyMode.h"
 #include "SurveyPort.h"
-#include "Camera/CameraComponent.h"
+#include "SurveyOrbitalStation.h"
+#include "MeridianStationMesh.h"
+#include "EngineUtils.h"
 #include "Engine/GameViewportClient.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SSearchBox.h"
@@ -40,6 +42,12 @@ public:
         auto* Port=Args._Port;
         if(Port){
             auto Add=[&](const FString& Name,const FVector& Eye,FVector Facing=FVector::ZeroVector){Destinations.Add({Name,Eye,Facing});};
+            if (TActorIterator<ASurveyOrbitalStation> Station(Port->GetWorld()); Station) {
+                const FTransform Frame=(*Station)->GetActorTransform();
+                Add(TEXT("Orbital station / Dock 01"),Frame.TransformPosition(
+                    FVector(MeridianStation::PadCenterX,MeridianStation::PadCenterY,MeridianStation::DeckZ+1.75)*100.),
+                    -(*Station)->GetActorRightVector());
+            }
             Add(TEXT("Geological Exchange / survey desk"),Port->ExchangeFrame().TransformPosition({0,0,185.}));
             Add(TEXT("Civic express platform"),Port->StationExit(true));
             Add(TEXT("Airport express platform"),Port->StationExit(false));
@@ -115,12 +123,13 @@ void ASurveyPawn::TeleportDeveloper(FVector Eye,FVector Facing)
         Ship->SetActorLocationAndRotation(Pad+Up*220.,FRotationMatrix::MakeFromZX(Up,Port->GetActorForwardVector()).Rotator());
         MouseBank=0.;
     }
+    StopQuantum();
     CancelTransit();
     RefreshSkidContact();
-    bFlying=false;bInCabin=false;Camera->SetRelativeLocation(FVector::ZeroVector);JumpSpeed=0.;VerticalSpeed=0.;Pitch=0.;
+    bFlying=false;bInCabin=false;JumpSpeed=0.;VerticalSpeed=0.;Pitch=0.;
     const FVector Up=Eye.GetSafeNormal();
     Heading=FVector::VectorPlaneProject(Facing.IsNearlyZero()?Port->GetActorForwardVector():Facing,Up).GetSafeNormal();
-    Camera->SetRelativeRotation(FRotator::ZeroRotator);
+    UpdateViewMount();
     SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromZX(Up,Heading).Rotator());
     Report(TEXT("Teleported"));
 }
@@ -132,6 +141,7 @@ void ASurveyPawn::ResetDeveloperPosition()
     MouseBank=0.;
     Ship->SetActorLocationAndRotation(Pad+Up*220.,GetActorRotation());
     SetActorLocation(Pad+Up*175.+Ship->GetActorForwardVector()*220.+Ship->GetActorRightVector()*460.);
+    SetLaddersDeployed(false);
     RefreshSkidContact();
     Report(TEXT("Pilot and ship returned to Hangar 01"));
 }

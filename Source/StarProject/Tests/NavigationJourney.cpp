@@ -1,6 +1,6 @@
 #include "Misc/AutomationTest.h"
 #if WITH_DEV_AUTOMATION_TESTS
-#include "../SurveyMode.h"
+#include "SurveyFlightFixture.h"
 #include "../SurveyPort.h"
 #include "../SurveyTerrain.h"
 #include "Engine/GameViewportClient.h"
@@ -38,7 +38,8 @@ public:
         if(Assigned && Gap<430.) Descending=true;
         if(Gap>650.) Descending=false;
         bool Done=Descending && Gap<450. && H<1. && Pilot->IsShipLanded();
-        bool Timeout=FPlatformTime::Seconds()-Started>100.;
+        if(TimeBudget==0.) TimeBudget=100.+Gap/29000.; // Allow the sea-level cruise leg.
+        bool Timeout=FPlatformTime::Seconds()-Started>TimeBudget;
         const double F=Delta.Dot(Pilot->GetActorForwardVector()),R=Delta.Dot(Pilot->GetActorRightVector());
         auto Set=[&](FKey K,bool Desired){
             bool On=Desired && !Done && !Timeout;
@@ -57,7 +58,7 @@ private:
     ASurveyPawn* Pilot;
     FAutomationTestBase* Test;
     bool Assigned=false,Descending=false;
-    double Started=FPlatformTime::Seconds();
+    double Started=FPlatformTime::Seconds(),TimeBudget=0.;
 };
 }
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FNavigationJourney,"StarProject.Flight.NavigationJourney",EAutomationTestFlags::ClientContext|EAutomationTestFlags::ProductFilter)
@@ -77,7 +78,7 @@ bool FNavigationJourney::RunTest(const FString&)
     }
     Key(PC,EKeys::N,true);
     After(.18f,[=,this]{Key(PC,EKeys::N,false);TestTrue(TEXT("Navigation book takes pointer focus"),PC->bShowMouseCursor);P->CloseNavigation();Key(PC,EKeys::R,true);});
-    After(.18f,[=,this]{Key(PC,EKeys::R,false);TestTrue(TEXT("On-foot scan selected contact"),P->Marks.Num()>=2);Key(PC,EKeys::F,true);});
+    After(.18f,[=,this]{Key(PC,EKeys::R,false);TestTrue(TEXT("On-foot scan selected contact"),P->Marks.Num()>=2);FSurveyFlightFixture::AtSeat(P);Key(PC,EKeys::F,true);});
     After(.2f,[=,this]{Key(PC,EKeys::F,false);TestTrue(TEXT("Boarded ship"),P->IsFlying());TestTrue(TEXT("Ship scanner acquires airport"),P->Scan());
         Key(PC,EKeys::M,true);});
     After(.2f,[=,this]{Key(PC,EKeys::M,false);
@@ -99,7 +100,7 @@ bool FHangarArrival::RunTest(const FString&)
 {
     auto* W=GEngine->GameViewport->GetWorld();auto* PC=W->GetFirstPlayerController();
     auto* P=CastChecked<ASurveyPawn>(PC->GetPawn());auto* Port=*TActorIterator<ASurveyPort>(W);
-    P->SetActorLocation(P->ShipPosition());Key(PC,EKeys::F,true);
+    FSurveyFlightFixture::AtSeat(P);Key(PC,EKeys::F,true);
     After(.2f,[=,this]{
         Key(PC,EKeys::F,false);TestTrue(TEXT("Pilot boarded for inbound flight"),P->IsFlying());
         P->Destination=0;
@@ -114,7 +115,8 @@ bool FHangarArrival::RunTest(const FString&)
         TestTrue(TEXT("Arrival guidance identifies touchdown on 01"),P->PadGuidance(Pad,Lateral) && Pad==1 && Lateral<5. && P->SurfaceClearance()<=222.);
         Key(PC,EKeys::F,true);
     });
-    After(.15f,[=,this]{Key(PC,EKeys::F,false);TestFalse(TEXT("Pilot disembarks at 01"),P->IsFlying() || P->InCabin());});
+    After(.15f,[=,this]{Key(PC,EKeys::F,false);TestTrue(TEXT("Pilot stands inside at 01"),P->InCabin());});
+    FSurveyFlightFixture::WalkOffShip(P,this);
     const FVector North=Port->GetActorTransform().GetUnitAxis(EAxis::Y);
     const FVector Hall=Port->PadPosition(0)+North*6100.+Port->GetActorUpVector()*175.;
     FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FWalkThroughHall>(P,Hall,North,this));
@@ -138,7 +140,7 @@ bool FCheckpointRestart::RunTest(const FString&)
     const FVector Expected=Airport?(*TActorIterator<ASurveyPort>(W))->PadPosition(0):N*(SurveyTerrain::GroundRadius(N)+(Orbit?4200000.:175.));
     const FString Name=TEXT("Survey ")+Site;
     if(Phase==TEXT("Write")){
-        if(Orbit){P->SetActorLocation(P->ShipPosition());Key(PC,EKeys::F,true);}
+        if(Orbit){FSurveyFlightFixture::AtSeat(P);Key(PC,EKeys::F,true);}
         After(.25f,[=,this]{Key(PC,EKeys::F,false);P->SetActorLocation(Expected+Expected.GetSafeNormal()*(Airport?175.:0.));TestEqual(TEXT("Initial travel mode"),P->IsFlying(),Orbit);});
         After(.25f,[=,this]{TestTrue(TEXT("Mark the site"),P->MarkPosition(Name,P->GetActorLocation(),TEXT("")));
             TestTrue(TEXT("Manual checkpoint"),P->WriteCheckpoint());

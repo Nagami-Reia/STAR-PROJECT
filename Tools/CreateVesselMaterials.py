@@ -39,3 +39,23 @@ for name, tint, metal, rough, opacity in [
     edit.connect_material_property(glow, "", u.MaterialProperty.MP_EMISSIVE_COLOR)
     edit.recompile_material(m)
     assert u.EditorAssetLibrary.save_loaded_asset(m, False)
+
+# Composite cockpit render targets after temporal reconstruction so changing
+# glyphs do not inherit the previous frame's sky or terrain.
+name = "M_CockpitDisplay"
+path = f"{folder}/{name}"
+if u.EditorAssetLibrary.does_asset_exist(path):
+    display = u.load_asset(path)
+    edit.delete_all_material_expressions(display)
+else:
+    display = tools.create_asset(name, folder, u.Material, u.MaterialFactoryNew())
+display.set_editor_property("blend_mode", u.BlendMode.BLEND_TRANSLUCENT)
+display.set_editor_property("shading_model", u.MaterialShadingModel.MSM_UNLIT)
+display.set_editor_property("translucency_pass", u.MaterialTranslucencyPass.MTP_AFTER_MOTION_BLUR)
+texture = edit.create_material_expression(display, u.MaterialExpressionTextureSampleParameter2D, -200, 0)
+texture.set_editor_property("parameter_name", "SlateUI")
+texture.set_editor_property("texture", u.load_asset("/Engine/EngineResources/WhiteSquareTexture"))
+edit.connect_material_property(texture, "RGB", u.MaterialProperty.MP_EMISSIVE_COLOR)
+edit.connect_material_property(texture, "A", u.MaterialProperty.MP_OPACITY)
+edit.recompile_material(display)
+assert u.EditorAssetLibrary.save_loaded_asset(display)
