@@ -1,0 +1,16 @@
+struct FRegionalStone
+{
+    float3 province(Texture2D source,SamplerState texSampler,float3 d,float3 tint,float body) {
+        d=normalize(d);
+        float2 uv=float2(atan2(d.y,d.x)*.159154943+.5,acos(clamp(d.z,-1.,1.))*.318309886);
+        float2 dx=ddx(uv),dy=ddy(uv);
+        dx.x-=round(dx.x);dy.x-=round(dy.x);
+        float2 region=float2(fmod(body,2.),floor(.5*body))*.5;
+        float2 span=float2(1008./2048.,496./1024.);
+        float2 atlas=region+float2(8./2048.,8./1024.)+uv*span;
+        float3 mineral=Texture2DSampleGrad(source,texSampler,atlas,dx*span,dy*span).rgb;
+        float local=body<.5?.23:body<1.5?.19:body<2.5?.28:.065;
+        return lerp(mineral*mineral,tint,local);
+    }
+};
+FRegionalStone earth;

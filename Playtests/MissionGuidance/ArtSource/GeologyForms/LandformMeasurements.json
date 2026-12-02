@@ -1,0 +1,34 @@
+{
+  "Rime_FirstSampleFace": {
+    "vertices": 6460,
+    "unchanged_vertex_coordinate_sha256": "cd9d6a16339e947b9b496eac86ed0ea09077eb1411c46a88d02934196ee56e20",
+    "maximum_shared_ice_corner_normal_difference_degrees": 0.0,
+    "individual_fragments": 141,
+    "fragments_over_44cm_wide": 25
+  },
+  "Rime_MineExposure": {
+    "vertices": 62087,
+    "unchanged_vertex_coordinate_sha256": "249c441795fecb694f74885095a7af213a5f1f4695fa716fdbbefa5249197599"
+  },
+  "Cinder_FirstSampleFace": {
+    "vertices": 6460,
+    "unchanged_vertex_coordinate_sha256": "ffdfe1cd8b981772ff73ebe5fa55accff45a63a1c1baa27eb11980afbd76ceec",
+    "individual_fragments": 679,
+    "fragments_over_44cm_wide": 96
+  },
+  "BasaltColonnade": {
+    "individual_fragments": 2678,
+    "fragments_over_44cm_wide": 988,
+    "quarry_margin_vertices": 11223,
+    "bedrock_ridge_vertices": 10555,
+    "protected_core_radius_m": 4.25,
+    "triangles": 251059
+  },
+  "QuarryBasalt": {
+    "natural_shoulder_vertices_changed": 225,
+    "maximum_shoulder_recession_m": 0.05261018985560366,
+    "sawn_vertices_unchanged": 304,
+    "basal_vertices_unchanged": 449,
+    "vertices": 5073
+  }
+}

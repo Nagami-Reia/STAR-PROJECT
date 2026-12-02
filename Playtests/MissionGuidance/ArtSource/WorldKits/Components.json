@@ -1,0 +1,186 @@
+{
+  "ConcourseBay": {
+    "materials": [
+      "CastStone",
+      "Stainless",
+      "Graphite",
+      "Patina",
+      "Offwhite",
+      "WarmLamp"
+    ],
+    "triangles": 7364,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "TerminalFacade": {
+    "materials": [
+      "CastStone",
+      "Glazed",
+      "Stainless",
+      "Brass",
+      "Patina",
+      "Offwhite"
+    ],
+    "triangles": 6004,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "ExpressUnderframe": {
+    "materials": [
+      "Graphite",
+      "Stainless",
+      "Patina"
+    ],
+    "triangles": 33068,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "SpecimenCabinet": {
+    "materials": [
+      "Graphite",
+      "Glazed",
+      "Offwhite",
+      "Brass",
+      "Stainless",
+      "Patina",
+      "WarmLamp"
+    ],
+    "triangles": 9180,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "OreTransfer": {
+    "materials": [
+      "CastStone",
+      "Patina",
+      "Stainless",
+      "Graphite"
+    ],
+    "triangles": 25856,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "ThermalMain": {
+    "materials": [
+      "CastStone",
+      "Stainless",
+      "Graphite",
+      "Offwhite",
+      "Brass"
+    ],
+    "triangles": 37776,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "StackService": {
+    "materials": [
+      "CastStone",
+      "Stainless",
+      "Patina",
+      "Graphite",
+      "Offwhite"
+    ],
+    "triangles": 22928,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "BasaltColonnade": {
+    "materials": [
+      "GneissStone",
+      "BasaltStone",
+      "QuarryFines"
+    ],
+    "triangles": 251059,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "GlacierScarp": {
+    "materials": [
+      "GneissStone",
+      "DeepGlacier",
+      "CloudyIce"
+    ],
+    "triangles": 2904,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "YoungFlowLip": {
+    "materials": [
+      "NewFlow",
+      "Vesicles",
+      "OldFlow"
+    ],
+    "triangles": 4428,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "ArchiveBay": {
+    "materials": [
+      "Offwhite",
+      "Stainless",
+      "Brass",
+      "WarmLamp"
+    ],
+    "triangles": 6888,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "BerthServices": {
+    "materials": [
+      "Stainless",
+      "Brass",
+      "Offwhite"
+    ],
+    "triangles": 9240,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  }
+}

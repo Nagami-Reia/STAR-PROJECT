@@ -1,0 +1,146 @@
+{
+  "AshgateSampleLab": {
+    "folder": "SettlementArt",
+    "samples": 3558,
+    "concave_samples": 2819,
+    "convex_samples": 3558
+  },
+  "AshgateStack": {
+    "folder": "SettlementArt",
+    "samples": 3432,
+    "concave_samples": 1954,
+    "convex_samples": 3432
+  },
+  "AshgateWorkshop": {
+    "folder": "SettlementArt",
+    "samples": 1192,
+    "concave_samples": 566,
+    "convex_samples": 1176
+  },
+  "ColdstepColdTrap": {
+    "folder": "SettlementArt",
+    "samples": 2448,
+    "concave_samples": 1330,
+    "convex_samples": 2448
+  },
+  "ColdstepCoreArchive": {
+    "folder": "SettlementArt",
+    "samples": 11560,
+    "concave_samples": 10529,
+    "convex_samples": 11560
+  },
+  "ColdstepShelterBay": {
+    "folder": "SettlementArt",
+    "samples": 1568,
+    "concave_samples": 1313,
+    "convex_samples": 1568
+  },
+  "ExchangeArcade": {
+    "folder": "SettlementArt",
+    "samples": 2364,
+    "concave_samples": 1295,
+    "convex_samples": 2328
+  },
+  "FieldDesk": {
+    "folder": "SettlementArt",
+    "samples": 1608,
+    "concave_samples": 1307,
+    "convex_samples": 1608
+  },
+  "FieldHallShell": {
+    "folder": "SettlementArt",
+    "samples": 1512,
+    "concave_samples": 1089,
+    "convex_samples": 1512
+  },
+  "FieldHallThreshold": {
+    "folder": "SettlementArt",
+    "samples": 2016,
+    "concave_samples": 1372,
+    "convex_samples": 2016
+  },
+  "GalleryBay": {
+    "folder": "SettlementArt",
+    "samples": 1008,
+    "concave_samples": 511,
+    "convex_samples": 1008
+  },
+  "MeridianPortTower": {
+    "folder": "SettlementArt",
+    "samples": 4112,
+    "concave_samples": 2040,
+    "convex_samples": 4112
+  },
+  "PortLoadingBridge": {
+    "folder": "SettlementArt",
+    "samples": 984,
+    "concave_samples": 658,
+    "convex_samples": 984
+  },
+  "RedbankHeadframe": {
+    "folder": "SettlementArt",
+    "samples": 4232,
+    "concave_samples": 2150,
+    "convex_samples": 4232
+  },
+  "SurveyDeskClerk": {
+    "folder": "SettlementArt",
+    "samples": 912,
+    "concave_samples": 641,
+    "convex_samples": 912
+  },
+  "ArchiveCounter": {
+    "folder": "StationArt",
+    "samples": 784,
+    "concave_samples": 651,
+    "convex_samples": 784
+  },
+  "InnerHatch": {
+    "folder": "StationArt",
+    "samples": 1512,
+    "concave_samples": 1338,
+    "convex_samples": 1512
+  },
+  "OuterHatch": {
+    "folder": "StationArt",
+    "samples": 1288,
+    "concave_samples": 1125,
+    "convex_samples": 1288
+  },
+  "StationBerth": {
+    "folder": "StationArt",
+    "samples": 17390,
+    "concave_samples": 12845,
+    "convex_samples": 17390
+  },
+  "StationLockGallery": {
+    "folder": "StationArt",
+    "samples": 6128,
+    "concave_samples": 5576,
+    "convex_samples": 6128
+  },
+  "MeridianExpress": {
+    "folder": "Transit",
+    "samples": 12296,
+    "concave_samples": 10954,
+    "convex_samples": 12286
+  },
+  "CoreTrolley": {
+    "folder": "SettlementArt",
+    "samples": 5248,
+    "concave_samples": 4583,
+    "convex_samples": 5248
+  },
+  "FieldTransit": {
+    "folder": "SettlementArt",
+    "samples": 2640,
+    "concave_samples": 2077,
+    "convex_samples": 2640
+  },
+  "SoundingTransducer": {
+    "folder": "SettlementArt",
+    "samples": 1496,
+    "concave_samples": 1232,
+    "convex_samples": 1496
+  }
+}

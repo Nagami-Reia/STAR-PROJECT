@@ -1,0 +1,52 @@
+{
+  "terrain": [
+    ["Meridian","sandy_gravel","BasaltFace",0.45,0.3732,0.0571,0.88],
+    ["Ferrum","dry_ground_rocks","IronFace",0.45,0.1973,0.0724,0.92],
+    ["Rime","snow_02","IceFace",0.45,0.3789,0.2744,0.76],
+    ["Cinder","dark_rock_02","LavaFace",0.45,0.0356,0.0687,0.97]
+  ],
+  "roles": {
+    "QuarryFines":["SandyGravel",0.48,[0.93,0.79,0.61],0.82,0.02,0,0.13,false],
+    "ColumnWall":["BasaltFace",0.60,[1.06,1.02,0.95],0.90,0.04,0,0.42,true],
+    "ColumnCap":["BasaltFace",0.60,[1.27,1.19,1.05],0.94,0.12,0,0.77,true],
+    "JointFace":["BasaltFace",0.60,[0.82,0.90,1.02],0.76,-0.14,0,0.03,true],
+    "SawCut":["BasaltFace",0.60,[1.18,1.22,1.21],0.68,-0.07,1,0.05,true],
+    "ColumnTalus":["BasaltFace",0.60,[1.16,1.07,0.98],1.10,0.08,0,0.48,true],
+    "CountryRock":["BasaltFace",0.48,[1.15,1.19,1.20],0.88,0.04,0,0.21,false],
+    "Mudstone":["BasaltFace",0.48,[1.60,0.93,0.66],0.74,0.12,0,0.66,false],
+    "OchreRind":["IronFace",0.48,[1.49,0.98,0.55],0.86,0.13,0,0.70,false],
+    "FerricBed":["IronFace",0.48,[1.56,0.99,0.85],0.94,-0.01,0,0.25,false],
+    "Magnetite":["BasaltFace",0.48,[0.57,0.65,0.72],0.76,-0.30,0,0,false],
+    "Hematite":["IronFace",0.48,[1.04,0.82,0.75],0.90,-0.18,0,0.14,false],
+    "BlueIce":["IceFace",0.48,[0.66,1.01,1.16],0.60,-0.045,0,0,false],
+    "AeratedIce":["IceFace",0.48,[1.22,1.34,1.40],0.60,0.08,0,0,false],
+    "ClearIce":["IceFace",0.48,[0.43,0.76,0.98],0.44,-0.10,0,0,false],
+    "Firn":["IceFace",0.48,[1.38,1.38,1.42],0.91,0.25,0,0,false],
+    "OldBasaltFlow":["BasaltFace",0.48,[1.00,0.94,0.90],0.91,0.12,0,0.54,false],
+    "YoungBasaltFlow":["LavaFace",0.48,[0.82,0.87,0.93],1.04,-0.09,0,0.04,false],
+    "GlassyRope":["LavaFace",0.48,[0.87,0.94,1.06],0.75,-0.23,0,0,false],
+    "Scoria":["BasaltFace",0.48,[1.18,0.69,0.49],1.20,0.12,0,0.77,false],
+    "Clinker":["LavaFace",0.48,[0.63,0.68,0.72],1.17,0.07,0,0.16,false]
+  },
+  "deposit_faces": {"SandyGravel":{"terrain":"Meridian","source":"sandy_gravel"}},
+  "field_stones": {
+    "BasaltBlock":[0.11,0.103,0.092], "BrokenSlab":[0.14,0.128,0.106],
+    "BeddedLedge":[0.20,0.159,0.119], "Blade":[0.10,0.095,0.09],
+    "Talus":[0.16,0.139,0.122], "Chip":[0.20,0.17,0.14]
+  },
+  "district_slots": {
+    "PitMudstone":"Mudstone","OchreRind":"OchreRind","FerricBed":"FerricBed","MagnetiteSeam":"Magnetite",
+    "HematiteEdge":"Hematite","ShelfGneiss":"CountryRock","ShelfIce":"BlueIce","AeratedIce":"AeratedIce",
+    "DeepIce":"ClearIce","Firn":"Firn","OlderLava":"OldBasaltFlow","RopeHighlight":"GlassyRope",
+    "VesicularFlow":"YoungBasaltFlow","ScoriaFracture":"Scoria","FreshClinker":"Clinker"
+  },
+  "meshes": {
+    "/Game/Survey/Geology/Quarry04/QuarryBasalt":{
+      "Basalt_Weathered":"ColumnWall","Basalt_Cap":"ColumnCap","Basalt_Fracture":"JointFace",
+      "Basalt_Sawn":"SawCut","Basalt_Talus":"ColumnTalus"
+    },
+    "/Game/Survey/WorldKits/BasaltColonnade":{"BasaltStone":"CountryRock","OxideStone":"OchreRind","GneissStone":"CountryRock","QuarryFines":"QuarryFines"},
+    "/Game/Survey/WorldKits/GlacierScarp":{"GneissStone":"CountryRock","DeepGlacier":"ClearIce","CloudyIce":"AeratedIce"},
+    "/Game/Survey/WorldKits/YoungFlowLip":{"NewFlow":"YoungBasaltFlow","Vesicles":"Scoria","OldFlow":"OldBasaltFlow"}
+  }
+}
