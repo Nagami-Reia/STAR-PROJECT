@@ -1,0 +1,1257 @@
+{
+  "asset": "Surveyor",
+  "units": {
+    "blender": "metres",
+    "unreal": "centimetres"
+  },
+  "axes": {
+    "blender": "+X forward, +Y character left, +Z up",
+    "unreal": "+X forward, -Y character left (Blender Y negated), +Z up"
+  },
+  "fbx_export": {
+    "use_selection": true,
+    "object_types": [
+      "ARMATURE",
+      "MESH"
+    ],
+    "apply_unit_scale": true,
+    "apply_scale_options": "FBX_SCALE_NONE",
+    "global_scale": 1.0,
+    "axis_forward": "-Z",
+    "axis_up": "Y",
+    "use_mesh_modifiers": false,
+    "mesh_smooth_type": "FACE",
+    "use_tspace": false,
+    "add_leaf_bones": false,
+    "primary_bone_axis": "Y",
+    "secondary_bone_axis": "X",
+    "use_armature_deform_only": false,
+    "armature_nodetype": "NULL",
+    "bake_anim": false,
+    "path_mode": "AUTO",
+    "embed_textures": false
+  },
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "deform": false,
+      "head_blender_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tail_blender_m": [
+        0.0,
+        0.25,
+        0.0
+      ],
+      "roll_deg": 0.0,
+      "head_unreal_cm": [
+        0.0,
+        -0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "pelvis",
+      "parent": "root",
+      "deform": true,
+      "head_blender_m": [
+        0.0,
+        0.0,
+        0.98
+      ],
+      "tail_blender_m": [
+        0.0,
+        0.0,
+        1.08
+      ],
+      "roll_deg": 90.0,
+      "head_unreal_cm": [
+        0.0,
+        -0.0,
+        98.0
+      ]
+    },
+    {
+      "name": "spine",
+      "parent": "pelvis",
+      "deform": true,
+      "head_blender_m": [
+        0.0,
+        0.0,
+        1.08
+      ],
+      "tail_blender_m": [
+        0.0,
+        0.0,
+        1.25
+      ],
+      "roll_deg": 90.0,
+      "head_unreal_cm": [
+        0.0,
+        -0.0,
+        108.0
+      ]
+    },
+    {
+      "name": "chest",
+      "parent": "spine",
+      "deform": true,
+      "head_blender_m": [
+        0.0,
+        0.0,
+        1.25
+      ],
+      "tail_blender_m": [
+        0.0,
+        0.0,
+        1.535
+      ],
+      "roll_deg": 90.0,
+      "head_unreal_cm": [
+        0.0,
+        -0.0,
+        125.0
+      ]
+    },
+    {
+      "name": "neck",
+      "parent": "chest",
+      "deform": true,
+      "head_blender_m": [
+        0.0,
+        0.0,
+        1.535
+      ],
+      "tail_blender_m": [
+        0.012,
+        0.0,
+        1.625
+      ],
+      "roll_deg": 97.595,
+      "head_unreal_cm": [
+        0.0,
+        -0.0,
+        153.5
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "neck",
+      "deform": true,
+      "head_blender_m": [
+        0.012,
+        0.0,
+        1.625
+      ],
+      "tail_blender_m": [
+        0.012,
+        0.0,
+        1.78
+      ],
+      "roll_deg": 90.0,
+      "head_unreal_cm": [
+        1.2,
+        -0.0,
+        162.5
+      ]
+    },
+    {
+      "name": "upperarm_l",
+      "parent": "chest",
+      "deform": true,
+      "head_blender_m": [
+        -0.005,
+        0.236,
+        1.428
+      ],
+      "tail_blender_m": [
+        0.018,
+        0.3,
+        1.142
+      ],
+      "roll_deg": -4.598,
+      "head_unreal_cm": [
+        -0.5,
+        -23.6,
+        142.8
+      ]
+    },
+    {
+      "name": "lowerarm_l",
+      "parent": "upperarm_l",
+      "deform": true,
+      "head_blender_m": [
+        0.018,
+        0.3,
+        1.142
+      ],
+      "tail_blender_m": [
+        0.212,
+        0.287,
+        0.985
+      ],
+      "roll_deg": -51.018,
+      "head_unreal_cm": [
+        1.8,
+        -30.0,
+        114.2
+      ]
+    },
+    {
+      "name": "hand_l",
+      "parent": "lowerarm_l",
+      "deform": true,
+      "head_blender_m": [
+        0.212,
+        0.287,
+        0.985
+      ],
+      "tail_blender_m": [
+        0.2898,
+        0.27795,
+        0.92033
+      ],
+      "roll_deg": -50.55,
+      "head_unreal_cm": [
+        21.2,
+        -28.7,
+        98.5
+      ]
+    },
+    {
+      "name": "thumb_01_l",
+      "parent": "hand_l",
+      "deform": true,
+      "head_blender_m": [
+        0.25262,
+        0.27381,
+        0.99223
+      ],
+      "tail_blender_m": [
+        0.28756,
+        0.25632,
+        0.98368
+      ],
+      "roll_deg": -40.502,
+      "head_unreal_cm": [
+        25.262,
+        -27.381,
+        99.223
+      ]
+    },
+    {
+      "name": "thumb_02_l",
+      "parent": "thumb_01_l",
+      "deform": true,
+      "head_blender_m": [
+        0.28756,
+        0.25632,
+        0.98368
+      ],
+      "tail_blender_m": [
+        0.31146,
+        0.23756,
+        0.97363
+      ],
+      "roll_deg": -26.775,
+      "head_unreal_cm": [
+        28.756,
+        -25.632,
+        98.368
+      ]
+    },
+    {
+      "name": "thumb_03_l",
+      "parent": "thumb_02_l",
+      "deform": true,
+      "head_blender_m": [
+        0.31146,
+        0.23756,
+        0.97363
+      ],
+      "tail_blender_m": [
+        0.32713,
+        0.21739,
+        0.96216
+      ],
+      "roll_deg": -4.571,
+      "head_unreal_cm": [
+        31.146,
+        -23.756,
+        97.363
+      ]
+    },
+    {
+      "name": "index_01_l",
+      "parent": "hand_l",
+      "deform": true,
+      "head_blender_m": [
+        0.30125,
+        0.2782,
+        0.93863
+      ],
+      "tail_blender_m": [
+        0.3318,
+        0.26781,
+        0.91174
+      ],
+      "roll_deg": -48.851,
+      "head_unreal_cm": [
+        30.125,
+        -27.82,
+        93.863
+      ]
+    },
+    {
+      "name": "index_02_l",
+      "parent": "index_01_l",
+      "deform": true,
+      "head_blender_m": [
+        0.3318,
+        0.26781,
+        0.91174
+      ],
+      "tail_blender_m": [
+        0.34845,
+        0.25422,
+        0.89712
+      ],
+      "roll_deg": -48.951,
+      "head_unreal_cm": [
+        33.18,
+        -26.781,
+        91.174
+      ]
+    },
+    {
+      "name": "index_03_l",
+      "parent": "index_02_l",
+      "deform": true,
+      "head_blender_m": [
+        0.34845,
+        0.25422,
+        0.89712
+      ],
+      "tail_blender_m": [
+        0.36033,
+        0.2389,
+        0.88671
+      ],
+      "roll_deg": -49.066,
+      "head_unreal_cm": [
+        34.845,
+        -25.422,
+        89.712
+      ]
+    },
+    {
+      "name": "middle_01_l",
+      "parent": "hand_l",
+      "deform": true,
+      "head_blender_m": [
+        0.2898,
+        0.27795,
+        0.92033
+      ],
+      "tail_blender_m": [
+        0.32122,
+        0.26479,
+        0.88942
+      ],
+      "roll_deg": -45.51,
+      "head_unreal_cm": [
+        28.98,
+        -27.795,
+        92.033
+      ]
+    },
+    {
+      "name": "middle_02_l",
+      "parent": "middle_01_l",
+      "deform": true,
+      "head_blender_m": [
+        0.32122,
+        0.26479,
+        0.88942
+      ],
+      "tail_blender_m": [
+        0.33793,
+        0.2477,
+        0.87299
+      ],
+      "roll_deg": -45.537,
+      "head_unreal_cm": [
+        32.122,
+        -26.479,
+        88.942
+      ]
+    },
+    {
+      "name": "middle_03_l",
+      "parent": "middle_02_l",
+      "deform": true,
+      "head_blender_m": [
+        0.33793,
+        0.2477,
+        0.87299
+      ],
+      "tail_blender_m": [
+        0.34851,
+        0.23012,
+        0.8626
+      ],
+      "roll_deg": -45.57,
+      "head_unreal_cm": [
+        33.793,
+        -24.77,
+        87.299
+      ]
+    },
+    {
+      "name": "ring_01_l",
+      "parent": "hand_l",
+      "deform": true,
+      "head_blender_m": [
+        0.27274,
+        0.2781,
+        0.90772
+      ],
+      "tail_blender_m": [
+        0.3001,
+        0.26416,
+        0.87762
+      ],
+      "roll_deg": -42.145,
+      "head_unreal_cm": [
+        27.274,
+        -27.81,
+        90.772
+      ]
+    },
+    {
+      "name": "ring_02_l",
+      "parent": "ring_01_l",
+      "deform": true,
+      "head_blender_m": [
+        0.3001,
+        0.26416,
+        0.87762
+      ],
+      "tail_blender_m": [
+        0.31386,
+        0.24656,
+        0.86245
+      ],
+      "roll_deg": -42.056,
+      "head_unreal_cm": [
+        30.01,
+        -26.416,
+        87.762
+      ]
+    },
+    {
+      "name": "ring_03_l",
+      "parent": "ring_02_l",
+      "deform": true,
+      "head_blender_m": [
+        0.31386,
+        0.24656,
+        0.86245
+      ],
+      "tail_blender_m": [
+        0.3222,
+        0.22841,
+        0.85323
+      ],
+      "roll_deg": -41.936,
+      "head_unreal_cm": [
+        31.386,
+        -24.656,
+        86.245
+      ]
+    },
+    {
+      "name": "pinky_01_l",
+      "parent": "hand_l",
+      "deform": true,
+      "head_blender_m": [
+        0.2536,
+        0.2785,
+        0.90007
+      ],
+      "tail_blender_m": [
+        0.27346,
+        0.26621,
+        0.87536
+      ],
+      "roll_deg": -38.473,
+      "head_unreal_cm": [
+        25.36,
+        -27.85,
+        90.007
+      ]
+    },
+    {
+      "name": "pinky_02_l",
+      "parent": "pinky_01_l",
+      "deform": true,
+      "head_blender_m": [
+        0.27346,
+        0.26621,
+        0.87536
+      ],
+      "tail_blender_m": [
+        0.28268,
+        0.25129,
+        0.86381
+      ],
+      "roll_deg": -38.196,
+      "head_unreal_cm": [
+        27.346,
+        -26.621,
+        87.536
+      ]
+    },
+    {
+      "name": "pinky_03_l",
+      "parent": "pinky_02_l",
+      "deform": true,
+      "head_blender_m": [
+        0.28268,
+        0.25129,
+        0.86381
+      ],
+      "tail_blender_m": [
+        0.28835,
+        0.23463,
+        0.85665
+      ],
+      "roll_deg": -37.774,
+      "head_unreal_cm": [
+        28.268,
+        -25.129,
+        86.381
+      ]
+    },
+    {
+      "name": "thigh_l",
+      "parent": "pelvis",
+      "deform": true,
+      "head_blender_m": [
+        0.0,
+        0.105,
+        0.93
+      ],
+      "tail_blender_m": [
+        0.035,
+        0.115,
+        0.52
+      ],
+      "roll_deg": 85.24,
+      "head_unreal_cm": [
+        0.0,
+        -10.5,
+        93.0
+      ]
+    },
+    {
+      "name": "calf_l",
+      "parent": "thigh_l",
+      "deform": true,
+      "head_blender_m": [
+        0.035,
+        0.115,
+        0.52
+      ],
+      "tail_blender_m": [
+        -0.005,
+        0.12,
+        0.105
+      ],
+      "roll_deg": 95.439,
+      "head_unreal_cm": [
+        3.5,
+        -11.5,
+        52.0
+      ]
+    },
+    {
+      "name": "foot_l",
+      "parent": "calf_l",
+      "deform": true,
+      "head_blender_m": [
+        -0.005,
+        0.12,
+        0.105
+      ],
+      "tail_blender_m": [
+        0.145,
+        0.125,
+        0.035
+      ],
+      "roll_deg": 24.21,
+      "head_unreal_cm": [
+        -0.5,
+        -12.0,
+        10.5
+      ]
+    },
+    {
+      "name": "ball_l",
+      "parent": "foot_l",
+      "deform": true,
+      "head_blender_m": [
+        0.145,
+        0.125,
+        0.035
+      ],
+      "tail_blender_m": [
+        0.235,
+        0.125,
+        0.035
+      ],
+      "roll_deg": 0.0,
+      "head_unreal_cm": [
+        14.5,
+        -12.5,
+        3.5
+      ]
+    },
+    {
+      "name": "upperarm_r",
+      "parent": "chest",
+      "deform": true,
+      "head_blender_m": [
+        -0.005,
+        -0.236,
+        1.428
+      ],
+      "tail_blender_m": [
+        0.018,
+        -0.3,
+        1.142
+      ],
+      "roll_deg": 175.402,
+      "head_unreal_cm": [
+        -0.5,
+        23.6,
+        142.8
+      ]
+    },
+    {
+      "name": "lowerarm_r",
+      "parent": "upperarm_r",
+      "deform": true,
+      "head_blender_m": [
+        0.018,
+        -0.3,
+        1.142
+      ],
+      "tail_blender_m": [
+        0.212,
+        -0.287,
+        0.985
+      ],
+      "roll_deg": 128.982,
+      "head_unreal_cm": [
+        1.8,
+        30.0,
+        114.2
+      ]
+    },
+    {
+      "name": "hand_r",
+      "parent": "lowerarm_r",
+      "deform": true,
+      "head_blender_m": [
+        0.212,
+        -0.287,
+        0.985
+      ],
+      "tail_blender_m": [
+        0.2898,
+        -0.27795,
+        0.92033
+      ],
+      "roll_deg": 130.018,
+      "head_unreal_cm": [
+        21.2,
+        28.7,
+        98.5
+      ]
+    },
+    {
+      "name": "thumb_01_r",
+      "parent": "hand_r",
+      "deform": true,
+      "head_blender_m": [
+        0.25262,
+        -0.27381,
+        0.99223
+      ],
+      "tail_blender_m": [
+        0.28756,
+        -0.25632,
+        0.98368
+      ],
+      "roll_deg": 68.014,
+      "head_unreal_cm": [
+        25.262,
+        27.381,
+        99.223
+      ]
+    },
+    {
+      "name": "thumb_02_r",
+      "parent": "thumb_01_r",
+      "deform": true,
+      "head_blender_m": [
+        0.28756,
+        -0.25632,
+        0.98368
+      ],
+      "tail_blender_m": [
+        0.31146,
+        -0.23756,
+        0.97363
+      ],
+      "roll_deg": 72.391,
+      "head_unreal_cm": [
+        28.756,
+        25.632,
+        98.368
+      ]
+    },
+    {
+      "name": "thumb_03_r",
+      "parent": "thumb_02_r",
+      "deform": true,
+      "head_blender_m": [
+        0.31146,
+        -0.23756,
+        0.97363
+      ],
+      "tail_blender_m": [
+        0.32713,
+        -0.21739,
+        0.96216
+      ],
+      "roll_deg": 76.936,
+      "head_unreal_cm": [
+        31.146,
+        23.756,
+        97.363
+      ]
+    },
+    {
+      "name": "index_01_r",
+      "parent": "hand_r",
+      "deform": true,
+      "head_blender_m": [
+        0.30125,
+        -0.2782,
+        0.93863
+      ],
+      "tail_blender_m": [
+        0.3318,
+        -0.26781,
+        0.91174
+      ],
+      "roll_deg": 131.563,
+      "head_unreal_cm": [
+        30.125,
+        27.82,
+        93.863
+      ]
+    },
+    {
+      "name": "index_02_r",
+      "parent": "index_01_r",
+      "deform": true,
+      "head_blender_m": [
+        0.3318,
+        -0.26781,
+        0.91174
+      ],
+      "tail_blender_m": [
+        0.34845,
+        -0.25422,
+        0.89712
+      ],
+      "roll_deg": 131.519,
+      "head_unreal_cm": [
+        33.18,
+        26.781,
+        91.174
+      ]
+    },
+    {
+      "name": "index_03_r",
+      "parent": "index_02_r",
+      "deform": true,
+      "head_blender_m": [
+        0.34845,
+        -0.25422,
+        0.89712
+      ],
+      "tail_blender_m": [
+        0.36033,
+        -0.2389,
+        0.88671
+      ],
+      "roll_deg": 131.492,
+      "head_unreal_cm": [
+        34.845,
+        25.422,
+        89.712
+      ]
+    },
+    {
+      "name": "middle_01_r",
+      "parent": "hand_r",
+      "deform": true,
+      "head_blender_m": [
+        0.2898,
+        -0.27795,
+        0.92033
+      ],
+      "tail_blender_m": [
+        0.32122,
+        -0.26479,
+        0.88942
+      ],
+      "roll_deg": 134.58,
+      "head_unreal_cm": [
+        28.98,
+        27.795,
+        92.033
+      ]
+    },
+    {
+      "name": "middle_02_r",
+      "parent": "middle_01_r",
+      "deform": true,
+      "head_blender_m": [
+        0.32122,
+        -0.26479,
+        0.88942
+      ],
+      "tail_blender_m": [
+        0.33793,
+        -0.2477,
+        0.87299
+      ],
+      "roll_deg": 134.57,
+      "head_unreal_cm": [
+        32.122,
+        26.479,
+        88.942
+      ]
+    },
+    {
+      "name": "middle_03_r",
+      "parent": "middle_02_r",
+      "deform": true,
+      "head_blender_m": [
+        0.33793,
+        -0.2477,
+        0.87299
+      ],
+      "tail_blender_m": [
+        0.34851,
+        -0.23012,
+        0.8626
+      ],
+      "roll_deg": 134.564,
+      "head_unreal_cm": [
+        33.793,
+        24.77,
+        87.299
+      ]
+    },
+    {
+      "name": "ring_01_r",
+      "parent": "hand_r",
+      "deform": true,
+      "head_blender_m": [
+        0.27274,
+        -0.2781,
+        0.90772
+      ],
+      "tail_blender_m": [
+        0.3001,
+        -0.26416,
+        0.87762
+      ],
+      "roll_deg": 137.612,
+      "head_unreal_cm": [
+        27.274,
+        27.81,
+        90.772
+      ]
+    },
+    {
+      "name": "ring_02_r",
+      "parent": "ring_01_r",
+      "deform": true,
+      "head_blender_m": [
+        0.3001,
+        -0.26416,
+        0.87762
+      ],
+      "tail_blender_m": [
+        0.31386,
+        -0.24656,
+        0.86245
+      ],
+      "roll_deg": 137.641,
+      "head_unreal_cm": [
+        30.01,
+        26.416,
+        87.762
+      ]
+    },
+    {
+      "name": "ring_03_r",
+      "parent": "ring_02_r",
+      "deform": true,
+      "head_blender_m": [
+        0.31386,
+        -0.24656,
+        0.86245
+      ],
+      "tail_blender_m": [
+        0.3222,
+        -0.22841,
+        0.85323
+      ],
+      "roll_deg": 137.659,
+      "head_unreal_cm": [
+        31.386,
+        24.656,
+        86.245
+      ]
+    },
+    {
+      "name": "pinky_01_r",
+      "parent": "hand_r",
+      "deform": true,
+      "head_blender_m": [
+        0.2536,
+        -0.2785,
+        0.90007
+      ],
+      "tail_blender_m": [
+        0.27346,
+        -0.26621,
+        0.87536
+      ],
+      "roll_deg": 140.914,
+      "head_unreal_cm": [
+        25.36,
+        27.85,
+        90.007
+      ]
+    },
+    {
+      "name": "pinky_02_r",
+      "parent": "pinky_01_r",
+      "deform": true,
+      "head_blender_m": [
+        0.27346,
+        -0.26621,
+        0.87536
+      ],
+      "tail_blender_m": [
+        0.28268,
+        -0.25129,
+        0.86381
+      ],
+      "roll_deg": 140.992,
+      "head_unreal_cm": [
+        27.346,
+        26.621,
+        87.536
+      ]
+    },
+    {
+      "name": "pinky_03_r",
+      "parent": "pinky_02_r",
+      "deform": true,
+      "head_blender_m": [
+        0.28268,
+        -0.25129,
+        0.86381
+      ],
+      "tail_blender_m": [
+        0.28835,
+        -0.23463,
+        0.85665
+      ],
+      "roll_deg": 141.037,
+      "head_unreal_cm": [
+        28.268,
+        25.129,
+        86.381
+      ]
+    },
+    {
+      "name": "thigh_r",
+      "parent": "pelvis",
+      "deform": true,
+      "head_blender_m": [
+        0.0,
+        -0.105,
+        0.93
+      ],
+      "tail_blender_m": [
+        0.035,
+        -0.115,
+        0.52
+      ],
+      "roll_deg": 85.002,
+      "head_unreal_cm": [
+        0.0,
+        10.5,
+        93.0
+      ]
+    },
+    {
+      "name": "calf_r",
+      "parent": "thigh_r",
+      "deform": true,
+      "head_blender_m": [
+        0.035,
+        -0.115,
+        0.52
+      ],
+      "tail_blender_m": [
+        -0.005,
+        -0.12,
+        0.105
+      ],
+      "roll_deg": 95.572,
+      "head_unreal_cm": [
+        3.5,
+        11.5,
+        52.0
+      ]
+    },
+    {
+      "name": "foot_r",
+      "parent": "calf_r",
+      "deform": true,
+      "head_blender_m": [
+        -0.005,
+        -0.12,
+        0.105
+      ],
+      "tail_blender_m": [
+        0.145,
+        -0.125,
+        0.035
+      ],
+      "roll_deg": 25.824,
+      "head_unreal_cm": [
+        -0.5,
+        12.0,
+        10.5
+      ]
+    },
+    {
+      "name": "ball_r",
+      "parent": "foot_r",
+      "deform": true,
+      "head_blender_m": [
+        0.145,
+        -0.125,
+        0.035
+      ],
+      "tail_blender_m": [
+        0.235,
+        -0.125,
+        0.035
+      ],
+      "roll_deg": 0.0,
+      "head_unreal_cm": [
+        14.5,
+        12.5,
+        3.5
+      ]
+    }
+  ],
+  "bounds": {
+    "min_blender_m": [
+      -0.463,
+      -0.3754,
+      0.0
+    ],
+    "max_blender_m": [
+      0.36434,
+      0.3754,
+      1.84
+    ],
+    "size_blender_m": [
+      0.82734,
+      0.75079,
+      1.84
+    ],
+    "min_unreal_cm": [
+      -46.3,
+      -37.54,
+      0.0
+    ],
+    "max_unreal_cm": [
+      36.434,
+      37.54,
+      184.0
+    ],
+    "height_m": 1.84
+  },
+  "reference_points": {
+    "helmet_centre": [
+      0.012,
+      0.0,
+      1.69
+    ],
+    "eye_reference": [
+      0.055,
+      0.0,
+      1.675
+    ],
+    "palm_centre_l": [
+      0.25316,
+      0.25803,
+      0.94325
+    ],
+    "palm_centre_r": [
+      0.25316,
+      -0.25803,
+      0.94325
+    ],
+    "palm_normal_l": [
+      -0.03516,
+      -0.99874,
+      0.03567
+    ],
+    "thumb_side_l": [
+      0.7121,
+      -0.0,
+      0.70207
+    ],
+    "fingertips_l": {
+      "index": [
+        0.36033,
+        0.2389,
+        0.88671
+      ],
+      "middle": [
+        0.34851,
+        0.23012,
+        0.8626
+      ],
+      "ring": [
+        0.3222,
+        0.22841,
+        0.85323
+      ],
+      "pinky": [
+        0.28835,
+        0.23463,
+        0.85665
+      ],
+      "thumb": [
+        0.32713,
+        0.21739,
+        0.96216
+      ]
+    },
+    "sole_contact_z": 0.0
+  },
+  "material_slots": [
+    "Fabric_FieldWeb",
+    "Filter_Fibre",
+    "Fabric_OxideCanvas",
+    "Instrument_Ivory",
+    "Cord_Shadow",
+    "Fabric_SuitOuter",
+    "Fabric_Convolute",
+    "Fabric_GloveShell",
+    "Fabric_Worn",
+    "Fabric_Webbing",
+    "Fabric_PackCover",
+    "Hard_ShellWhite",
+    "Visor_GoldSun",
+    "Operator_Complexion",
+    "Visor_ClearBubble",
+    "Helmet_InteriorLiner",
+    "Hardware_AnodizedAluminum",
+    "Hardware_DarkPolymer",
+    "Hardware_ServiceOchre",
+    "Rubber_GripPad",
+    "Rubber_BootSole",
+    "Hose_BraidedSleeve",
+    "Lamp_Lens",
+    "Display_DarkGlass"
+  ],
+  "validation": {
+    "height_m": 1.84,
+    "min_z_m": 0.0,
+    "height_ok": true,
+    "weight_sum_errors": 0,
+    "deform_bones_with_weights": 49,
+    "max_joint_origin_error_m": 0.0,
+    "vertices": 244351,
+    "faces": 258120,
+    "triangles": 486050,
+    "ngons": 0,
+    "duplicate_faces_skipped": 0,
+    "degenerate_faces": 52,
+    "unweighted_vertices": 0,
+    "islands_flipped_outward": 0,
+    "open_edges_by_part": {},
+    "parts": 137
+  },
+  "render": {
+    "engine": "BLENDER_EEVEE",
+    "rendered": false
+  },
+  "fbx_reimport": {
+    "mesh_objects": 1,
+    "armatures": 1,
+    "bones": 50,
+    "bone_names_match": true,
+    "material_slots": [
+      "Fabric_FieldWeb",
+      "Filter_Fibre",
+      "Fabric_OxideCanvas",
+      "Instrument_Ivory",
+      "Cord_Shadow",
+      "Fabric_SuitOuter",
+      "Fabric_Convolute",
+      "Fabric_GloveShell",
+      "Fabric_Worn",
+      "Fabric_Webbing",
+      "Fabric_PackCover",
+      "Hard_ShellWhite",
+      "Visor_GoldSun",
+      "Operator_Complexion",
+      "Visor_ClearBubble",
+      "Helmet_InteriorLiner",
+      "Hardware_AnodizedAluminum",
+      "Hardware_DarkPolymer",
+      "Hardware_ServiceOchre",
+      "Rubber_GripPad",
+      "Rubber_BootSole",
+      "Hose_BraidedSleeve",
+      "Lamp_Lens",
+      "Display_DarkGlass"
+    ],
+    "skinned": true,
+    "height_m": 1.84,
+    "min_z_m": -0.0
+  }
+}

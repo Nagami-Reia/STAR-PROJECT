@@ -1,0 +1,13 @@
+{
+  "root": ".",
+  "measurements": "BlenderMeasurements.json",
+  "destination": "/Game/Survey/Geology/Quarry04",
+  "materials": {
+    "Basalt_Weathered": "/Game/Survey/Geology/Quarry04/MI_Basalt_Weathered",
+    "Basalt_Cap": "/Game/Survey/Geology/Quarry04/MI_Basalt_Cap",
+    "Basalt_Fracture": "/Game/Survey/Geology/Quarry04/MI_Basalt_Fracture",
+    "Basalt_Sawn": "/Game/Survey/Geology/Quarry04/MI_Basalt_Sawn",
+    "Basalt_Talus": "/Game/Survey/Geology/Quarry04/MI_Basalt_Talus"
+  },
+  "meshes": { "QuarryBasalt.fbx": "none" }
+}

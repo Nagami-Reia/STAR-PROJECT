@@ -1,0 +1,39 @@
+// Both scans use the same physical repeat and orientation as the adjoining survey materials.
+struct FQuarrySurface
+{
+    float3 Read(Texture2D ColorMap, SamplerState ColorSampler, Texture2D NormalMap, SamplerState NormalSampler,
+        Texture2D PackedMap, SamplerState PackedSampler, Texture2D MineralMap, SamplerState MineralSampler,
+        float2 measured, float3 pigment, float strength, float weathering, float paint,
+        out float3 packed, out float2 slopes)
+    {
+        float3 bedding=Texture2DSample(MineralMap,MineralSampler,measured/33.).rgb;
+        float2 drift=float2(dot(bedding-.5,float3(.85,.48,.10)),dot(bedding-.5,float3(-.23,.74,.13)));
+        float2 a=measured+drift;
+        float2 b=.93*a+float2(.37,.51);
+        float k=smoothstep(.41,.61,bedding.g);
+        float3 base=lerp(Texture2DSample(ColorMap,ColorSampler,a).rgb,Texture2DSample(ColorMap,ColorSampler,b).rgb,k);
+        packed=lerp(Texture2DSample(PackedMap,PackedSampler,a).rgb,Texture2DSample(PackedMap,PackedSampler,b).rgb,k);
+        slopes=strength*(2.*lerp(Texture2DSample(NormalMap,NormalSampler,a).rg,Texture2DSample(NormalMap,NormalSampler,b).rg,k)-1.);
+        float grain=dot(base,float3(.2126,.7152,.0722));
+        float sheltered=saturate((.24-grain)*2.+.28);
+        float3 stain=lerp(1.,float3(1.20,.86,.66),sheltered*weathering);
+        return max(.002,base*pigment*lerp(1.,clamp(.58+1.45*paint,.56,1.36),.35)*stain);
+    }
+};
+FQuarrySurface rocks;
+float3 mineral=Texture2DSample(WeatherMap,WeatherMapSampler,LocalCm.xy*.0036).rgb;
+float dustline=LocalCm.z*.01+.24*(mineral.r-.49)+.12*(mineral.g-.51);
+float rock=smoothstep(.035,.435,dustline);
+float3 finesPacked,stonePacked;
+float2 finesSlopes,stoneSlopes;
+float paint=dot(Paint.rgb,float3(.21,.72,.07));
+float3 fines=rocks.Read(FaceColor,FaceColorSampler,FaceNormal,FaceNormalSampler,FaceARM,FaceARMSampler,
+    WeatherMap,WeatherMapSampler,UV*TileRatio,Pigment.rgb,Strength,Weathering,paint,finesPacked,finesSlopes);
+float3 basalt=rocks.Read(RockColor,RockColorSampler,RockNormal,RockNormalSampler,RockARM,RockARMSampler,
+    WeatherMap,WeatherMapSampler,UV*(.48/.45),float3(1.15,1.19,1.20),.88,.21,min(paint,.19),stonePacked,stoneSlopes);
+float3 packed=lerp(finesPacked,stonePacked,rock);
+FaceNormalTS=normalize(float3(lerp(finesSlopes,stoneSlopes,rock),1.));
+Occlusion=packed.r;
+Roughness=clamp(packed.g+lerp(RoughShift,.04,rock),.11,.98);
+Metallic=packed.b;
+return lerp(fines,basalt,rock);

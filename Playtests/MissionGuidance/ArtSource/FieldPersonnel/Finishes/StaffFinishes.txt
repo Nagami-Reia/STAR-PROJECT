@@ -1,0 +1,4 @@
+Plate-average sRGB colours of the staff finishes (tints are set in Tools/ImportFieldPersonnel.py)
+twill [0.5978, 0.5179, 0.4472]
+rubber [0.5748, 0.4984, 0.4345]
+cap [0.3058, 0.2547, 0.2401]

@@ -1,0 +1,23 @@
+float t=saturate(UV.x), angle=UV.y*6.2831853, p=saturate(Power);
+if(UV.x<0.)
+{
+    float hot=pow(saturate(-UV.x),2.1);
+    return float4(lerp(float3(.11,.48,1.6),float3(4.1,6.3,7.8),hot)*(.66+2.7*p),
+                  hot*(.18+.70*p));
+}
+float air=saturate(AmbientAir);
+float swirl=sin(3.*angle+18.*t-7.*TimeS)*.51+sin(7.*angle-27.*t+11.*TimeS)*.28+sin(13.*angle+42.*t-15.*TimeS)*.16;
+float tail=saturate(1.-t + .16*t*swirl);
+float mixing=smoothstep(.07,.92,t)*(.55+.45*air);
+float cells=pow(saturate(.5+.5*cos(29.*t-.5+mixing*swirl)),3.)*sqrt(air)*exp(-2.5*t);
+float density=pow(tail,1.5)*(.72+.28*sin(2.*angle-9.*t+TimeS*2.)*mixing);
+float centre=saturate(Core);
+float entry=(.30+.70*smoothstep(.001,.085,t));
+float edge=lerp(.065,.92,smoothstep(.008,.57,abs(ViewCos)));
+float filament=.77+.23*sin(5.*angle+27.*t+4.*swirl-5.1*TimeS);
+float opacity=entry*density*edge*filament*(.13+.25*centre+.10*cells)*(.60+.40*p);
+float3 veil=lerp(float3(.31,.18,1.35),float3(.055,.69,1.75),saturate(.39+.42*swirl));
+float3 inner=lerp(float3(2.3,3.5,5.0),float3(.09,.72,2.4),smoothstep(.02,.52,t));
+float3 light=lerp(veil,inner,centre)*(.85+1.95*p)*(1.+1.05*cells);
+return float4(light,saturate(opacity));
+

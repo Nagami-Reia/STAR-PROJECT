@@ -1,0 +1,4 @@
+Key,SourceString
+Nav.CoordinatesOn,Plot on {body}
+Nav.FlyToMark,Set course to mark
+Nav.SurfaceTitle,SURFACE NAVIGATION

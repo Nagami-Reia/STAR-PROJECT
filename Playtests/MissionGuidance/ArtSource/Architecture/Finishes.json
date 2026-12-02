@@ -1,0 +1,160 @@
+{
+  "Precast": {
+    "asset": "precast_concrete_wall",
+    "url": "https://polyhaven.com/a/precast_concrete_wall",
+    "license": "CC0-1.0",
+    "authors": {
+      "Dimitrios Savva": "All"
+    },
+    "tile_metres": [
+      1.589999794960022,
+      1.589999794960022
+    ],
+    "maps": {
+      "Color": {
+        "file": "T_PrecastColor.jpg",
+        "md5": "a9b3f654e18f805f506dfd5e523d82dd"
+      },
+      "Normal": {
+        "file": "T_PrecastNormal.png",
+        "md5": "88620bc2385e9fdd031f15b6bffb05c3"
+      },
+      "ORM": {
+        "file": "T_PrecastORM.jpg",
+        "md5": "7b611b5c5a17f004fb9e5b793bba1521"
+      }
+    }
+  },
+  "Cladding": {
+    "asset": "corrugated_iron_02",
+    "url": "https://polyhaven.com/a/corrugated_iron_02",
+    "license": "CC0-1.0",
+    "authors": {
+      "Jenelle van Heerden": "Processing",
+      "Sergej Majboroda": "Photography"
+    },
+    "tile_metres": [
+      2.700000047683716,
+      2.700000047683716
+    ],
+    "maps": {
+      "Color": {
+        "file": "T_CladdingColor.jpg",
+        "md5": "88f0ec0310e41f408dd0092c8c53db58"
+      },
+      "Normal": {
+        "file": "T_CladdingNormal.png",
+        "md5": "ed6665e12eb41505a707cc13fa3bf183"
+      },
+      "ORM": {
+        "file": "T_CladdingORM.jpg",
+        "md5": "290894c6b9198558707e9ca713010f02"
+      }
+    }
+  },
+  "Oxide": {
+    "asset": "rusty_painted_metal",
+    "url": "https://polyhaven.com/a/rusty_painted_metal",
+    "license": "CC0-1.0",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "tile_metres": [
+      2.200000047683716,
+      2.200000047683716
+    ],
+    "maps": {
+      "Color": {
+        "file": "T_OxideColor.jpg",
+        "md5": "dd4f975d539100c4d31fa91d41e1ea71"
+      },
+      "Normal": {
+        "file": "T_OxideNormal.png",
+        "md5": "682cc574fa04e994a8f8a1726c79494b"
+      },
+      "ORM": {
+        "file": "T_OxideORM.jpg",
+        "md5": "1ae307c9293e24227313d18f857c226b"
+      }
+    }
+  },
+  "Deck": {
+    "asset": "metal_plate_02",
+    "url": "https://polyhaven.com/a/metal_plate_02",
+    "license": "CC0-1.0",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "tile_metres": [
+      2.0,
+      2.0
+    ],
+    "maps": {
+      "Color": {
+        "file": "T_DeckColor.jpg",
+        "md5": "519b43cf88b4b6ea74bd259e976f2170"
+      },
+      "Normal": {
+        "file": "T_DeckNormal.png",
+        "md5": "edb3e1ef2da04d0cb5a447057b6a1fd1"
+      },
+      "ORM": {
+        "file": "T_DeckORM.jpg",
+        "md5": "4034385b453f33877eb7619bb834a8ea"
+      }
+    }
+  },
+  "Limestone": {
+    "asset": "white_sandstone_blocks_02",
+    "url": "https://polyhaven.com/a/white_sandstone_blocks_02",
+    "license": "CC0-1.0",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "tile_metres": [
+      2.0,
+      2.0
+    ],
+    "maps": {
+      "Color": {
+        "file": "T_LimestoneColor.jpg",
+        "md5": "141a8964984195586d2d6fac4ee34fef"
+      },
+      "Normal": {
+        "file": "T_LimestoneNormal.png",
+        "md5": "dbd1a57fd08b2bc6b55e939c0e6534d9"
+      },
+      "ORM": {
+        "file": "T_LimestoneORM.jpg",
+        "md5": "62719faf93f71a6daa3659bdc5dff0bd"
+      }
+    }
+  },
+  "Grate": {
+    "asset": "metal_grate_rusty",
+    "url": "https://polyhaven.com/a/metal_grate_rusty",
+    "license": "CC0-1.0",
+    "authors": {
+      "Rob Tuytel": "Processing",
+      "Dimitrios Savva": "Photography"
+    },
+    "tile_metres": [
+      0.5,
+      0.5
+    ],
+    "maps": {
+      "Color": {
+        "file": "T_GrateColor.jpg",
+        "md5": "268e76299445b618ed6b46576d40fcdc"
+      },
+      "Normal": {
+        "file": "T_GrateNormal.png",
+        "md5": "8a1f081eae0f9f3a4a16b2c8de5e04c1"
+      },
+      "ORM": {
+        "file": "T_GrateORM.jpg",
+        "md5": "9e0a9ad05a5f3542307617ea6ae0602e"
+      }
+    }
+  }
+}
