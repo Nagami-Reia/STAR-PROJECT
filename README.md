@@ -121,6 +121,12 @@ Windows Development 中的 `StarProject.Orbit.DockArrival` 会从机库按正常
 
 优化城市建筑安排，材质以及建筑风格。大气系统更新，添加云雾。
 
+## 更新0.8.0
+
+空间站：添加离地200km的轨道空间站，配备一个停机坪
+主城及交通：进一步细化主城材质，更改轨道交通模型，列车模型，以及站台风格
+飞船和操控：细化了飞船材质，添加飞船内部空间以及舱门动作，滚转以及操控进一步优化
+
 ## 注意 Reminder
 该项目由CODEX（CHATGPT 6.2Astra）主导，请注意分辨
 This project is currently dominated by CODEX (CHATGPT 6.2 Astra). Please pay attention
