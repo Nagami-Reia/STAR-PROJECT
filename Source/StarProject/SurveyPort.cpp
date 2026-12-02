@@ -1,5 +1,6 @@
 #include "SurveyPort.h"
 #include "CivicJoinery.h"
+#include "MeridianTransit.h"
 #include "ProceduralMeshComponent.h"
 #include "SurveyTerrain.h"
 #include "Components/TextRenderComponent.h"
@@ -129,17 +130,14 @@ ASurveyPort::ASurveyPort()
     }
     Car=CreateDefaultSubobject<USceneComponent>(TEXT("ExpressCar")); Car->SetupAttachment(RootComponent);
     Car->SetMobility(EComponentMobility::Movable);
-    auto Panel=[&](const TCHAR* Name,FVector Pos,FVector Size,const TCHAR* Mat,UStaticMesh* Mesh){
-        auto* P=CreateDefaultSubobject<UStaticMeshComponent>(Name);
-        P->SetupAttachment(Car); P->SetStaticMesh(Mesh); P->SetRelativeLocation(Pos*100.);
-        P->SetRelativeScale3D(Size); P->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-        ConstructorHelpers::FObjectFinder<UMaterialInterface> M(Mat); P->SetMaterial(0,M.Object);
-    };
-    Panel(TEXT("CarFloor"),{0,0,.85},{21,3.6,1.3},TEXT("/Game/Survey/Port/M_Alloy"),Sphere.Object);
-    Panel(TEXT("CarDeck"),{0,0,1.22},{17,3.1,.35},TEXT("/Game/Survey/Port/M_Concrete"),Box.Object);
-    Panel(TEXT("CarRoof"),{0,0,4.1},{20,3.7,.68},TEXT("/Game/Survey/Port/M_Paint"),Sphere.Object);
-    for(int I=0;I<4;++I) for(int Side:{-1,1})
-        Panel(*FString::Printf(TEXT("CarPost%d_%d"),I,Side),{-7.5+5.*I,1.43*Side,2.65},{.18,.18,2.8},TEXT("/Game/Survey/Port/M_Alloy"),Box.Object);
+    for(const auto& Layer:MeridianTransit::Layers){
+        auto* Mesh=CreateDefaultSubobject<UHierarchicalInstancedStaticMeshComponent>(Layer.Name);
+        Mesh->SetupAttachment(RootComponent);
+        Mesh->SetMobility(EComponentMobility::Static);
+        Mesh->SetCollisionProfileName(Layer.Walkable?TEXT("BlockAll"):TEXT("NoCollision"));
+        if(Layer.Walkable)Mesh->SetCollisionResponseToChannel(ECC_GameTraceChannel1,ECR_Block);
+        Mesh->SetCanEverAffectNavigation(false);
+    }
 }
 void ASurveyPort::BeginPlay()
 {
@@ -147,6 +145,11 @@ void ASurveyPort::BeginPlay()
     if(InteriorStops.IsEmpty()) BuildDistricts();
     GlazedFloor->SetMaterial(1,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Survey/Port/M_ArcadePaving")));
     CivicJoinery::Install(*this);
+    if(CastChecked<UHierarchicalInstancedStaticMeshComponent>(GetDefaultSubobjectByName(TEXT("JadePlatforms")))->GetInstanceCount()==0)
+        BuildTransitArchitecture();
+    InstallPlatform(AirportPlatform,false,TEXT("MERIDIAN TERMINAL"),TEXT("MX  /  CIVIC COMMONS"));
+    InstallPlatform(CivicPlatform,true,TEXT("CIVIC COMMONS"),TEXT("MX  /  MERIDIAN TERMINAL"));
+    ExpressDoors=FitCoach(Car,true,TEXT("MX   /   MERIDIAN EXPRESS"));
     CreateMetroServices();
     LabelInteriorStops();
     RefreshPlatformBoards();
@@ -164,20 +167,23 @@ void ASurveyPort::PositionCar()
 {
     // Five-second acceleration and deceleration ramps with constant-speed cruise.
     constexpr double Ramp=.05;
-    const double P=Progress;
+    const double P=FMath::Clamp((Progress*100.-DoorSeconds)/(100.-2.*DoorSeconds),0.,1.);
     double S=P<Ramp?P*P/(2.*Ramp):P>1.-Ramp?(1.-Ramp)-FMath::Square(1.-P)/(2.*Ramp):P-Ramp*.5;
     S=FMath::Clamp(S/(1.-Ramp),0.,1.);
     const double Index=(bCityBound?S:1.-S)*Spans;
     const int I=FMath::Min(Spans-1,FMath::FloorToInt(Index));
     const FVector A=RailPoint(I),B=RailPoint(I+1);
     Car->SetRelativeLocationAndRotation(FMath::Lerp(A,B,Index-I)*100.,(B-A).Rotation());
+    if(!PlatformDoors.IsEmpty())
+        SetTransitDoors(ExpressDoors,bCityBound?AirportPlatform:CivicPlatform,bCityBound?CivicPlatform:AirportPlatform,
+            1.,Progress*100.,100.);
 }
 FVector ASurveyPort::StationExit(bool City) const
 {
     FVector P=RailPoint(City?Spans:0); P.Y+=5.2; P.Z+=1.45; // deck top is 30 cm below the guideway
     return GetActorTransform().TransformPosition(P*100.);
 }
-FVector ASurveyPort::PassengerEye() const {return Car->GetComponentTransform().TransformPosition(FVector(260.,0.,304.));}
+FVector ASurveyPort::PassengerEye() const {return Car->GetComponentTransform().TransformPosition(FVector(180.,0.,187.));}
 int ASurveyPort::NearbyStation(const FVector& P) const
 {
     for(int I=0;I<2;++I) if(FVector::DistSquared(P,StationExit(I!=0))<FMath::Square(1400.)) return I;
@@ -365,7 +371,6 @@ void ASurveyPort::BuildDistricts()
             Beam(Alloy,A-Tangent*2.-FVector(0,0,.24),A+Tangent*2.-FVector(0,0,.24),5.55,.48);
         }
         Beam(Alloy,A-FVector(0,0,1.15),B-FVector(0,0,1.15),5.6,2.3);
-        for(int S:{-1,1}) Beam(IceLight,A+FVector(0,S*2.58,.04),B+FVector(0,S*2.58,.04),.19,.14);
         const double Z=Ground(A.X,A.Y);
         if(A.Z-Z>2.)Block(Concrete,A.X,A.Y,Z-1,3.3,4.,A.Z-Z);
     }
@@ -505,5 +510,6 @@ void ASurveyPort::BuildDistricts()
         L->ClearInstances();L->AddInstances(Parts[I],false,false,false);
     }
     BuildInteriors();
+    BuildTransitArchitecture();
     PositionCar();
 }

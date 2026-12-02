@@ -221,7 +221,10 @@ bool FIndoorCity::RunTest(const FString&)
     int Faces=0;
     for(auto* Sign:Signs)if(Sign->Text.ToString()==TEXT("W1  WEST / MARKET + MEDICAL"))Faces++;
     TestEqual(TEXT("West line named for both axes at each terminus"),Faces,8);
-    Walk(WestP,Port->Stops()[Shop].Local);Walk(WestP,WestP-FVector(214,0,0));
+    Walk(WestP,Port->Stops()[Shop].Local);
+    const FVector BufferEnd=WestP-FVector(0,15.8,0),FarAisle=BufferEnd-FVector(15.,0,0);
+    Walk(WestP,BufferEnd);Walk(BufferEnd,FarAisle);
+    Walk(FarAisle,WestP-FVector(15.,0,0));Walk(WestP-FVector(15.,0,0),WestP-FVector(214.,0,0));
     const FVector Market=Port->Stops()[Shop].Local;
     const FVector Turn=Market+FVector(0,144.,0),Elbow=Turn-FVector(105.,0,0);
     Walk(Market,Turn);Walk(Turn,Elbow);

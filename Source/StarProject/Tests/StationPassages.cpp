@@ -54,7 +54,8 @@ bool FStationPassages::RunTest(const FString&)
         }
         FHitResult Roof,Side;
         TestTrue(TEXT("Passenger platform has protective canopy"),World->LineTraceSingleByChannel(Roof,Local(1,5.2,2.),Local(1,5.2,9.),ECC_GameTraceChannel1));
-        TestFalse(TEXT("Platform is open toward the track"),World->LineTraceSingleByChannel(Side,Local(1,5.2,2.15),Local(1,-3.6,2.15),ECC_GameTraceChannel1));
+        const bool Gate=World->LineTraceSingleByChannel(Side,Local(.25,5.2,2.15),Local(.25,1.98,2.15),ECC_GameTraceChannel1);
+        TestEqual(TEXT("Platform screen opens toward a docked express"),Gate,Port->IsMoving() || Port->CityBound()!=City);
         auto Frame=[=](FVector Eye,FVector Aim){
             Camera->SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromXZ(Aim-Eye,Basis.GetUnitAxis(EAxis::Z)).Rotator());
             PC->SetViewTarget(Camera);PC->GetHUD()->bShowHUD=false;

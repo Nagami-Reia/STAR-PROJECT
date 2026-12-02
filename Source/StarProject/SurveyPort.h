@@ -61,16 +61,35 @@ public:
     bool IsMoving() const { return Progress<1.; }
     bool CityBound() const { return bCityBound; }
 private:
+    struct FDoorPair {
+        UStaticMeshComponent* Leaves[2]{};
+        void Open(double Fraction) const;
+    };
+    struct FCoachDoors { FDoorPair Left,Right; };
+    static constexpr int AirportPlatform=-2, CivicPlatform=-3;
+    static constexpr double DoorSeconds=1.15;
+    FTransform PlatformFrame(int Stop) const;
+    void BuildTransitArchitecture();
+    void InstallPlatform(int Stop,bool Iris,const FString& Name,const FString& Code);
+    FCoachDoors FitCoach(USceneComponent* Root,bool Express,const FString& Code);
+    FDoorPair FitDoors(USceneComponent* Parent,double Y,double Z,bool Blocking);
+    void SetTransitDoors(const FCoachDoors& Coach,int From,int To,double Side,double Elapsed,double Duration);
+    TMap<int,FDoorPair> PlatformDoors;
+    FCoachDoors ExpressDoors;
     struct FMetroService {
         int Origin=INDEX_NONE,Destination=INDEX_NONE;
         double Elapsed=0.,Duration=0.,Length=0.;
         TArray<FVector> Path;
         USceneComponent* Vehicle=nullptr;
+        FCoachDoors Doors;
+        bool Reversed=false;
+        double PlatformSide=1.;
     };
     TMap<FName,FMetroService> Services;
     void CreateMetroServices();
     void PositionMetro(FMetroService& Line,double Distance);
     void PositionCar();
+    UFUNCTION(BlueprintCallable,CallInEditor,Category="Meridian")
     void BuildDistricts();
     void BuildInteriors();
     static bool InteriorParcel(double East,double North);

@@ -280,19 +280,7 @@ void ASurveyPort::LabelInteriorStops()
     const FColor Colors[]={FColor(93,247,186),FColor(255,186,86),FColor(255,151,129),FColor(130,207,255),FColor(210,174,255)};
     for(auto& S:InteriorStops){
         const bool Fixed=S.Network=="AirLift" || S.Label==TEXT("Civic station / lobby");
-        if(S.Network.ToString().StartsWith(TEXT("Metro"))){
-            const int Line=S.Network.ToString().Right(1)[0]-'0';
-            const int Index=&S-InteriorStops.GetData();
-            const FVector Board=S.Local+FVector(1.,0,4.8);
-            for(int Side:{-1,1}){
-                const FVector Face=Board+FVector(0,Side*.14,0);
-                Sign(LineTitle(Line),Face+FVector(0,0,.50),38.,Side*90.,Colors[Line]);
-                PlatformBoards.Add({Index,Sign(TEXT(""),Face,26.,Side*90.)});
-            }
-            for(int Side:{-1,1})
-                Sign(LineTitle(Line),S.Local+FVector(4.55+Side*.13,0,3.95),32.,Side>0?0.:180.,Colors[Line]);
-            continue;
-        }
+        if(S.Network.ToString().StartsWith(TEXT("Metro")))continue;
         if(S.Label==TEXT("Civic station / lobby") || S.Label==TEXT("Trade skywalk"))continue;
         Sign(StopTitle(S),S.Local+(Fixed?FVector(-1.65,-2.6,2.15):FVector(-2.6,-1.65,2.15)),30.,Fixed?0.:90.);
     }
@@ -701,6 +689,11 @@ void ASurveyPort::BuildInteriors()
     const double WestDeck=Main-24.;
     const FVector West(CityStationEast-1500.,260.,WestDeck);
     Shell(West,90.,60.,115.,14,true);
+    // Continue around the buffer stop to the clinic bridge, including when the train is away.
+    const FVector ClinicPath[]={West+FVector(0,5.55,0),West+FVector(-15.8,5.55,0),
+        West+FVector(-15.8,-11.,0),West+FVector(0,-11.,0),West+FVector(0,-29.,0)};
+    for(int I=1;I<UE_ARRAY_COUNT(ClinicPath);++I)
+        Girder("Enamel",ClinicPath[I-1]+FVector(0,0,.058),ClinicPath[I]+FVector(0,0,.058),.095,.014);
     FVector Shops=West+FVector(0,270.,0),Clinic=West-FVector(0,210.,0);
     Shell(Shops,240.,180.,146.,4|2,true);Shell(Clinic,150.,110.,110.,8,true);
     for(int Side:{-1,1}){
@@ -1074,21 +1067,6 @@ void ASurveyPort::BuildInteriors()
     }
     CityMode(true);
     // Five district services with a physically traced glazed alignment.
-    auto Platform=[&](FVector Track,int Line){
-        Box("Asphalt",Track+FVector(0,5.,5.05),{.24,11.5,1.55});
-        Box("Asphalt",Track+FVector(0,8.55,3.98),{13.,.22,.85});
-        if(Line==0)Box("Enamel",Track+FVector(0,7.,.025),{23.,.28,.045});
-        const FVector Roof=Track+FVector(0,5.,6.6);
-        Box("Shell",Roof,{25.,8.,.45});
-        for(int S:{-1,1}){
-            Box("Steel",Track+FVector(S*10.,8.5,3.25),{.4,.4,6.5});
-            Box("IceLight",Roof+FVector(S*6.,-2.8,-.26),{10.8,.14,.08});
-            Box("Enamel",Track+FVector(S*7.5,7.5,.52),{4.8,.82,.25});
-            for(int Leg:{-1,1})Box("Steel",Track+FVector(S*7.5+Leg*1.7,7.5,.23),{.23,.52,.46});
-        }
-        Box("AmberLight",Track+FVector(0,2.45,.025),{24.,.16,.04});
-        for(int K=-18;K<=18;++K)Box("Rubber",Track+FVector(K*.60,2.79,.016),{.27,.19,.032});
-    };
     for(int Line=0;Line<5;++Line){
         bool Westbound=(Line<=2);
         const int S=Westbound?-1:1;
@@ -1096,7 +1074,6 @@ void ASurveyPort::BuildInteriors()
         const double LevelZ=Main+LobbyPitch*(Line+1);
         FVector A(CityStationEast+S*31.,78.,LevelZ);
         Stop(FString::Printf(TEXT("City rail interchange / %d"),Line+1),"HubLift",A+FVector(0,13,0));
-        Platform(A,Line);
         Stop(TEXT("Civic Central"),Network,A+FVector(0,4,0));
         FVector B;
         FString Label;
@@ -1110,7 +1087,6 @@ void ASurveyPort::BuildInteriors()
             Girder("Terrazzo",Door-FVector(0,0,.14),Landing-FVector(0,0,.14),10.,.28);
             Label=FString::Printf(TEXT("%s %s customs"),S<0?TEXT("West"):TEXT("East"),N>0?TEXT("city"):TEXT("outer"));
         }
-        Platform(B,Line);
         Stop(Label,Network,B+FVector(0,4,0));
         TArray<FVector> Route=Alignment(A,B);
         for(FVector& P:Route)P.Z-=.08;
