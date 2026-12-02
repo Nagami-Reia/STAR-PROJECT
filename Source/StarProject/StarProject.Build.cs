@@ -6,7 +6,8 @@ public class StarProject : ModuleRules
     {
         bUseUnity = false; // Scene translation units have independent file-local names.
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-        PrivateDependencyModuleNames.AddRange(new[] { "RHI", "ImageCore" });
+        PrivateDependencyModuleNames.AddRange(new[] { "RHI", "RenderCore", "ImageCore" });
+        if (Target.Platform == UnrealTargetPlatform.Win64) PublicSystemLibraries.Add("dxgi.lib");
         PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore", "Slate", "SlateCore", "ProceduralMeshComponent" });
     }
 }

@@ -1,0 +1,92 @@
+// P in world cm relative to Meridian (up/east/north), with LWC subtraction upstream.
+// Family is specialized at authoring time: 0 tiled, 1 folded, 2 brushed, 3 coated,
+// 4 grip rubber, 5 solar spandrel. Axis is the longest manufactured instance axis.
+float3 n=normalize(Parameters.TangentToWorld[2]);
+float3 up=float3(1,0,0);
+float3 u=abs(n.x)>.72 ? float3(0,1,0) : normalize(cross(up,n)+float3(0,.00001,0));
+#if FAMILY == 2
+float3 along=Axis-dot(Axis,n)*n;
+if(dot(along,along)>.05) u=normalize(along);
+#endif
+float3 v=normalize(cross(n,u));
+u=normalize(cross(v,n));
+float2 surface=float2(dot(P,u),dot(P,v));
+// Panel joints stay on the same construction grid across adjoining flat faces.
+float2 plan=abs(n.x)>.72 ? P.yz : float2(abs(n.y)>abs(n.z)?P.z:P.y,P.x);
+float2 uv=surface/Coverage;
+float4 grain=Texture2DSampleGrad(Tile,TileSampler,uv,ddx(uv),ddy(uv));
+float2 slope=(grain.gb*2.-1.)*Detail*(1.-smoothstep(.035,.22,max(length(ddx(uv)),length(ddy(uv)))));
+float2 grid=plan/PanelSize.xy;
+float2 dist=abs(frac(grid+.5)-.5)*PanelSize.xy;
+float footprint=max(.09,max(fwidth(plan.x),fwidth(plan.y)));
+float edge=min(dist.x,dist.y);
+float cellSeed=frac(dot(floor(grid),float2(.7548777,.5698403)));
+float showCell=1.-smoothstep(.08,.7,max(fwidth(grid.x),fwidth(grid.y)));
+float3 base=Tint*lerp(1.,grain.r/.72,Variation);
+// A small irradiance floor compensates for the city's unbaked diffuse bounce.
+// Limit it to undersides and shadow-facing cladding. The walking face of a
+// level deck receives the actual direct and practical lights.
+float under=saturate(-n.x),wall=1.-abs(n.x);
+float shade=saturate(-dot(n,normalize(float3(.59,.72,-.38))));
+Indirect=base*float3(.060,.078,.096)*(under+.40*wall*shade);
+float rough=BaseRough+(grain.a-.5)*RoughVariation;
+Metal=Metalness;
+float3 local=P.yzx; // east, north, elevation
+float grade=local.z;
+float2 threshold=(local.xy-float2(100,4900))/float2(245,940);
+float2 turn=(local.xy-float2(650,8050))/float2(260,330);
+float2 desk=(local.xy-float2(2230,62020))/float2(180,260);
+float worn=saturate(1.-dot(threshold,threshold))+saturate(1.-dot(turn,turn));
+worn*=1.-smoothstep(100.,250.,abs(grade-Datums.x));
+worn+=saturate(1.-dot(desk,desk))*(1.-smoothstep(100.,250.,abs(grade-Datums.y)));
+float use=saturate(worn)*UseWear;
+#if FAMILY == 0
+float strip=(1.-smoothstep(.16-footprint*.5,.16+footprint*.5,edge))/(1.+footprint*.34);
+base=lerp(base,float3(.32,.34,.32),strip);
+Metal=lerp(Metal,.69,strip);
+rough-=.19*use*abs(n.x);
+rough=lerp(rough,.35,strip);
+#elif FAMILY == 1
+float alongEdge=dist.x<dist.y?plan.y:plan.x;
+float2 trimUV=float2(min(edge,15.9)/32.,alongEdge/95.);
+float4 trim=Texture2DSampleGrad(Rebate,RebateSampler,trimUV,float2(footprint/32.,0),float2(0,footprint/95.));
+float close=1.-smoothstep(.9,9.,footprint);
+base*=1.+(cellSeed-.5)*.075*showCell;
+base*=lerp(1.,trim.r/.82,close);
+rough+=close*(trim.a-.42)*.61;
+// Runoff settles at the bottom rebate; variation follows the length of each panel.
+float sill=exp(-dist.y*.22)*(.5+.5*cellSeed)*close;
+base*=1.-.07*sill;
+rough+=.10*sill;
+rough-=.17*use*abs(n.x);
+// Low diffuse sky fill for passive cladding in the port's direct-light renderer.
+// Closing overhangs receive less than upturned and side-facing external panels.
+Indirect+=base*float3(.014,.023,.034)*wall;
+#elif FAMILY == 2
+float grip=(1.-smoothstep(3.,11.,min(abs(grade-Datums.x-98.),abs(grade-Datums.y-98.))));
+float handrail=(1.-smoothstep(500.,535.,abs(local.x)))*step(14700.,local.y)*step(local.y,44850.);
+rough-=.13*grip*handrail*(.45+.55*grain.r)*UseWear;
+rough-=.05*use;
+float lip=(1.-smoothstep(.5,1.8,abs(local.y-62142.)))*(1.-smoothstep(.45,1.7,abs(grade-Datums.y-104.75)));
+float nick=lip*max(1.-smoothstep(.25,1.4,abs(local.x-2293.)),1.-smoothstep(.2,.9,abs(local.x-2147.)));
+rough+=.23*nick;
+base*=1.-.20*nick;
+#elif FAMILY == 4
+float2 tread=plan/2.8;
+float groove=smoothstep(.12,.31,abs(frac(tread.x+tread.y+.5)-.5))*(1.-smoothstep(.05,.5,footprint/2.8));
+base*=.90+.12*groove;
+rough+=.075*groove;
+#elif FAMILY == 5
+float2 f=abs(frac(grid+.5)-.5);
+float pane=smoothstep(.012,.035,f.x)*smoothstep(.035,.09,f.y);
+pane=lerp(.82,pane,showCell);
+base=lerp(float3(.09,.12,.145),base*(.86+.26*cellSeed*showCell),pane);
+rough=lerp(.42,rough,pane);
+float room=smoothstep(.82,.96,cellSeed)*showCell;
+Indirect+=pane*wall*(base*float3(.12,.17,.24)+room*float3(.068,.054,.036));
+#endif
+float3 delta=u*slope.x+v*slope.y;
+float2 t=float2(dot(delta,Parameters.TangentToWorld[0]),dot(delta,Parameters.TangentToWorld[1]));
+GrainNormal=normalize(float3(t,1.));
+Rough=clamp(rough,.14,.93);
+return saturate(base);

@@ -1,0 +1,11 @@
+float3 n=normalize(Parameters.TangentToWorld[2]);
+float grazing=pow(1.-saturate(abs(dot(n,Parameters.CameraVector))),4.);
+float above=min(abs(P.x-Datums.x),abs(P.x-Datums.y));
+float sill=1.-smoothstep(3.,33.,above);
+float2 uv=float2(P.y*.0017+P.z*.0023,P.x*.004);
+float4 speck=Texture2DSampleGrad(Tile,TileSampler,uv,ddx(uv),ddy(uv));
+float clean=(1.-smoothstep(15.,65.,abs(above-135.)))*(.50+.38*sin(P.z*.011+P.y*.006));
+float dust=saturate(sill*(.45+.55*speck.r)+.12*(1.-clean));
+Alpha=saturate(FaceOpacity+.39*grazing+.044*dust);
+Rough=.072+.095*dust+.014*speck.a;
+return Tint*(.86+.13*grazing+.08*dust);

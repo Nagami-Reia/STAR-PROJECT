@@ -1,4 +1,5 @@
 #include "SurveyPort.h"
+#include "CivicJoinery.h"
 #include "ProceduralMeshComponent.h"
 #include "SurveyTerrain.h"
 #include "Components/TextRenderComponent.h"
@@ -144,6 +145,8 @@ void ASurveyPort::BeginPlay()
 {
     Super::BeginPlay();
     if(InteriorStops.IsEmpty()) BuildDistricts();
+    GlazedFloor->SetMaterial(1,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Survey/Port/M_ArcadePaving")));
+    CivicJoinery::Install(*this);
     CreateMetroServices();
     LabelInteriorStops();
     RefreshPlatformBoards();

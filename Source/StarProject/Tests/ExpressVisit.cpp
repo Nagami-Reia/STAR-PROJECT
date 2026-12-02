@@ -14,6 +14,14 @@
 #include "ImageUtils.h"
 #include "Async/Async.h"
 #include "UnrealClient.h"
+#include "DynamicRHI.h"
+#include "RenderTimer.h"
+#if PLATFORM_WINDOWS
+#include "Windows/AllowWindowsPlatformTypes.h"
+#include <dxgi1_4.h>
+#include <d3d12.h>
+#include "Windows/HideWindowsPlatformTypes.h"
+#endif
 
 namespace
 {
@@ -117,7 +125,19 @@ public:
         Pawn->TeleportDeveloper(Port->StationExit(false),Basis.GetUnitAxis(EAxis::X));
         Key(EKeys::T,true);
         PendingKey=EKeys::T;
-        CaptureHandle=UGameViewportClient::OnScreenshotCaptured().AddRaw(this,&FExpressVisit::StoreFrame);
+        bRecord=!FParse::Param(FCommandLine::Get(),TEXT("SurfaceMetricsOnly"));
+        if(bRecord) CaptureHandle=UGameViewportClient::OnScreenshotCaptured().AddRaw(this,&FExpressVisit::StoreFrame);
+#if PLATFORM_WINDOWS
+        if(FString(GDynamicRHI->GetName())==TEXT("D3D12")){
+            auto* Device=static_cast<ID3D12Device*>(GDynamicRHI->RHIGetNativeDevice());
+            IDXGIFactory4* Factory=nullptr;
+            if(Device && SUCCEEDED(CreateDXGIFactory1(IID_PPV_ARGS(&Factory)))){
+                Factory->EnumAdapterByLuid(Device->GetAdapterLuid(),IID_PPV_ARGS(&Adapter));
+                Factory->Release();
+            }
+        }
+#endif
+        Test->AddInfo(FString::Printf(TEXT("Route viewport %s adapter %s capture %d"),*GEngine->GameViewport->Viewport->GetSizeXY().ToString(),*GRHIAdapterName,bRecord));
         StepStart=FPlatformTime::Seconds();
     }
     bool Update() override
@@ -127,8 +147,15 @@ public:
         auto& Step=Steps[Index];
         if(!Start && Pawn->IsOnExpress())Start=Now;
         if(Start){
-            Metrics+=FString::Printf(TEXT("%.5f,%s,%.4f,%llu\n"),Now-Start,Step.Name,FApp::GetDeltaTime()*1000.,GFrameCounter);
-            if(Now-LastFrame>=1./15.){
+            if(Now-MemoryAt>=.20){
+#if PLATFORM_WINDOWS
+                DXGI_QUERY_VIDEO_MEMORY_INFO Info{};
+                if(Adapter && SUCCEEDED(Adapter->QueryVideoMemoryInfo(0,DXGI_MEMORY_SEGMENT_GROUP_LOCAL,&Info))) LocalMiB=Info.CurrentUsage/1048576.;
+#endif
+                MemoryAt=Now;
+            }
+            Metrics+=FString::Printf(TEXT("%.5f,%s,%.4f,%llu,%.4f,%.2f\n"),Now-Start,Step.Name,FApp::GetDeltaTime()*1000.,GFrameCounter,FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()),LocalMiB);
+            if(bRecord && Now-LastFrame>=1./15.){
                 FScreenshotRequest::RequestScreenshot(PC->bShowMouseCursor,true);
                 LastFrame=Now;
             }
@@ -191,8 +218,13 @@ private:
         }));
     }
     bool Finish(){
-        UGameViewportClient::OnScreenshotCaptured().Remove(CaptureHandle);
-        Test->TestTrue(TEXT("Captured rendered frames"),Frame>100);
+        if(bRecord){
+            UGameViewportClient::OnScreenshotCaptured().Remove(CaptureHandle);
+            Test->TestTrue(TEXT("Captured rendered frames"),Frame>100);
+        }
+#if PLATFORM_WINDOWS
+        if(Adapter) Adapter->Release();
+#endif
         Key(EKeys::W,false);
         Pawn->CloseNavigation();
         for(auto& Job:Writes)Test->TestTrue(TEXT("Frame written"),Job.Get());
@@ -203,7 +235,11 @@ private:
     void Key(FKey K,bool Down){PC->InputKey(FInputKeyEventArgs::CreateSimulated(K,Down?IE_Pressed:IE_Released,Down?1.f:0.f));}
     void Tap(FKey K){Key(K,true);PendingKey=K;}
     ASurveyPawn* Pawn; ASurveyPort* Port; FAutomationTestBase* Test; APlayerController* PC;
-    FTransform Basis; FString Dir,Times=TEXT("time,file,section\n"),Metrics=TEXT("time,section,ms,frame\n");
+    FTransform Basis; FString Dir,Times=TEXT("time,file,section\n"),Metrics=TEXT("time,section,ms,frame,gpu_ms,local_mib\n");
+    bool bRecord=true; double LocalMiB=-1.,MemoryAt=0.;
+#if PLATFORM_WINDOWS
+    IDXGIAdapter3* Adapter=nullptr;
+#endif
     TArray<FVisitStep> Steps; TArray<TFuture<bool>> Writes;
     int Index=0,Frame=0; double Start=0.,LastFrame=0.,StepStart=0.;
     FKey PendingKey;bool Walking=false,Pressed=false;

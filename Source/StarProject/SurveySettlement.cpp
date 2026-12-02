@@ -1,4 +1,5 @@
 #include "SurveySettlement.h"
+#include "CivicJoinery.h"
 #include "QuarryBasaltOutcrop.h"
 #include "SurveyPort.h"
 #include "SurveyTerrain.h"
@@ -156,6 +157,13 @@ FVector ASurveySettlement::ServicePoint() const
 void ASurveySettlement::BeginPlay()
 {
     Super::BeginPlay();
+    if(!bQuarry){
+        using namespace MeridianSites;
+        SiteMeshes[Glass]->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Survey/Port/M_CurtainGlass")));
+        SiteMeshes[Stone]->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Survey/Port/M_CastStone")));
+        SiteMeshes[Shell]->SetMaterial(0,LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Survey/Port/M_ZincCladding")));
+        CivicJoinery::InstallCounter(*this);
+    }
     if (bQuarry)
     {
         const FVector P = StandingPoint(8., -7.5, -.04);
@@ -226,7 +234,7 @@ void ASurveySettlement::OnConstruction(const FTransform& Transform)
     // The counter has a recessed toe-kick, a reader, sample trays and illuminated display.
     Box(Steel, 0., 2., .1, 3.4, .8, .82);
     Box(Bronze, 0., 1.94, .92, 3.7, 1.03, .13);
-    Box(Glass, .65, 2.04, 1.05, .83, .15, .46);
+    Box(bQuarry ? Glass : Steel, .65, 2.04, 1.05, .83, .15, .46);
     Box(Luminaire, 0., 1.90, 4.32, 1.25, .14, .06);
     Box(Luminaire, .65, 1.95, 1.16, .62, .025, .24);
     Box(Stone, -.85, 1.90, 1.05, .61, .38, .15);
