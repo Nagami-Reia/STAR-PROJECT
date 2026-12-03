@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Planetary physics result envelope v0",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "solver",
+    "configurationId",
+    "bodyId",
+    "time",
+    "frame",
+    "units",
+    "operation",
+    "status",
+    "data",
+    "diagnostics",
+    "provenance"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.1"
+    },
+    "solver": {
+      "type": "object",
+      "required": [
+        "version",
+        "model",
+        "level"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "enum": [
+            "L0",
+            "L1",
+            "L2",
+            "L3"
+          ]
+        }
+      }
+    },
+    "configurationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bodyId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "time": {
+      "type": "object",
+      "required": [
+        "epochId",
+        "elapsedS",
+        "scale"
+      ],
+      "properties": {
+        "epochId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "elapsedS": {
+          "type": "number"
+        },
+        "scale": {
+          "enum": [
+            "TAI",
+            "TDB",
+            "MODEL"
+          ]
+        }
+      }
+    },
+    "frame": {
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "const": "SI"
+    },
+    "operation": {
+      "enum": [
+        "body-state",
+        "radiative-budget",
+        "hydrostatic-layer",
+        "thermal-step"
+      ]
+    },
+    "status": {
+      "enum": [
+        "OK",
+        "MISSING_INPUT",
+        "OUTSIDE_VALIDITY",
+        "NOT_IMPLEMENTED",
+        "NON_CONVERGED"
+      ]
+    },
+    "data": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "diagnostics": {
+      "type": "object",
+      "required": [
+        "convergence",
+        "error",
+        "warnings",
+        "assumptions"
+      ],
+      "properties": {
+        "convergence": {
+          "enum": [
+            "NOT_APPLICABLE",
+            "CONVERGED",
+            "NON_CONVERGED",
+            "UNKNOWN"
+          ]
+        },
+        "error": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "kind",
+        "source"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "SOLVER",
+            "MOCK",
+            "PRECOMPUTED",
+            "PROVISIONAL"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "OK"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "data": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "OK"
+          },
+          "operation": {
+            "const": "body-state"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": [
+              "positionM",
+              "velocityMS"
+            ],
+            "properties": {
+              "positionM": {
+                "$ref": "#/$defs/vector"
+              },
+              "velocityMS": {
+                "$ref": "#/$defs/vector"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "vector": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "0.1",
+  "units": "SI",
+  "operation": "body-state",
+  "configurationId": "circular-earth-example",
+  "bodyId": "1",
+  "time": {"epochId":"demo-zero","elapsedS":86400,"scale":"MODEL"},
+  "frame": "example/right-handed-heliocentric",
+  "bodies": [
+    {"id":5,"inertialOrigin":true,"massKg":1.98847e30},
+    {"id":1,"parentId":5,"massKg":5.9722e24,"orbit":{"semiMajorM":149597870700,"eccentricity":0,"inclinationRad":0,"ascendingNodeRad":0,"argumentOfPeriapsisRad":0,"meanAnomalyRad":0,"epochS":0}}
+  ]
+}

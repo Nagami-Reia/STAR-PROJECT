@@ -1,0 +1,198 @@
+{
+  "source": {
+    "toolkit": "CSPICE_N0067",
+    "wrapper": "8.4.0",
+    "planetKernel": {
+      "filename": "de421.bsp",
+      "sha256": "a20a7139da04cbc462454634918e9a9ca69127044e2cc9d4f9c16e238d2deedc",
+      "source": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/a_old_versions/de421.bsp"
+    },
+    "orientationKernel": {
+      "filename": "jpl-pck00010.tpc",
+      "sha256": "59468328349aa730d18bf1f8d7e86efe6e40b75dfb921908f99321b3a7a701d2",
+      "source": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00010.tpc"
+    },
+    "epochJdTdb": 2460676.5,
+    "trajectoryFrame": "ECLIPJ2000 heliocentric",
+    "aberration": "NONE",
+    "stateUnits": "m, m/s",
+    "earthFrame": "IAU_EARTH to J2000 heliocentric"
+  },
+  "trajectories": [
+    {
+      "targetId": "1",
+      "name": "Mercury barycenter",
+      "maximumPositionM": 253606.15614798176,
+      "maximumVelocityMS": 0.2767290215450715,
+      "errors": [
+        {
+          "day": 0,
+          "positionM": 0.00002056489815983565,
+          "speedVectorMS": 7.499885442698834e-12
+        },
+        {
+          "day": 1,
+          "positionM": 161.24821961730458,
+          "speedVectorMS": 0.0037599431899940725
+        },
+        {
+          "day": 5,
+          "positionM": 4250.721627922406,
+          "speedVectorMS": 0.020294861374525075
+        },
+        {
+          "day": 10,
+          "positionM": 18133.115506013724,
+          "speedVectorMS": 0.04495652195264915
+        },
+        {
+          "day": 20,
+          "positionM": 87174.98817292484,
+          "speedVectorMS": 0.12420124698312628
+        },
+        {
+          "day": 30,
+          "positionM": 253606.15614798176,
+          "speedVectorMS": 0.2767290215450715
+        }
+      ]
+    },
+    {
+      "targetId": "3",
+      "name": "Earth-Moon barycenter",
+      "maximumPositionM": 280265.18799219985,
+      "maximumVelocityMS": 0.22145923557420333,
+      "errors": [
+        {
+          "day": 0,
+          "positionM": 0.000030517578139210855,
+          "speedVectorMS": 4.547473510219894e-12
+        },
+        {
+          "day": 1,
+          "positionM": 303.84654776591935,
+          "speedVectorMS": 0.0070342728390462616
+        },
+        {
+          "day": 5,
+          "positionM": 7619.886182200397,
+          "speedVectorMS": 0.03539099439329898
+        },
+        {
+          "day": 10,
+          "positionM": 30683.552680421326,
+          "speedVectorMS": 0.07151448258369632
+        },
+        {
+          "day": 20,
+          "positionM": 123589.57148996893,
+          "speedVectorMS": 0.1442450642586101
+        },
+        {
+          "day": 30,
+          "positionM": 280265.18799219985,
+          "speedVectorMS": 0.22145923557420333
+        }
+      ]
+    },
+    {
+      "targetId": "4",
+      "name": "Mars barycenter",
+      "maximumPositionM": 490691.13013019547,
+      "maximumVelocityMS": 0.3775672444862715,
+      "errors": [
+        {
+          "day": 0,
+          "positionM": 0.00006824604287267626,
+          "speedVectorMS": 4.0689724683427995e-12
+        },
+        {
+          "day": 1,
+          "positionM": 552.0239423085294,
+          "speedVectorMS": 0.012775112817593196
+        },
+        {
+          "day": 5,
+          "positionM": 13772.547953996438,
+          "speedVectorMS": 0.06368608058072858
+        },
+        {
+          "day": 10,
+          "positionM": 54954.50853938944,
+          "speedVectorMS": 0.12694032315416198
+        },
+        {
+          "day": 20,
+          "positionM": 218851.7835459144,
+          "speedVectorMS": 0.25253843951729205
+        },
+        {
+          "day": 30,
+          "positionM": 490691.13013019547,
+          "speedVectorMS": 0.3775672444862715
+        }
+      ]
+    },
+    {
+      "targetId": "5",
+      "name": "Jupiter barycenter",
+      "maximumPositionM": 159771.8417575885,
+      "maximumVelocityMS": 0.12169675276654099,
+      "errors": [
+        {
+          "day": 0,
+          "positionM": 0.00024414248763804386,
+          "speedVectorMS": 5.47706325525992e-12
+        },
+        {
+          "day": 1,
+          "positionM": 180.6745938042162,
+          "speedVectorMS": 0.004181577915365072
+        },
+        {
+          "day": 5,
+          "positionM": 4510.832628096687,
+          "speedVectorMS": 0.020867599374582654
+        },
+        {
+          "day": 10,
+          "positionM": 18010.393595451755,
+          "speedVectorMS": 0.04162028315101946
+        },
+        {
+          "day": 20,
+          "positionM": 71650.80710659277,
+          "speedVectorMS": 0.08247068402914604
+        },
+        {
+          "day": 30,
+          "positionM": 159771.8417575885,
+          "speedVectorMS": 0.12169675276654099
+        }
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "elapsedS": 0,
+      "forwardPositionM": 0,
+      "forwardVelocityMS": 0,
+      "inversePositionM": 0.0000047054886118983635,
+      "inverseVelocityMS": 3.4144078165341656e-10
+    },
+    {
+      "elapsedS": 86400,
+      "forwardPositionM": 0,
+      "forwardVelocityMS": 0,
+      "inversePositionM": 0.000004151066684053898,
+      "inverseVelocityMS": 3.0033759922643504e-10
+    },
+    {
+      "elapsedS": 2592000,
+      "forwardPositionM": 0,
+      "forwardVelocityMS": 0,
+      "inversePositionM": 0.000005886197689919406,
+      "inverseVelocityMS": 3.2820296085932394e-10
+    }
+  ]
+}

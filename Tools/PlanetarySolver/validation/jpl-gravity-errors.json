@@ -1,0 +1,514 @@
+[
+  {
+    "stepS": 3600,
+    "samples": [
+      {
+        "day": 1,
+        "name": "Mercury barycenter",
+        "positionM": 4546.010845957674,
+        "velocityMS": 0.0015325321380317977
+      },
+      {
+        "day": 1,
+        "name": "Earth-Moon barycenter",
+        "positionM": 234.1287308609928,
+        "velocityMS": 0.00012155338713717207
+      },
+      {
+        "day": 1,
+        "name": "Mars barycenter",
+        "positionM": 40.45441553656931,
+        "velocityMS": 0.000002214304805869066
+      },
+      {
+        "day": 1,
+        "name": "Jupiter barycenter",
+        "positionM": 0.7573919819439799,
+        "velocityMS": 1.110541112196077e-7
+      },
+      {
+        "day": 5,
+        "name": "Mercury barycenter",
+        "positionM": 21505.061695261917,
+        "velocityMS": 0.004332451511326845
+      },
+      {
+        "day": 5,
+        "name": "Earth-Moon barycenter",
+        "positionM": 1122.6320939671216,
+        "velocityMS": 0.00033917220957850554
+      },
+      {
+        "day": 5,
+        "name": "Mars barycenter",
+        "positionM": 201.91210200507862,
+        "velocityMS": 0.000011096209543306016
+      },
+      {
+        "day": 5,
+        "name": "Jupiter barycenter",
+        "positionM": 3.784162552487607,
+        "velocityMS": 5.586289770307988e-7
+      },
+      {
+        "day": 10,
+        "name": "Mercury barycenter",
+        "positionM": 39443.83749239253,
+        "velocityMS": 0.0036592384244588452
+      },
+      {
+        "day": 10,
+        "name": "Earth-Moon barycenter",
+        "positionM": 2185.72316640619,
+        "velocityMS": 0.00019194512906973714
+      },
+      {
+        "day": 10,
+        "name": "Mars barycenter",
+        "positionM": 402.808083431928,
+        "velocityMS": 0.000022243215054110777
+      },
+      {
+        "day": 10,
+        "name": "Jupiter barycenter",
+        "positionM": 7.5677061875419955,
+        "velocityMS": 0.000001121265807966776
+      },
+      {
+        "day": 20,
+        "name": "Mercury barycenter",
+        "positionM": 63215.86722854211,
+        "velocityMS": 0.02076129983863933
+      },
+      {
+        "day": 20,
+        "name": "Earth-Moon barycenter",
+        "positionM": 4371.764504322409,
+        "velocityMS": 0.0009902435223113212
+      },
+      {
+        "day": 20,
+        "name": "Mars barycenter",
+        "positionM": 800.8147176192915,
+        "velocityMS": 0.000044638430261867464
+      },
+      {
+        "day": 20,
+        "name": "Jupiter barycenter",
+        "positionM": 15.17524367114601,
+        "velocityMS": 0.0000022460722894458368
+      },
+      {
+        "day": 30,
+        "name": "Mercury barycenter",
+        "positionM": 83159.52204727127,
+        "velocityMS": 0.059889129433224025
+      },
+      {
+        "day": 30,
+        "name": "Earth-Moon barycenter",
+        "positionM": 6310.442558169775,
+        "velocityMS": 0.001370796106029698
+      },
+      {
+        "day": 30,
+        "name": "Mars barycenter",
+        "positionM": 1192.6183506968152,
+        "velocityMS": 0.00006718058742677253
+      },
+      {
+        "day": 30,
+        "name": "Jupiter barycenter",
+        "positionM": 22.90259296445134,
+        "velocityMS": 0.000003377045715651672
+      }
+    ],
+    "maxPositionM": 83159.52204727127,
+    "maxVelocityMS": 0.059889129433224025,
+    "maxDifferenceFrom90sM": 87558.16106700535
+  },
+  {
+    "stepS": 900,
+    "samples": [
+      {
+        "day": 1,
+        "name": "Mercury barycenter",
+        "positionM": 285.6575077184265,
+        "velocityMS": 0.00018158514864325182
+      },
+      {
+        "day": 1,
+        "name": "Earth-Moon barycenter",
+        "positionM": 13.804387701568626,
+        "velocityMS": 0.00009955535988000412
+      },
+      {
+        "day": 1,
+        "name": "Mars barycenter",
+        "positionM": 2.541897910313159,
+        "velocityMS": 0.000003635370943590094
+      },
+      {
+        "day": 1,
+        "name": "Jupiter barycenter",
+        "positionM": 0.04731581216519643,
+        "velocityMS": 1.1760538515106258e-7
+      },
+      {
+        "day": 5,
+        "name": "Mercury barycenter",
+        "positionM": 1394.3596953151864,
+        "velocityMS": 0.0009061447209337091
+      },
+      {
+        "day": 5,
+        "name": "Earth-Moon barycenter",
+        "positionM": 55.22994003652701,
+        "velocityMS": 0.00027301011061954425
+      },
+      {
+        "day": 5,
+        "name": "Mars barycenter",
+        "positionM": 13.435540435551525,
+        "velocityMS": 0.000018144068330009126
+      },
+      {
+        "day": 5,
+        "name": "Jupiter barycenter",
+        "positionM": 0.2649820669916026,
+        "velocityMS": 5.918322792854745e-7
+      },
+      {
+        "day": 10,
+        "name": "Mercury barycenter",
+        "positionM": 2730.8618570301564,
+        "velocityMS": 0.0018140149743808614
+      },
+      {
+        "day": 10,
+        "name": "Earth-Moon barycenter",
+        "positionM": 27.261415390779852,
+        "velocityMS": 0.00017603886606407432
+      },
+      {
+        "day": 10,
+        "name": "Mars barycenter",
+        "positionM": 30.490744118537176,
+        "velocityMS": 0.00003622765790947045
+      },
+      {
+        "day": 10,
+        "name": "Jupiter barycenter",
+        "positionM": 0.684967946275341,
+        "velocityMS": 0.000001188352664545469
+      },
+      {
+        "day": 20,
+        "name": "Mercury barycenter",
+        "positionM": 5429.268975781929,
+        "velocityMS": 0.003753948418408978
+      },
+      {
+        "day": 20,
+        "name": "Earth-Moon barycenter",
+        "positionM": 229.19519836687812,
+        "velocityMS": 0.00047738191687930065
+      },
+      {
+        "day": 20,
+        "name": "Mars barycenter",
+        "positionM": 82.91034170235396,
+        "velocityMS": 0.0000723934915617328
+      },
+      {
+        "day": 20,
+        "name": "Jupiter barycenter",
+        "positionM": 2.22523657761547,
+        "velocityMS": 0.000002380510650594859
+      },
+      {
+        "day": 30,
+        "name": "Mercury barycenter",
+        "positionM": 8498.531594043958,
+        "velocityMS": 0.006189615970191235
+      },
+      {
+        "day": 30,
+        "name": "Earth-Moon barycenter",
+        "positionM": 367.9717064052256,
+        "velocityMS": 0.0004527776883636326
+      },
+      {
+        "day": 30,
+        "name": "Mars barycenter",
+        "positionM": 164.54737477137724,
+        "velocityMS": 0.00010894217452261916
+      },
+      {
+        "day": 30,
+        "name": "Jupiter barycenter",
+        "positionM": 4.780447787862457,
+        "velocityMS": 0.0000035758101754231047
+      }
+    ],
+    "maxPositionM": 8498.531594043958,
+    "maxVelocityMS": 0.006189615970191235,
+    "maxDifferenceFrom90sM": 5421.0509541410165
+  },
+  {
+    "stepS": 300,
+    "samples": [
+      {
+        "day": 1,
+        "name": "Mercury barycenter",
+        "positionM": 34.35114875164038,
+        "velocityMS": 0.00021373394350060728
+      },
+      {
+        "day": 1,
+        "name": "Earth-Moon barycenter",
+        "positionM": 4.0839960755434985,
+        "velocityMS": 0.00009827366203713018
+      },
+      {
+        "day": 1,
+        "name": "Mars barycenter",
+        "positionM": 0.3318446735004119,
+        "velocityMS": 0.000003725451636332121
+      },
+      {
+        "day": 1,
+        "name": "Jupiter barycenter",
+        "positionM": 0.006911587474627372,
+        "velocityMS": 1.1799205267026337e-7
+      },
+      {
+        "day": 5,
+        "name": "Mercury barycenter",
+        "positionM": 293.278160608832,
+        "velocityMS": 0.0010414874076988129
+      },
+      {
+        "day": 5,
+        "name": "Earth-Moon barycenter",
+        "positionM": 69.80920411129574,
+        "velocityMS": 0.00027022447611776073
+      },
+      {
+        "day": 5,
+        "name": "Mars barycenter",
+        "positionM": 4.336408506098578,
+        "velocityMS": 0.000018584402400197033
+      },
+      {
+        "day": 5,
+        "name": "Jupiter barycenter",
+        "positionM": 0.1312960592130404,
+        "velocityMS": 5.937903432991236e-7
+      },
+      {
+        "day": 10,
+        "name": "Mercury barycenter",
+        "positionM": 992.7791185962157,
+        "velocityMS": 0.002113005683524103
+      },
+      {
+        "day": 10,
+        "name": "Earth-Moon barycenter",
+        "positionM": 140.7729839238444,
+        "velocityMS": 0.00018555826969370674
+      },
+      {
+        "day": 10,
+        "name": "Mars barycenter",
+        "positionM": 16.468750407510285,
+        "velocityMS": 0.00003708784077009352
+      },
+      {
+        "day": 10,
+        "name": "Jupiter barycenter",
+        "positionM": 0.5164671509060998,
+        "velocityMS": 0.000001192336193656829
+      },
+      {
+        "day": 20,
+        "name": "Mercury barycenter",
+        "positionM": 3900.397069387533,
+        "velocityMS": 0.004854677223973695
+      },
+      {
+        "day": 20,
+        "name": "Earth-Moon barycenter",
+        "positionM": 288.718112078359,
+        "velocityMS": 0.0004496971889476782
+      },
+      {
+        "day": 20,
+        "name": "Mars barycenter",
+        "positionM": 64.69961962368515,
+        "velocityMS": 0.00007406132490650011
+      },
+      {
+        "day": 20,
+        "name": "Jupiter barycenter",
+        "positionM": 2.0594241428191853,
+        "velocityMS": 0.000002388453703357379
+      },
+      {
+        "day": 30,
+        "name": "Mercury barycenter",
+        "positionM": 9496.396262359847,
+        "velocityMS": 0.009180360533866788
+      },
+      {
+        "day": 30,
+        "name": "Earth-Moon barycenter",
+        "positionM": 484.7050704396994,
+        "velocityMS": 0.00040278920093588053
+      },
+      {
+        "day": 30,
+        "name": "Mars barycenter",
+        "positionM": 145.02213387724782,
+        "velocityMS": 0.00011142179160450734
+      },
+      {
+        "day": 30,
+        "name": "Jupiter barycenter",
+        "positionM": 4.637173414626673,
+        "velocityMS": 0.000003587568307555578
+      }
+    ],
+    "maxPositionM": 9496.396262359847,
+    "maxVelocityMS": 0.009180360533866788,
+    "maxDifferenceFrom90sM": 553.665940534641
+  },
+  {
+    "stepS": 90,
+    "samples": [
+      {
+        "day": 1,
+        "name": "Mercury barycenter",
+        "positionM": 10.380200950570151,
+        "velocityMS": 0.0002195234948873936
+      },
+      {
+        "day": 1,
+        "name": "Earth-Moon barycenter",
+        "positionM": 4.314007678686135,
+        "velocityMS": 0.00009812807904827421
+      },
+      {
+        "day": 1,
+        "name": "Mars barycenter",
+        "positionM": 0.16524685328356717,
+        "velocityMS": 0.0000037356805173281986
+      },
+      {
+        "day": 1,
+        "name": "Jupiter barycenter",
+        "positionM": 0.003958474058247781,
+        "velocityMS": 1.180283593935295e-7
+      },
+      {
+        "day": 5,
+        "name": "Mercury barycenter",
+        "positionM": 234.28225185777214,
+        "velocityMS": 0.0010602294536749548
+      },
+      {
+        "day": 5,
+        "name": "Earth-Moon barycenter",
+        "positionM": 74.97791029571516,
+        "velocityMS": 0.00026991740609830456
+      },
+      {
+        "day": 5,
+        "name": "Mars barycenter",
+        "positionM": 4.0394392463343864,
+        "velocityMS": 0.000018634596346418266
+      },
+      {
+        "day": 5,
+        "name": "Jupiter barycenter",
+        "positionM": 0.12691547811416534,
+        "velocityMS": 5.939980999315653e-7
+      },
+      {
+        "day": 10,
+        "name": "Mercury barycenter",
+        "positionM": 924.0460382611632,
+        "velocityMS": 0.002147304035092788
+      },
+      {
+        "day": 10,
+        "name": "Earth-Moon barycenter",
+        "positionM": 155.33214594693516,
+        "velocityMS": 0.00018668223849177464
+      },
+      {
+        "day": 10,
+        "name": "Mars barycenter",
+        "positionM": 16.107471894165055,
+        "velocityMS": 0.000037185794629735666
+      },
+      {
+        "day": 10,
+        "name": "Jupiter barycenter",
+        "positionM": 0.5136625844421285,
+        "velocityMS": 0.0000011927750805258548
+      },
+      {
+        "day": 20,
+        "name": "Mercury barycenter",
+        "positionM": 3893.010749823949,
+        "velocityMS": 0.004988790972453802
+      },
+      {
+        "day": 20,
+        "name": "Earth-Moon barycenter",
+        "positionM": 308.3652883839065,
+        "velocityMS": 0.00044658954261998324
+      },
+      {
+        "day": 20,
+        "name": "Mars barycenter",
+        "positionM": 64.24759299828986,
+        "velocityMS": 0.00007425116848272008
+      },
+      {
+        "day": 20,
+        "name": "Jupiter barycenter",
+        "positionM": 2.062377280854281,
+        "velocityMS": 0.0000023893992278165556
+      },
+      {
+        "day": 30,
+        "name": "Mercury barycenter",
+        "positionM": 9758.358781453799,
+        "velocityMS": 0.009556358133453938
+      },
+      {
+        "day": 30,
+        "name": "Earth-Moon barycenter",
+        "positionM": 513.4552054422477,
+        "velocityMS": 0.00039720843073053926
+      },
+      {
+        "day": 30,
+        "name": "Mars barycenter",
+        "positionM": 144.52258615014318,
+        "velocityMS": 0.00011170377148743361
+      },
+      {
+        "day": 30,
+        "name": "Jupiter barycenter",
+        "positionM": 4.643045346573314,
+        "velocityMS": 0.000003588918160423197
+      }
+    ],
+    "maxPositionM": 9758.358781453799,
+    "maxVelocityMS": 0.009556358133453938,
+    "maxDifferenceFrom90sM": 0
+  }
+]

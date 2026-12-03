@@ -1,0 +1,134 @@
+{
+  "node": "v24.22.3",
+  "standardAtmosphere": [
+    {
+      "altitudeM": 11000,
+      "temperatureK": 216.64999999999998,
+      "pressurePa": 22632.0400950078,
+      "referencePa": 22632.1,
+      "pressureErrorPa": -0.059904992198426044
+    },
+    {
+      "altitudeM": 20000,
+      "temperatureK": 216.64999999999998,
+      "pressurePa": 5474.877424281045,
+      "referencePa": 5474.89,
+      "pressureErrorPa": -0.012575718955304183
+    }
+  ],
+  "circularSolarForcing": [
+    {
+      "distanceAU": 0.25,
+      "incidentFlux": 21778.663446537204,
+      "absorbedGlobalMean": 3811.2661031440107,
+      "equilibriumTemperatureK": 509.17184838541715
+    },
+    {
+      "distanceAU": 0.5,
+      "incidentFlux": 5444.665861634301,
+      "absorbedGlobalMean": 952.8165257860027,
+      "equilibriumTemperatureK": 360.0388667826171
+    },
+    {
+      "distanceAU": 1,
+      "incidentFlux": 1361.1664654085753,
+      "absorbedGlobalMean": 238.20413144650067,
+      "equilibriumTemperatureK": 254.58592419270857
+    },
+    {
+      "distanceAU": 1.5,
+      "incidentFlux": 604.9628735149224,
+      "absorbedGlobalMean": 105.86850286511142,
+      "equilibriumTemperatureK": 207.86853665567182
+    },
+    {
+      "distanceAU": 2,
+      "incidentFlux": 340.2916163521438,
+      "absorbedGlobalMean": 59.55103286162517,
+      "equilibriumTemperatureK": 180.01943339130855
+    },
+    {
+      "distanceAU": 3,
+      "incidentFlux": 151.2407183787306,
+      "absorbedGlobalMean": 26.467125716277856,
+      "equilibriumTemperatureK": 146.98525186454995
+    },
+    {
+      "distanceAU": 5,
+      "incidentFlux": 54.44665861634303,
+      "absorbedGlobalMean": 9.52816525786003,
+      "equilibriumTemperatureK": 113.85428652190095
+    },
+    {
+      "distanceAU": 10,
+      "incidentFlux": 13.611664654085757,
+      "absorbedGlobalMean": 2.3820413144650074,
+      "equilibriumTemperatureK": 80.5071380667923
+    }
+  ],
+  "binarySteps": [
+    {
+      "steps": 256,
+      "stepS": 6008.513439040486,
+      "positionErrorM": 126135.91609955272,
+      "relativeEnergyError": 1.2651887540745368e-15
+    },
+    {
+      "steps": 512,
+      "stepS": 3004.256719520243,
+      "positionErrorM": 31539.405189184083,
+      "relativeEnergyError": -2.952107092840586e-15
+    },
+    {
+      "steps": 1024,
+      "stepS": 1502.1283597601216,
+      "positionErrorM": 7885.190747896264,
+      "relativeEnergyError": 1.686918338766049e-15
+    },
+    {
+      "steps": 2048,
+      "stepS": 751.0641798800608,
+      "positionErrorM": 1971.3188989526368,
+      "relativeEnergyError": -1.307361712543688e-14
+    }
+  ],
+  "thermalReference": {
+    "stepS": 25,
+    "surfaceK": 282.3937074556151,
+    "airK": 251.79343270249183,
+    "residualJm2": -0.0000013597032193501946
+  },
+  "thermal": [
+    {
+      "stepS": 20000,
+      "surfaceK": 282.3936525959901,
+      "airK": 251.79331059496792,
+      "residualJm2": -1.387670636177063e-7,
+      "surfaceErrorK": 0.000054859624981418165
+    },
+    {
+      "stepS": 10000,
+      "surfaceK": 282.3937046629135,
+      "airK": 251.7934261269899,
+      "residualJm2": 2.7508940547704697e-7,
+      "surfaceErrorK": 0.00000279270159353473
+    },
+    {
+      "stepS": 5000,
+      "surfaceK": 282.39370729672777,
+      "airK": 251.79343232040242,
+      "residualJm2": 2.3847678676247597e-7,
+      "surfaceErrorK": 1.5888730331425904e-7
+    }
+  ],
+  "zonal": {
+    "days": 30,
+    "cells": 20,
+    "stepS": 1800,
+    "maxLedgerResidualJm2": 7.952257874421775e-8,
+    "surfaceRangeK": [
+      269.04724413314364,
+      277.39909406747097
+    ]
+  }
+}

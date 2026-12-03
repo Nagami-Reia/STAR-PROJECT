@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "0.1",
+  "solver": {
+    "version": "0.1.0",
+    "model": "body-state",
+    "level": "L0"
+  },
+  "configurationId": "circular-earth-example",
+  "bodyId": "1",
+  "time": {
+    "epochId": "demo-zero",
+    "elapsedS": 86400,
+    "scale": "MODEL"
+  },
+  "frame": "example/right-handed-heliocentric",
+  "units": "SI",
+  "operation": "body-state",
+  "status": "OK",
+  "data": {
+    "positionM": [
+      149575736591.90244,
+      2573313226.8985605,
+      0
+    ],
+    "velocityMS": [
+      -512.350978332718,
+      29780.77995971809,
+      0
+    ],
+    "periodS": 31557671.482614245
+  },
+  "diagnostics": {
+    "convergence": "NOT_APPLICABLE",
+    "error": null,
+    "warnings": [],
+    "assumptions": [
+      "Timescale, epoch and frame describe the supplied inputs; no conversion is applied."
+    ]
+  },
+  "provenance": {
+    "kind": "SOLVER",
+    "source": "test/fixtures/orbit-request.json"
+  }
+}

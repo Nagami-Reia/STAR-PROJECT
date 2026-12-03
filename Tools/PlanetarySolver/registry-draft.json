@@ -1,0 +1,19 @@
+[
+ {"id":"star.radius","symbol":"R★","unit":"m","kind":"input","dependencies":[]},
+ {"id":"star.effective_temperature","symbol":"T★","unit":"K","kind":"input","dependencies":[]},
+ {"id":"star.luminosity","symbol":"L★","unit":"W","kind":"derived","dependencies":["star.radius","star.effective_temperature"],"formula":"4πσR★²T★⁴","validity":"Approved stellar radius and effective temperature"},
+ {"id":"body.mass","symbol":"M","unit":"kg","kind":"input_or_derived","dependencies":[],"validity":"Choose mass or bulk density as independent input"},
+ {"id":"body.radius","symbol":"R","unit":"m","kind":"input","dependencies":[]},
+ {"id":"body.gravity_reference","symbol":"g","unit":"m/s²","kind":"derived","dependencies":["body.mass","body.radius"],"formula":"GM/R²","validity":"Spherical, nonrotating gravity at reference radius"},
+ {"id":"orbit.elements","symbol":"a,e,i,Ω,ω,M₀,t₀","unit":"m,1,rad,rad,rad,rad,s","kind":"input","dependencies":[]},
+ {"id":"orbit.period","symbol":"P","unit":"s","kind":"derived","dependencies":["orbit.elements","body.mass"],"formula":"2π√(a³/μ)","validity":"Two-body closed ellipse; μ uses component masses"},
+ {"id":"orbit.state","symbol":"r,v","unit":"m,m/s","kind":"state","dependencies":["orbit.elements","body.mass"]},
+ {"id":"radiation.incident","symbol":"S","unit":"W/m²","kind":"derived","dependencies":["star.luminosity","orbit.state"],"formula":"L★/(4πr²)"},
+ {"id":"surface.bond_albedo","symbol":"A_B","unit":"1","kind":"input_or_state","dependencies":[],"validity":"Bond rather than geometric albedo; spectral weighting may vary"},
+ {"id":"radiation.absorbed_global","symbol":"ASR","unit":"W/m²","kind":"derived","dependencies":["radiation.incident","surface.bond_albedo"],"formula":"S(1−A_B)/4","validity":"Global area mean, spherical body, collimated stellar illumination"},
+ {"id":"thermal.equilibrium","symbol":"T_eq","unit":"K","kind":"derived","dependencies":["radiation.absorbed_global"],"formula":"(ASR/σ)^(1/4)","validity":"Uniform redistribution, unit emissivity, equilibrium, no internal heat"},
+ {"id":"atmosphere.mass","symbol":"M_atm","unit":"kg","kind":"input_or_state","dependencies":[]},
+ {"id":"atmosphere.pressure_reference","symbol":"p_s","unit":"Pa","kind":"derived","dependencies":["atmosphere.mass","body.gravity_reference","body.radius"],"formula":"gM_atm/(4πR²)","validity":"Thin hydrostatic atmosphere, global area mean"},
+ {"id":"thermal.surface_field","symbol":"T_s(x,t)","unit":"K","kind":"state","dependencies":["radiation.absorbed_global","atmosphere.pressure_reference"],"validity":"Requires local forcing, transport, thermal capacities and a closed energy ledger"},
+ {"id":"render.exposure","symbol":"E","unit":"1","kind":"render","dependencies":[],"validity":"Presentation control; excluded from radiative forcing"}
+]
