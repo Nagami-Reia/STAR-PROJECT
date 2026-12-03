@@ -1,18 +1,21 @@
-✔ CLI solves all declared operations with explicit SI metadata and rejects duplicate numeric/text IDs (539.8686ms)
-✔ SI conversion, stellar luminosity and uniform-body benchmarks (0.7566ms)
-✔ elliptic propagation, conversion and invariants (1.1794ms)
-✔ parent-relative orbit, missing data and invalid hierarchy (1.951ms)
-✔ rotating reference frame velocity matches finite-differenced position (0.6553ms)
-✔ radiative inverse square, mean irradiance and slab composition (4.1202ms)
-✔ 1976 US standard atmosphere at 11 and 20 km, ideal-gas constituent mixing (0.5104ms)
-✔ coupled thermal layers conserve a common ledger and converge (11.7077ms)
-✔ N-body solver approaches the independent exact circular binary orbit (2.598ms)
-✔ latitude transport is conservative, smooths gradients and rejects unstable steps (6.3931ms)
-ℹ tests 10
+✔ gravity at surface, orbit and uniform-density interior (0.895ms)
+✔ equator/pole gravity and orthogonal Coriolis term (0.4904ms)
+✔ same-clock spin and orbit with a tilted axis (0.6172ms)
+✔ CLI solves all declared operations with explicit SI metadata and rejects duplicate numeric/text IDs (524.4585ms)
+✔ SI conversion, stellar luminosity and uniform-body benchmarks (1.0156ms)
+✔ elliptic propagation, conversion and invariants (1.14ms)
+✔ parent-relative orbit, missing data and invalid hierarchy (1.6623ms)
+✔ rotating reference frame velocity matches finite-differenced position (0.4793ms)
+✔ radiative inverse square, mean irradiance and slab composition (4.1073ms)
+✔ 1976 US standard atmosphere at 11 and 20 km, ideal-gas constituent mixing (0.3815ms)
+✔ coupled thermal layers conserve a common ledger and converge (12.6394ms)
+✔ N-body solver approaches the independent exact circular binary orbit (3.4685ms)
+✔ latitude transport is conservative, smooths gradients and rejects unstable steps (7.3713ms)
+ℹ tests 13
 ℹ suites 0
-ℹ pass 10
+ℹ pass 13
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 641.5868
+ℹ duration_ms 637.3179

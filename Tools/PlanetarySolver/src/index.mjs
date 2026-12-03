@@ -7,3 +7,4 @@ export * from './atmosphere.mjs';
 export * from './thermal.mjs';
 export * from './nbody.mjs';
 export * from './climate.mjs';
+export * from './body-environment.mjs';
