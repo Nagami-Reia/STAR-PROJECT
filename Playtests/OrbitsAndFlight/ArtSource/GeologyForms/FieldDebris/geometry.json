@@ -1,0 +1,128 @@
+{
+  "BandedOreLens": {
+    "triangles": 1326,
+    "metres": [
+      5.775232315063477,
+      2.492112159729004,
+      1.7823476791381836
+    ],
+    "materials": [
+      "FerricBed",
+      "Hematite",
+      "Magnetite"
+    ],
+    "collision_hulls": 1
+  },
+  "FerricBreak": {
+    "triangles": 1326,
+    "metres": [
+      2.6331405639648438,
+      1.8400745391845703,
+      2.023733139038086
+    ],
+    "materials": [
+      "FerricBed",
+      "Magnetite",
+      "OchreRind"
+    ],
+    "collision_hulls": 1
+  },
+  "ShaleFlag": {
+    "triangles": 1706,
+    "metres": [
+      1.3936028480529785,
+      0.845382571220398,
+      0.47838953137397766
+    ],
+    "materials": [
+      "FerricBed",
+      "Hematite",
+      "Mudstone"
+    ],
+    "collision_hulls": 1
+  },
+  "PressureRaft": {
+    "triangles": 1326,
+    "metres": [
+      5.398804664611816,
+      3.170778274536133,
+      2.216273069381714
+    ],
+    "materials": [
+      "AeratedIce",
+      "BlueIce",
+      "Firn"
+    ],
+    "collision_hulls": 1
+  },
+  "FractureFin": {
+    "triangles": 1516,
+    "metres": [
+      3.060847759246826,
+      1.4261176586151123,
+      3.331958293914795
+    ],
+    "materials": [
+      "AeratedIce",
+      "BlueIce",
+      "ClearIce"
+    ],
+    "collision_hulls": 1
+  },
+  "MoraineErratic": {
+    "triangles": 1896,
+    "metres": [
+      2.6333200931549072,
+      1.8482389450073242,
+      1.9216773509979248
+    ],
+    "materials": [
+      "AeratedIce",
+      "CountryRock",
+      "Firn"
+    ],
+    "collision_hulls": 1
+  },
+  "RopeFold": {
+    "triangles": 1516,
+    "metres": [
+      5.968730926513672,
+      3.2441787719726562,
+      1.4130395650863647
+    ],
+    "materials": [
+      "Clinker",
+      "GlassyRope",
+      "YoungBasaltFlow"
+    ],
+    "collision_hulls": 1
+  },
+  "ClinkerBomb": {
+    "triangles": 1326,
+    "metres": [
+      3.0893073081970215,
+      2.4138615131378174,
+      2.1623775959014893
+    ],
+    "materials": [
+      "Clinker",
+      "GlassyRope",
+      "Scoria"
+    ],
+    "collision_hulls": 1
+  },
+  "FlowCrustPlate": {
+    "triangles": 1516,
+    "metres": [
+      3.0669546127319336,
+      2.1839475631713867,
+      0.8487390279769897
+    ],
+    "materials": [
+      "Clinker",
+      "OldBasaltFlow",
+      "YoungBasaltFlow"
+    ],
+    "collision_hulls": 1
+  }
+}

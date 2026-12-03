@@ -1,0 +1,451 @@
+{
+  "MeridianGallery": {
+    "triangles": 10780,
+    "metres": [
+      35.400001525878906,
+      43.599998474121094,
+      15.199999809265137
+    ],
+    "materials": [
+      "Glazed",
+      "Limestone",
+      "Precast"
+    ],
+    "collision_hulls": 0,
+    "distant_triangles": 84
+  },
+  "MeridianFinTower": {
+    "triangles": 6580,
+    "metres": [
+      33.959999084472656,
+      42.56999969482422,
+      15.607603073120117
+    ],
+    "materials": [
+      "Brass",
+      "Glazed",
+      "Limestone"
+    ],
+    "collision_hulls": 0,
+    "distant_triangles": 84
+  },
+  "MeridianRotunda": {
+    "triangles": 4588,
+    "metres": [
+      36.0,
+      43.91999816894531,
+      15.199999809265137
+    ],
+    "materials": [
+      "Brass",
+      "Glazed",
+      "Limestone"
+    ],
+    "collision_hulls": 0,
+    "distant_triangles": 88
+  },
+  "CityPodium": {
+    "triangles": 2820,
+    "metres": [
+      36.0,
+      44.0,
+      6.119999885559082
+    ],
+    "materials": [
+      "Glazed",
+      "Limestone",
+      "Precast"
+    ],
+    "collision_hulls": 0,
+    "distant_triangles": 56
+  },
+  "CityCrown": {
+    "triangles": 1960,
+    "metres": [
+      35.099998474121094,
+      43.599998474121094,
+      3.140000104904175
+    ],
+    "materials": [
+      "Cladding",
+      "Deck",
+      "Limestone",
+      "Oxide",
+      "Stainless"
+    ],
+    "collision_hulls": 0,
+    "distant_triangles": 56
+  },
+  "SkyGateCrown": {
+    "triangles": 4992,
+    "metres": [
+      35.79999923706055,
+      44.25,
+      28.080204010009766
+    ],
+    "materials": [
+      "Brass",
+      "Glazed",
+      "Limestone",
+      "Oxide"
+    ],
+    "collision_hulls": 0,
+    "distant_triangles": 240
+  },
+  "TerracedCrown": {
+    "triangles": 6536,
+    "metres": [
+      35.79999923706055,
+      43.70000076293945,
+      28.0
+    ],
+    "materials": [
+      "Brass",
+      "Cladding",
+      "Glazed",
+      "Limestone",
+      "Precast"
+    ],
+    "collision_hulls": 0,
+    "distant_triangles": 280
+  },
+  "DiagonalCrown": {
+    "triangles": 3972,
+    "metres": [
+      35.79999923706055,
+      43.70000076293945,
+      26.853689193725586
+    ],
+    "materials": [
+      "Brass",
+      "Glazed",
+      "Limestone",
+      "Oxide"
+    ],
+    "collision_hulls": 0,
+    "distant_triangles": 164
+  },
+  "MeridianAvenueBay": {
+    "triangles": 9928,
+    "metres": [
+      32.0,
+      84.0,
+      6.995464324951172
+    ],
+    "materials": [
+      "Carbon",
+      "Cladding",
+      "Frost",
+      "Glazed",
+      "Grate",
+      "Limestone",
+      "Oxide",
+      "Precast",
+      "Stainless",
+      "WarmLamp"
+    ],
+    "collision_hulls": 4,
+    "distant_triangles": 108
+  },
+  "MeridianConservatory": {
+    "triangles": 19268,
+    "metres": [
+      136.0,
+      136.0,
+      30.41065788269043
+    ],
+    "materials": [
+      "Brass",
+      "Glazed",
+      "Limestone",
+      "Precast"
+    ],
+    "collision_hulls": 0
+  },
+  "CivicBeacon": {
+    "triangles": 16608,
+    "metres": [
+      74.86056518554688,
+      61.96625518798828,
+      437.0723571777344
+    ],
+    "materials": [
+      "Brass",
+      "Glazed",
+      "Limestone"
+    ],
+    "collision_hulls": 0
+  },
+  "TerminalHall": {
+    "triangles": 20112,
+    "metres": [
+      33.55999755859375,
+      80.95500183105469,
+      16.16103744506836
+    ],
+    "materials": [
+      "Brass",
+      "Cladding",
+      "Deck",
+      "Glazed",
+      "Grate",
+      "Limestone",
+      "Oxide",
+      "Precast",
+      "WarmLamp"
+    ],
+    "collision_hulls": 0
+  },
+  "SatellitePier": {
+    "triangles": 12524,
+    "metres": [
+      31.559999465942383,
+      27.784799575805664,
+      20.159320831298828
+    ],
+    "materials": [
+      "Brass",
+      "Cladding",
+      "Deck",
+      "Glazed",
+      "Grate",
+      "Limestone",
+      "Oxide",
+      "Precast",
+      "WarmLamp"
+    ],
+    "collision_hulls": 0
+  },
+  "MaintenanceHangar": {
+    "triangles": 87456,
+    "metres": [
+      130.1999969482422,
+      70.75,
+      34.00933074951172
+    ],
+    "materials": [
+      "Brass",
+      "Cladding",
+      "Deck",
+      "Frost",
+      "Glazed",
+      "Grate",
+      "Oxide",
+      "Precast",
+      "Stainless",
+      "WarmLamp"
+    ],
+    "collision_hulls": 13
+  },
+  "RailGuideway": {
+    "triangles": 4108,
+    "metres": [
+      25.0,
+      5.760000228881836,
+      2.320000171661377
+    ],
+    "materials": [
+      "Deck",
+      "Grate",
+      "Precast",
+      "Stainless"
+    ],
+    "collision_hulls": 0,
+    "distant_triangles": 20
+  },
+  "CarriageFittings": {
+    "triangles": 24096,
+    "metres": [
+      15.140000343322754,
+      2.4800000190734863,
+      0.6349999904632568
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Oxide",
+      "Stainless",
+      "WarmLamp"
+    ],
+    "collision_hulls": 0
+  },
+  "RedbankMill": {
+    "triangles": 8820,
+    "metres": [
+      12.100000381469727,
+      13.375,
+      11.359999656677246
+    ],
+    "materials": [
+      "Cladding",
+      "Glazed",
+      "Grate",
+      "Oxide",
+      "Precast",
+      "Stainless"
+    ],
+    "collision_hulls": 0
+  },
+  "ColdstepHabitat": {
+    "triangles": 13088,
+    "metres": [
+      12.899999618530273,
+      12.800000190734863,
+      6.599129676818848
+    ],
+    "materials": [
+      "Carbon",
+      "Frost",
+      "Glazed",
+      "Precast",
+      "Stainless"
+    ],
+    "collision_hulls": 0
+  },
+  "AshgateKiln": {
+    "triangles": 8248,
+    "metres": [
+      12.699999809265137,
+      13.300000190734863,
+      9.820000648498535
+    ],
+    "materials": [
+      "Carbon",
+      "Cladding",
+      "Deck",
+      "Grate",
+      "Oxide",
+      "Precast",
+      "Stainless"
+    ],
+    "collision_hulls": 0
+  },
+  "RedbankCompressor": {
+    "triangles": 35764,
+    "metres": [
+      12.0,
+      14.795000076293945,
+      10.884268760681152
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Cladding",
+      "Frost",
+      "Grate",
+      "Oxide",
+      "Precast",
+      "Stainless",
+      "WarmLamp"
+    ],
+    "collision_hulls": 1
+  },
+  "ColdstepReservoir": {
+    "triangles": 20520,
+    "metres": [
+      12.0,
+      15.975000381469727,
+      7.759999752044678
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Deck",
+      "Frost",
+      "Glazed",
+      "Grate",
+      "Precast",
+      "Stainless",
+      "WarmLamp"
+    ],
+    "collision_hulls": 2
+  },
+  "AshgateScrubber": {
+    "triangles": 9596,
+    "metres": [
+      12.0,
+      13.014999389648438,
+      10.719999313354492
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Cladding",
+      "Grate",
+      "Oxide",
+      "Precast",
+      "Stainless"
+    ],
+    "collision_hulls": 0
+  },
+  "ArchivePressureNode": {
+    "triangles": 23568,
+    "metres": [
+      14.559999465942383,
+      11.649999618530273,
+      10.930000305175781
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Frost",
+      "Glazed",
+      "Oxide",
+      "Stainless"
+    ],
+    "collision_hulls": 10
+  },
+  "ArchiveReturnRack": {
+    "triangles": 15900,
+    "metres": [
+      3.5999999046325684,
+      0.6699999570846558,
+      1.3259999752044678
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Frost",
+      "Glazed",
+      "Oxide",
+      "Stainless",
+      "WarmLamp"
+    ],
+    "collision_hulls": 1
+  },
+  "ExchangeOpticalBench": {
+    "triangles": 27196,
+    "metres": [
+      5.400000095367432,
+      1.3070000410079956,
+      2.9019999504089355
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Cladding",
+      "Frost",
+      "Glazed",
+      "Oxide",
+      "Precast",
+      "Stainless",
+      "WarmLamp"
+    ],
+    "collision_hulls": 3
+  },
+  "QuarryBatchSilo": {
+    "triangles": 8148,
+    "metres": [
+      3.9000000953674316,
+      3.9000000953674316,
+      7.259999752044678
+    ],
+    "materials": [
+      "Cladding",
+      "Oxide",
+      "Precast",
+      "Stainless"
+    ],
+    "collision_hulls": 0
+  }
+}

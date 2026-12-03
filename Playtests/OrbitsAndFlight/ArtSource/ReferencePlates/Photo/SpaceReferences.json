@@ -1,0 +1,32 @@
+{
+  "station": [
+    {
+      "file": "quest-airlock-workspace.jpg",
+      "title": "Quest airlock prepared for an EVA",
+      "creator": "NASA / Johnson Space Center",
+      "rights": "NASA imagery for editorial reference; see NASA media guidelines",
+      "source_url": "https://images.nasa.gov/details/iss072e572297",
+      "rights_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "image_url": "http://images-assets.nasa.gov/image/iss072e572297/iss072e572297~large.jpg",
+      "pixels": [
+        1920,
+        1280
+      ],
+      "sha256": "148712e4f8b32b7d2dd6ad8b5762420554d65fe914baa8a273e50a3d7f07bfdf"
+    },
+    {
+      "file": "destiny-laboratory-racks.jpg",
+      "title": "Research racks in the Destiny laboratory",
+      "creator": "NASA / Johnson Space Center",
+      "rights": "NASA imagery for editorial reference; see NASA media guidelines",
+      "source_url": "https://images.nasa.gov/details/iss068e022293",
+      "rights_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+      "image_url": "http://images-assets.nasa.gov/image/iss068e022293/iss068e022293~large.jpg",
+      "pixels": [
+        1920,
+        1280
+      ],
+      "sha256": "e841f9dcd73339ed2cbcbca86404def6f7933f552f4cecf29a82f97b5fa585b5"
+    }
+  ]
+}

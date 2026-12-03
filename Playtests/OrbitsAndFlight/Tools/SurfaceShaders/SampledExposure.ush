@@ -1,0 +1,27 @@
+float2 measured=UV*TileRatio;
+float3 bedding=Texture2DSample(WeatherMap,WeatherMapSampler,measured/33.).rgb;
+float2 drift=float2(dot(bedding-.5,float3(.85,.48,.10)),dot(bedding-.5,float3(-.23,.74,.13)));
+float2 uv=measured+drift;
+float2 second=.93*uv+float2(.37,.51);
+float alternate=smoothstep(.41,.61,bedding.g);
+float3 base=lerp(Texture2DSample(FaceColor,FaceColorSampler,uv).rgb,
+                 Texture2DSample(FaceColor,FaceColorSampler,second).rgb,alternate);
+float3 packed=lerp(Texture2DSample(FaceARM,FaceARMSampler,uv).rgb,
+                   Texture2DSample(FaceARM,FaceARMSampler,second).rgb,alternate);
+float2 slopes=2.*lerp(Texture2DSample(FaceNormal,FaceNormalSampler,uv).rg,
+                      Texture2DSample(FaceNormal,FaceNormalSampler,second).rg,alternate)-1.;
+float variance=dot(base,float3(.2126,.7152,.0722));
+float grime=saturate((.24-variance)*2.+.28)*(1.-.66*Cut);
+float2 stroke=measured*float2(3.1,111.);
+float tool=sin(6.2831853*stroke.y+.44*sin(6.2831853*stroke.x));
+float resolution=1.-smoothstep(.10,.52,fwidth(stroke.y));
+slopes=slopes*Strength*(1.-.72*Cut)+float2(0.,Cut*.09*tool*resolution);
+FaceNormalTS=normalize(float3(slopes,1.));
+Occlusion=packed.r;
+if(Baked>.001) Occlusion*=lerp(1.,Texture2DSample(Atlas,AtlasSampler,UVAtlas).r,Baked);
+Roughness=clamp(packed.g+RoughShift-.20*Cut+.06*Cut*tool*resolution,.11,.98);
+Metallic=saturate(packed.b*MetalScale);
+float paint=dot(Paint.rgb,float3(.21,.72,.07));
+float lightness=lerp(1.,clamp(.58+1.45*paint,.56,1.36),VertexWeight);
+float3 stain=lerp(1.,float3(1.20,.86,.66),grime*Weathering);
+return max(.002,base*Pigment.rgb*lightness*stain);

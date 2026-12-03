@@ -1,0 +1,13 @@
+/Binaries/
+/Build/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/.vs/
+*.sln
+*.suo
+.vscode/
+/UNREAL ENGINE/
+__pycache__/
+*.py[cod]
+*.blend[0-9]*

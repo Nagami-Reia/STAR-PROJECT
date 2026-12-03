@@ -1,0 +1,139 @@
+{
+  "source": "Epic MetaHuman Creator plugin template (UE 5.8.4): /MetaHumanCharacter/Face/SKM_Face, /MetaHumanCharacter/Body/IdentityTemplate/SKM_Body",
+  "staff": {
+    "SurveyDeskClerk": {
+      "role": "SurveyDeskClerk",
+      "texture_key": "Clerk",
+      "height_m": 1.7418964877724648,
+      "footprint_m": [
+        0.6786707639694214,
+        0.5683466196060181
+      ],
+      "scale_from_template": 1.0,
+      "triangles": 197956,
+      "slots": [
+        "Staff_Skin",
+        "Staff_Teeth",
+        "Staff_Eye",
+        "Staff_Lash",
+        "Staff_Twill",
+        "Staff_Rubber",
+        "Staff_Web",
+        "Staff_Metal",
+        "Staff_Boot",
+        "Staff_Cap"
+      ],
+      "subsurface": [
+        0.7,
+        0.2,
+        0.12
+      ],
+      "skin_roughness": 0.52,
+      "dust": 0.3,
+      "palette": {
+        "twill": [
+          0.5,
+          0.445,
+          0.37
+        ],
+        "rubber": [
+          0.105,
+          0.098,
+          0.092
+        ],
+        "cap": [
+          0.12,
+          0.112,
+          0.106
+        ],
+        "hair": [
+          0.03,
+          0.019,
+          0.013
+        ],
+        "boot": [
+          0.075,
+          0.062,
+          0.05
+        ],
+        "metal": [
+          0.55,
+          0.53,
+          0.5
+        ],
+        "web": [
+          0.16,
+          0.14,
+          0.12
+        ]
+      }
+    },
+    "OrbitalArchivist": {
+      "role": "OrbitalArchivist",
+      "texture_key": "Archivist",
+      "height_m": 1.7346506118774414,
+      "footprint_m": [
+        0.5534005016088486,
+        0.5608236193656921
+      ],
+      "scale_from_template": 1.0,
+      "triangles": 179579,
+      "slots": [
+        "Staff_Skin",
+        "Staff_Teeth",
+        "Staff_Eye",
+        "Staff_Lash",
+        "Staff_Twill",
+        "Staff_Rubber",
+        "Staff_Web",
+        "Staff_Metal",
+        "Staff_Boot",
+        "Staff_Hair"
+      ],
+      "subsurface": [
+        0.55,
+        0.16,
+        0.09
+      ],
+      "skin_roughness": 0.5,
+      "dust": 0.05,
+      "palette": {
+        "twill": [
+          0.62,
+          0.58,
+          0.5
+        ],
+        "rubber": [
+          0.2,
+          0.19,
+          0.18
+        ],
+        "cap": [
+          0.12,
+          0.11,
+          0.1
+        ],
+        "hair": [
+          0.018,
+          0.013,
+          0.01
+        ],
+        "boot": [
+          0.05,
+          0.045,
+          0.042
+        ],
+        "metal": [
+          0.62,
+          0.45,
+          0.2
+        ],
+        "web": [
+          0.36,
+          0.035,
+          0.03
+        ]
+      }
+    }
+  }
+}

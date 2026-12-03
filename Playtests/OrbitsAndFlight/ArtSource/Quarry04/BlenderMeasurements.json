@@ -1,0 +1,60 @@
+{
+  "blender": "5.2.3 LTS Release Candidate",
+  "files": {
+    "QuarryBasalt.fbx": {
+      "sha256": "b45f258c991ca02bdd1c7112ddde6bafb311caed4185db1603689cf29165db39",
+      "min_m": [
+        -3.313102960586548,
+        -2.1795759201049805,
+        -0.03500000014901161
+      ],
+      "max_m": [
+        3.3334219455718994,
+        1.713407039642334,
+        2.610200881958008
+      ],
+      "surfaces": [
+        {
+          "name": "QuarryBasalt",
+          "origin_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "min_m": [
+            -3.313102960586548,
+            -2.1795759201049805,
+            -0.03500000014901161
+          ],
+          "max_m": [
+            3.3334219455718994,
+            1.713407039642334,
+            2.610200881958008
+          ],
+          "vertices": 5073,
+          "triangles": 9829,
+          "material_slots": [
+            "Basalt_Weathered",
+            "Basalt_Cap",
+            "Basalt_Fracture",
+            "Basalt_Sawn",
+            "Basalt_Talus"
+          ],
+          "triangles_by_material": {
+            "Basalt_Weathered": 3881,
+            "Basalt_Fracture": 3279,
+            "Basalt_Cap": 881,
+            "Basalt_Sawn": 320,
+            "Basalt_Talus": 1468
+          },
+          "uv_layers": [
+            "UVDetail",
+            "UVAtlas"
+          ],
+          "triangles_with_uv_area": 9829
+        }
+      ],
+      "collision": []
+    }
+  }
+}

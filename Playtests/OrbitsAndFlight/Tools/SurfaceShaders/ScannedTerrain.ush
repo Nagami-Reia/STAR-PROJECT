@@ -1,0 +1,56 @@
+float3 n=normalize(Parameters.TangentToWorld[2]);
+float3 radial=dot(Direction,Direction)>.15?normalize(Direction):n;
+float3 localPigment=lerp(Pigment.rgb,Paint.rgb,VertexWeight);
+float3 terrain=dot(Direction,Direction)>.15?earth.province(ProvinceMap,ProvinceMapSampler,radial,localPigment,Body):localPigment;
+float3 gx=ddx(P),gy=ddy(P);
+float footprint=max(length(gx),length(gy));
+float nearWeight=1.-smoothstep(.24,2.75,footprint);
+float3 weights=pow(abs(n),float3(6.,6.,6.)); weights/=max(dot(weights,1.),.0001);
+float deposits=0.;
+if(footprint<90.) {
+    float2 depth=weights.x*Texture2DSampleGrad(DepthMap,DepthMapSampler,P.yz/128.,gx.yz/128.,gy.yz/128.).rg+
+                 weights.y*Texture2DSampleGrad(DepthMap,DepthMapSampler,P.zx/128.,gx.zx/128.,gy.zx/128.).rg+
+                 weights.z*Texture2DSampleGrad(DepthMap,DepthMapSampler,P.xy/128.,gx.xy/128.,gy.xy/128.).rg;
+    deposits=(dot(depth,float2(.64,.36))-.5)*(1.-smoothstep(4.,90.,footprint));
+}
+float cover=saturate(.40+1.35*deposits+1.65*saturate(1.-dot(radial,n)));
+if(Body>1.5 && Body<2.5)
+    cover=saturate(cover+.42-.85*smoothstep(.10,.38,terrain.b));
+cover=smoothstep(.21,.80,cover);
+float3 bsdf=terrain*(1.+.34*deposits);
+float3 albedo=0.,delta=0.,arm=0.;
+if(nearWeight>.001)
+{
+    [unroll] for(int axis=0;axis<3;axis++)
+    {
+        float w=weights[axis];
+        if(w>.008) {
+            float signN=n[axis]>=0.?1.:-1.;
+            float3 t=axis==0?float3(0,signN,0):axis==1?float3(0,0,signN):float3(signN,0,0);
+            float3 b=axis==0?float3(0,0,1):axis==1?float3(1,0,0):float3(0,1,0);
+            float2 plane=float2(dot(P,t),dot(P,b));
+            float2 dx=float2(dot(gx,t),dot(gx,b)),dy=float2(dot(gy,t),dot(gy,b));
+            float2 uv=plane*SoilFrequency, faceUV=plane*FaceFrequency;
+            float2 sx=dx*SoilFrequency,sy=dy*SoilFrequency,fx=dx*FaceFrequency,fy=dy*FaceFrequency;
+            float3 soil=Texture2DSampleGrad(SoilColor,SoilColorSampler,uv,sx,sy).rgb;
+            float3 micro=Texture2DSampleGrad(FaceColor,FaceColorSampler,faceUV,fx,fy).rgb;
+            float3 mask=lerp(Texture2DSampleGrad(SoilARM,SoilARMSampler,uv,sx,sy).rgb,
+                Texture2DSampleGrad(FaceARM,FaceARMSampler,faceUV,fx,fy).rgb,cover);
+            float2 slope=lerp(Texture2DSampleGrad(SoilNormal,SoilNormalSampler,uv,sx,sy).rg*2.-1.,
+                Texture2DSampleGrad(FaceNormal,FaceNormalSampler,faceUV,fx,fy).rg*2.-1.,cover);
+            // Measured reflectance variation survives the regional mineral palette.
+            float lum=max(.004,dot(soil,float3(.2126,.7152,.0722)));
+            float faceLum=max(.004,dot(micro,float3(.2126,.7152,.0722)));
+            float3 fines=(.35+.65*clamp(lum/SoilMean,.045,3.8))*lerp(1.,soil/lum,.38);
+            float3 outcrop=(.25+.75*clamp(faceLum/FaceMean,.035,4.0))*lerp(1.,micro/faceLum,.55);
+            albedo+=w*lerp(fines,outcrop,cover);
+            arm+=w*mask;
+            delta+=w*(t*slope.x+b*slope.y);
+        }
+    }
+}
+WorldNormal=normalize(n+Strength*nearWeight*(delta-n*dot(delta,n)));
+Occlusion=lerp(1.,arm.r,nearWeight*.87);
+Roughness=clamp(lerp(.82,arm.g,nearWeight),.11,.98);
+Metallic=saturate(arm.b*nearWeight);
+return max(.002,bsdf*lerp(1.,albedo,nearWeight));

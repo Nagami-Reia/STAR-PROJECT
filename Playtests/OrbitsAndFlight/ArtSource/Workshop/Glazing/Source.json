@@ -1,0 +1,16 @@
+{
+  "asset": "SurfaceImperfections003",
+  "method": "Height field photogrammetry",
+  "source": "https://ambientcg.com/view?id=SurfaceImperfections003",
+  "license": "CC0-1.0",
+  "zip_sha256": "441f2a0579c401ca2d910bf3eec395dd8d723f54ae73fa156a42554b9eb9efa0",
+  "original_map_sha256": {
+    "NormalDX": "2272103a1f9a96e30c1abf4f003c7547adc59360db4250c891e577002f3447c6",
+    "Color": "e3ef35ba4b820fe43c8f9768b5551eda97795aa571e33b049d22bd7f1c968908",
+    "Opacity": "18c71b306bcc97158e0487b09c7a6ed6ced38e4abae018fa18dc55ec553245c7"
+  },
+  "tile_m": 0.8,
+  "author": "ambientCG",
+  "roughness_sd": 0.05,
+  "linear_luma": 0.25907235899588704
+}

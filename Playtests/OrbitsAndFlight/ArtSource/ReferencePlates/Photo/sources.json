@@ -1,0 +1,162 @@
+{
+  "geology": [
+    {
+      "file": "basalt-column-pavement.png",
+      "title": "Basalt columns at Giant’s Causeway",
+      "creator": "Daniel Muhs, U.S. Geological Survey",
+      "rights": "Public domain in the United States",
+      "source_url": "https://www.usgs.gov/media/images/giants-causeway-geology",
+      "rights_url": "https://www.usgs.gov/media/images/giants-causeway-geology",
+      "image_url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/thumbnails/image/Basalt%20columns%2CGiant%27s%20Causeway%2C%20Northern%20Ireland.png",
+      "pixels": [
+        4000,
+        6000
+      ],
+      "sha256": "2924f1b660c33502eacc79e514cfaa03268f828cb51a2d239f69eeaaed5f3c69",
+      "study": "Basalt joint patterns, uneven step heights and lichen along the joints."
+    },
+    {
+      "file": "yellowstone-stratified-cliff.jpg",
+      "title": "Columnar basalt over river gravel, Yellowstone",
+      "creator": "S. R. Brantley, U.S. Geological Survey",
+      "rights": "Public domain in the United States",
+      "source_url": "https://www.usgs.gov/media/images/columnar-jointed-basaltic-lava-flow-narrows-grand-can",
+      "rights_url": "https://www.usgs.gov/media/images/columnar-jointed-basaltic-lava-flow-narrows-grand-can",
+      "image_url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/vhp_img123.jpg",
+      "pixels": [
+        500,
+        800
+      ],
+      "sha256": "991020742f4785e69dcdcc029ab0b74b260e4e2b6d9cd1286d551f9b89468dc8",
+      "study": "Bedding and rock scale across the gravel, jointed basalt and glacial till."
+    },
+    {
+      "file": "gulkana-glacier-terminus.jpg",
+      "title": "Crevassed terminus of Gulkana Glacier, Alaska",
+      "creator": "Louis Sass, U.S. Geological Survey",
+      "rights": "Public domain in the United States",
+      "source_url": "https://www.usgs.gov/media/images/crevassed-terminus-gulkana-glacier",
+      "rights_url": "https://www.usgs.gov/media/images/crevassed-terminus-gulkana-glacier",
+      "image_url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/images/Gul_DSC00247LS.jpg",
+      "pixels": [
+        7952,
+        5304
+      ],
+      "sha256": "f7729f393c7ce279af1fa6e0ac7f1ea495c87d27dfcc43a6f3b7349d6507dc40",
+      "study": "Crevasse spacing, sediment seams, and transitions from snow cover to exposed ice."
+    },
+    {
+      "file": "kilauea-pahoehoe-surface.jpg",
+      "title": "Pāhoehoe surface, 1989 Kīlauea eruption",
+      "creator": "J. D. Griggs, U.S. Geological Survey",
+      "rights": "Public domain in the United States",
+      "source_url": "https://www.usgs.gov/media/images/pahoehoe-kilauea-eruption-1989",
+      "rights_url": "https://www.usgs.gov/media/images/pahoehoe-kilauea-eruption-1989",
+      "image_url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/thumbnails/image/FIG0282.jpg",
+      "pixels": [
+        949,
+        1423
+      ],
+      "sha256": "da5eea67012dffb96f69766e5da4303f5691b709a3520e2707ef0de19057cc98",
+      "study": "The size and direction of surface folds and contrasts between fresh and cooled basalt."
+    }
+  ],
+  "rail": [
+    {
+      "file": "charlestown-yard-track.jpg",
+      "title": "Embedded railroad track, Charlestown Navy Yard",
+      "creator": "Hornbeck, National Park Service",
+      "rights": "Public domain in the United States",
+      "source_url": "https://www.nps.gov/places/charlestown-navy-yard-railroad-tracks.htm",
+      "rights_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+      "image_url": "https://www.nps.gov/common/uploads/cropped_image/primary/49C62411-D83F-E63D-CD05B179FF61CD6F.jpg",
+      "pixels": [
+        4032,
+        2268
+      ],
+      "sha256": "599db0404286f55f92e804fbc4157e87a9308151fee3410ac14af613c8db8863",
+      "study": "Rail heads, joints and the rail-to-pavement transition in a working yard."
+    }
+  ],
+  "industrial_archaeology": [
+    {
+      "file": "quincy-mine-shaft-cover.jpg",
+      "title": "Man engine shaft, Quincy Mine",
+      "creator": "National Park Service",
+      "rights": "Public domain in the United States",
+      "source_url": "https://www.nps.gov/places/quincy-mine-man-engine-shaft.htm",
+      "rights_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+      "image_url": "https://www.nps.gov/common/uploads/cropped_image/primary/FDEAFF98-BA27-5D30-9C51ED094F944F5B.jpg",
+      "pixels": [
+        1939,
+        1090
+      ],
+      "sha256": "4d37f70a60b452b3959f5cf56e4b79637269eac8cb81eac2ce39edbe0996527c",
+      "study": "Rusted rails, abandoned piping and the edge of an open mine shaft."
+    }
+  ],
+  "industrial_hardware": [
+    {
+      "file": "big-boy-pistons.jpg",
+      "title": "Steam locomotive pistons, Union Pacific No. 4012",
+      "creator": "National Park Service",
+      "rights": "Public domain in the United States",
+      "source_url": "https://www.nps.gov/stea/learn/up-big-boy-restoration-timeline.htm",
+      "rights_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+      "image_url": "https://www.nps.gov/stea/learn/images/Big-Boy-02142020-pic4.JPG",
+      "pixels": [
+        1280,
+        960
+      ],
+      "sha256": "8e001c2e07c769690b78b7118c8122db989ee6d387812e815d65e9453e89ce12",
+      "study": "Turned steel, cast parts and wear around the piston rods."
+    },
+    {
+      "file": "big-boy-stack-fittings.jpg",
+      "title": "Twin smokestack extensions, Union Pacific No. 4012",
+      "creator": "National Park Service",
+      "rights": "Public domain in the United States",
+      "source_url": "https://www.nps.gov/stea/learn/up-big-boy-restoration-timeline.htm",
+      "rights_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+      "image_url": "https://www.nps.gov/stea/learn/images/Big-Boy-02142020-pic2.JPG",
+      "pixels": [
+        1280,
+        960
+      ],
+      "sha256": "43e0cc7946e05358828c5f1839b9c7751155d07852c53adf8811cf441c2c141b",
+      "study": "Plate thickness, flange transitions and the aged finish on detached fittings."
+    },
+    {
+      "file": "big-boy-gauge-tag.jpg",
+      "title": "Cistern half-full water level gauge tag, Union Pacific No. 4012",
+      "creator": "National Park Service",
+      "rights": "Public domain in the United States",
+      "source_url": "https://www.nps.gov/stea/learn/up-big-boy-restoration-timeline.htm",
+      "rights_url": "https://www.nps.gov/aboutus/disclaimer.htm",
+      "image_url": "https://www.nps.gov/stea/learn/images/Big-Boy-02142020-pic10.JPG",
+      "pixels": [
+        1280,
+        960
+      ],
+      "sha256": "44cbc597ffe62203c3998eb05231146a50d95847d2818067afb19f1e5dd69707",
+      "study": "Stamped markings, fasteners and the surface finish of a small instrument fitting."
+    }
+  ],
+  "field_personnel": [
+    {
+      "file": "usgs-core-slabbing-bench.jpg",
+      "title": "Scientist at the Core Research Center slabs rock cores",
+      "creator": "U.S. Geological Survey, National Geological and Geophysical Data Preservation Program",
+      "rights": "Public domain in the United States",
+      "source_url": "https://www.usgs.gov/media/images/scientist-core-research-center-slabs-rock-cores",
+      "rights_url": "https://www.usgs.gov/media/images/scientist-core-research-center-slabs-rock-cores",
+      "image_url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/images/shared_image_%285%29.jpg",
+      "pixels": [
+        1500,
+        2000
+      ],
+      "sha256": "64b14ccc6a6517a47b97dad344a42b168a05f23d9f597d4d04e8c2f213e8bd1e",
+      "study": "Foot placement, forward lean, elbow and wrist position relative to the sample bench, PPE and the arrangement of core trays."
+    }
+  ]
+}

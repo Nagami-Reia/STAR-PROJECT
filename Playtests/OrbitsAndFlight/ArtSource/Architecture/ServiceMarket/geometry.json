@@ -1,0 +1,46 @@
+{
+  "LockService": {
+    "triangles": 106584,
+    "metres": [
+      4.800000190734863,
+      2.5125067234039307,
+      3.078946352005005
+    ],
+    "materials": [
+      "Brass",
+      "Canvas",
+      "Carbon",
+      "LockFascia",
+      "MarketBlue",
+      "MarketCream",
+      "Ochre",
+      "Oxide",
+      "Patina",
+      "Precast",
+      "Stainless",
+      "WarmLamp"
+    ],
+    "collision_hulls": 9
+  },
+  "FreightWeighDesk": {
+    "triangles": 28316,
+    "metres": [
+      3.5299999713897705,
+      1.8494600057601929,
+      2.7288413047790527
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "MarketBlue",
+      "MarketCream",
+      "Oxide",
+      "Patina",
+      "Precast",
+      "Stainless",
+      "WarmLamp",
+      "WeighFascia"
+    ],
+    "collision_hulls": 7
+  }
+}

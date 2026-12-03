@@ -1,0 +1,296 @@
+{
+  "export": {
+    "object": "QuarryBasalt",
+    "vertices": 5073,
+    "triangles": 9830,
+    "obj_bytes": 313248,
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "location": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rotation": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "bounds_min_m": [
+      -3.3131,
+      -2.1796,
+      -0.035
+    ],
+    "bounds_max_m": [
+      3.3334,
+      1.7134,
+      2.6102
+    ],
+    "extent_m": [
+      6.6465,
+      3.893,
+      2.6452
+    ],
+    "uv_layers": [
+      "UVDetail",
+      "UVAtlas"
+    ],
+    "colour_attribute": "Weathering"
+  },
+  "materials": {
+    "Basalt_Weathered": {
+      "slot": 0,
+      "triangles": 3881,
+      "roughness": 0.86,
+      "specular": 0.4,
+      "normal": "Rock",
+      "strength": 0.6,
+      "colour": [
+        0.06,
+        0.058,
+        0.055
+      ]
+    },
+    "Basalt_Cap": {
+      "slot": 1,
+      "triangles": 881,
+      "roughness": 0.92,
+      "specular": 0.35,
+      "normal": "Rock",
+      "strength": 0.8,
+      "colour": [
+        0.09,
+        0.077,
+        0.064
+      ]
+    },
+    "Basalt_Fracture": {
+      "slot": 2,
+      "triangles": 3279,
+      "roughness": 0.58,
+      "specular": 0.5,
+      "normal": "Rock",
+      "strength": 0.35,
+      "colour": [
+        0.04,
+        0.041,
+        0.044
+      ]
+    },
+    "Basalt_Sawn": {
+      "slot": 3,
+      "triangles": 321,
+      "roughness": 0.4,
+      "specular": 0.5,
+      "normal": "Sawn",
+      "strength": 0.5,
+      "colour": [
+        0.165,
+        0.163,
+        0.157
+      ]
+    },
+    "Basalt_Talus": {
+      "slot": 4,
+      "triangles": 1468,
+      "roughness": 0.88,
+      "specular": 0.38,
+      "normal": "Rock",
+      "strength": 0.9,
+      "colour": [
+        0.068,
+        0.062,
+        0.056
+      ]
+    }
+  },
+  "bench_columns": [
+    20,
+    21,
+    29
+  ],
+  "west_face_columns": [
+    8,
+    16,
+    17,
+    25,
+    26,
+    33,
+    34,
+    35
+  ],
+  "stump_columns": [
+    16,
+    25,
+    33
+  ],
+  "natural_top_m": {
+    "0": 0.516,
+    "1": 0.63,
+    "2": 0.68,
+    "3": 0.627,
+    "4": 0.652,
+    "5": 0.684,
+    "6": 0.461,
+    "7": 0.511,
+    "8": 0.754,
+    "9": 0.942,
+    "10": 0.911,
+    "11": 1.312,
+    "12": 1.153,
+    "13": 0.674,
+    "14": 0.544,
+    "15": 0.596,
+    "16": 0.876,
+    "17": 1.344,
+    "18": 1.937,
+    "19": 2.273,
+    "20": 2.047,
+    "21": 1.455,
+    "22": 1.001,
+    "23": 0.782,
+    "24": 0.607,
+    "25": 1.532,
+    "26": 2.206,
+    "27": 2.487,
+    "28": 2.581,
+    "29": 2.219,
+    "30": 1.568,
+    "31": 0.87,
+    "32": 0.8,
+    "33": 1.262,
+    "34": 1.602,
+    "35": 1.836,
+    "36": 1.929,
+    "37": 1.211,
+    "38": 1.038,
+    "39": 0.801,
+    "40": 1.076,
+    "41": 1.043
+  },
+  "sockets": {
+    "SOCKET_CoreSite": {
+      "blender_m": [
+        0.3119,
+        0.0943,
+        1.1
+      ],
+      "unreal_cm": [
+        31.19,
+        -9.43,
+        110.0
+      ],
+      "x_axis_blender": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "x_axis_unreal": [
+        0.0,
+        -0.0,
+        1.0
+      ]
+    },
+    "SOCKET_SampleFace_West": {
+      "blender_m": [
+        -1.5655,
+        0.6797,
+        1.0509
+      ],
+      "unreal_cm": [
+        -156.55,
+        -67.97,
+        105.09
+      ],
+      "x_axis_blender": [
+        -0.7627,
+        0.6468,
+        0.0
+      ],
+      "x_axis_unreal": [
+        -0.7627,
+        -0.6468,
+        0.0
+      ]
+    }
+  },
+  "west_face": {
+    "normal_blender": [
+      -0.7627,
+      0.6468,
+      0.0
+    ],
+    "plane_offset_m": 1.64,
+    "floor_z_m": 0.34,
+    "sawn_area_m2": 3.304,
+    "floor_area_m2": 1.461,
+    "floor_centre_m": [
+      -2.048,
+      0.626,
+      0.34
+    ],
+    "lamp_distance_m": 2.426,
+    "angle_from_beam_axis_deg": 10.79,
+    "incidence_deg": 9.55
+  },
+  "core_bench": {
+    "z_m": 1.1,
+    "sawn_area_m2": 0.907,
+    "bore_diameter_m": 0.188,
+    "core_diameter_m": 0.18,
+    "bore_bottom_z_m": 0.65,
+    "centre_unreal_cm": [
+      31.19,
+      -9.43,
+      110.0
+    ]
+  },
+  "lamp": {
+    "blender_m": [
+      -3.65,
+      1.92,
+      1.05
+    ],
+    "unreal_cm": [
+      -365.0,
+      -192.0,
+      105.0
+    ],
+    "target_unreal_cm": [
+      -82.0,
+      48.0,
+      138.0
+    ]
+  },
+  "section_readback": {
+    "columns": 42,
+    "base_vertices": 244,
+    "maximum_coordinate_error_m": 0.000500000000000167,
+    "maximum_wall_error_m": 0.0006972775630980332,
+    "bore_diameter_m": 0.18,
+    "junction_centre_in_source_m": [
+      0.311887,
+      0.09427433333333333
+    ],
+    "intersected_column_indices": [
+      20,
+      21,
+      29
+    ],
+    "next_nearest_other_column_m": 0.2293591830785165,
+    "core_wall_spacing_m": 0.00025,
+    "core_wall_tolerance_m": 0.0005,
+    "core_physical_samples": 1983,
+    "core_printed_samples": 1975,
+    "core_physical_to_printed_error_m": 0.0004417726609702433,
+    "core_printed_to_physical_error_m": 0.0004411058256772072
+  }
+}

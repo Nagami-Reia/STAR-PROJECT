@@ -1,0 +1,85 @@
+{
+  "PostalSortingOffice": {
+    "triangles": 35956,
+    "metres": [
+      14.25,
+      8.350000381469727,
+      7.156987190246582
+    ],
+    "materials": [
+      "AmberWire",
+      "Brass",
+      "Carbon",
+      "Cladding",
+      "Glazed",
+      "Limestone",
+      "MarketBlue",
+      "MarketCream",
+      "Patina",
+      "Porcelain",
+      "PostFascia",
+      "Precast",
+      "Stainless",
+      "WarmLamp"
+    ],
+    "collision_hulls": 34
+  },
+  "PumpServiceYard": {
+    "triangles": 36560,
+    "metres": [
+      11.360000610351562,
+      5.872597694396973,
+      7.46999979019165
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Glazed",
+      "Limestone",
+      "MarketBlue",
+      "MarketCream",
+      "Oxide",
+      "Patina",
+      "Precast",
+      "Stainless",
+      "WarmLamp"
+    ],
+    "collision_hulls": 10
+  },
+  "FreightArcade": {
+    "triangles": 38124,
+    "metres": [
+      16.200000762939453,
+      5.389999866485596,
+      6.6057329177856445
+    ],
+    "materials": [
+      "Canvas",
+      "Carbon",
+      "Cladding",
+      "Limestone",
+      "MarketBlue",
+      "MarketCream",
+      "Patina",
+      "Precast",
+      "WarmLamp"
+    ],
+    "collision_hulls": 17
+  },
+  "PostalTray": {
+    "triangles": 2628,
+    "metres": [
+      0.3199999928474426,
+      0.4309999942779541,
+      0.1599999964237213
+    ],
+    "materials": [
+      "Brass",
+      "Cladding",
+      "MarketBlue",
+      "MarketCream",
+      "Porcelain"
+    ],
+    "collision_hulls": 5
+  }
+}

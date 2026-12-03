@@ -1,0 +1,36 @@
+Key,Speaker,Line,Voice
+MeridianOpen,PORT CONTROL,"Tern Two-Seven, the survey team is aboard the Express. The departure signal is yours.",Zira
+MeridianSecond,EXPRESS DRIVER,"We've got a green light. Charter skiffs are crowding the next block.",David
+MeridianChallenge,SABLE CHARTER,"Port flight, this line is reserved. Release the relay.",David
+MeridianLast,PORT CONTROL,"The driver has one block left. Keep our public channel open.",Zira
+MeridianWin,EXPRESS DRIVER,"Green all the way to the Exchange. There's a seat by the window for you.",David
+MeridianLoss,EXPRESS DRIVER,"That's a red signal. I'm holding here with the doors shut.",David
+FerrumOpen,FIELD DISPATCH,"The dust has cut us off from Redbank. Follow the amber lamps to the shelter.",Zira
+FerrumSecond,RED BANK SURVEY,"All six of us are here. Our register is in the old pump house.",David
+FerrumLast,FIELD DISPATCH,"There's the carrier. Pass the register across and we'll bring them home.",Zira
+FerrumWin,RED BANK SURVEY,"Six checked in. That carrier can leave clean. Thank you, Tern.",David
+FerrumLoss,FIELD DISPATCH,"The shelter has closed its shutters. We'll try again after the dust eases.",Zira
+PatrolOpen,PORT CONTROL,"Practice beacons are live. Fly the circuit at your own pace.",Zira
+PatrolWin,PORT CONTROL,"Circuit complete. Your timing is on the board.",Zira
+WingNear,HARBOUR THREE,"Harbour Three is on your wing.",David
+WingRelay,HARBOUR THREE,"I'll stay with the carrier. Give us a call when you have the signal.",David
+WatchOpen,ARCHIVE CONTROL,"Ferry Eight is on the outer berth. Her heater pack is empty. We have one eclipse to charge it.",Zira
+WatchIngress,ARCHIVE CONTROL,"There goes the last of the sun. The sample oven can wait. Keep the berth on the reserve feed.",Zira
+WatchCharged,FERRY EIGHT,"Fifty-two watt-hours received. I'll keep the line clear until your array comes back.",David
+WatchWin,ARCHIVE CONTROL,"Sun on the array. Ferry Eight has a warm berth for the return trip. You can hand over the board.",Zira
+WatchLoss,FERRY EIGHT,"We've lost the transfer. Leave the samples here and put us on the next watch.",David
+RimeOpen,COLDSTEP ICE LAB,"Wisp Six, the sledge runner broke. There's one ice core left on the rack. Will you take it?",David
+RimeBench,COLDSTEP ICE LAB,It's in the warm bay now. Start the cooler. Mae has the seal reader across the rift.,David
+RimeReturn,NORTH BENCH,Seal is good. I've signed the sleeve. Keep the core below a hundred and thirty-four point five kelvin on the way back.,Zira
+RimeWin,COLDSTEP ICE LAB,The core is in the cold room. You can still see the two dark winters in it.,David
+RimeLoss,COLDSTEP ICE LAB,The transport limit tripped. Leave the sleeve closed. We'll fetch another core.,David
+CinderOpen,ASHGATE KILN,"Bale Four, the hauler is loaded. Zero the probe on the steel stand, then test a crossing for us.",Zira
+CinderWest,KILN HAULER,I've got a reading on the old west shelf. Call it when the probe settles.,David
+CinderEast,ASHGATE KILN,The east shelf looks smooth from up here. Put the same load on it before you clear a road.,Zira
+CinderWin,KILN HAULER,West shelf it is. My first axle is across. We'll take the rest of the load that way.,David
+CinderLoss,KILN HAULER,That east shelf yielded under the probe. I'm staying on the apron until you've checked the road.,David
+AirOpen,PORT CONTROL,"Tern, our survey carrier is crossing the ridge. A Sable scout just turned toward her.",Zira
+AirSecond,CARRIER SIX,"I see the scout breaking away. There's a heavier ship on my port side.",David
+AirLast,PORT CONTROL,"One escort left. The carrier has the field in sight.",Zira
+AirWin,CARRIER SIX,"We're on the apron. All six of us made it home. Thank you, Tern.",David
+AirLoss,PORT CONTROL,"Tern, break off. I'm sending the carrier to the alternate field.",Zira

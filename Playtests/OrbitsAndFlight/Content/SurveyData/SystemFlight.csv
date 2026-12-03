@@ -1,0 +1,9 @@
+Key,SourceString
+Target.Meridian,"Meridian Pad 01"
+Nav.Course,"System course"
+Hint.Select,"No course set. Press Y to select a world."
+Hint.Climb,"Climb above 1 km to engage cruise with J."
+Hint.Engage,"Press J to engage cruise, or Y to switch worlds."
+Notice.Arrived,"Arrived above {target}"
+Mark.Space,"Flight mark"
+Target.ParkedShip,"Parked ship"

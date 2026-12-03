@@ -1,0 +1,4 @@
+Rig,ServiceMassKg,MaxThrustN,DragAreaM2,ApronLimitMS,CorridorLimitMS,PropellantKg,SpecificImpulseS,WingAreaM2,TrimLiftCoefficient,Origin
+Tern,3180,64800,2.85,73,168,1300,360,24.8,0.30,Port Authority Tern acceptance card. Full tanks and two crew. Trim lift from the survey wing drawing.
+Wisp,1580,35900,1.15,87,181,570,365,9.2,0.34,Port Authority Wisp acceptance card. Two-seat courier with a pressure-fed service pack.
+Bale,6420,91400,5.80,50,112,2480,345,38.5,0.32,Port Authority Bale acceptance card. Mass includes the recovery cabin and its crew.

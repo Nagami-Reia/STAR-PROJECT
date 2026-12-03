@@ -1,0 +1,182 @@
+{
+  "license": "CC0-1.0",
+  "rights": "https://polyhaven.com/license",
+  "deed": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "packed_channels": "Red ambient occlusion, green roughness, blue metallic. Normals use DirectX green.",
+  "scans": {
+    "sandy_gravel": {
+      "title": "Sandy Gravel",
+      "author": {
+        "Charlotte Baglioni": "All"
+      },
+      "purpose": "Meridian basalt gravel and transported sediment",
+      "url": "https://polyhaven.com/a/sandy_gravel",
+      "scan_size_m": [
+        2.1,
+        2.1
+      ],
+      "maps": {
+        "Color": {
+          "local": "T_SandyGravelColor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sandy_gravel/sandy_gravel_diff_2k.jpg",
+          "md5": "0cc676a86082523f9c19c3724f0cbc39"
+        },
+        "Normal": {
+          "local": "T_SandyGravelNormal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sandy_gravel/sandy_gravel_nor_dx_2k.jpg",
+          "md5": "04de16773ab25cfdd677b74b08f94c9b"
+        },
+        "ARM": {
+          "local": "T_SandyGravelARM.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sandy_gravel/sandy_gravel_arm_2k.jpg",
+          "md5": "3990fe8681f5c9f4e868f1b257999959"
+        }
+      }
+    },
+    "dry_ground_rocks": {
+      "title": "Dry Ground Rocks",
+      "author": {
+        "Rob Tuytel": "All"
+      },
+      "purpose": "Ferrum ironstone spoil and fractured dust pans",
+      "url": "https://polyhaven.com/a/dry_ground_rocks",
+      "scan_size_m": [
+        4.0,
+        4.0
+      ],
+      "maps": {
+        "Color": {
+          "local": "T_DryGroundRocksColor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_rocks/dry_ground_rocks_diff_2k.jpg",
+          "md5": "3106a1157ea4c6823b78494988ac0269"
+        },
+        "Normal": {
+          "local": "T_DryGroundRocksNormal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_rocks/dry_ground_rocks_nor_dx_2k.jpg",
+          "md5": "8907b86aed5000d0a40e41f49580ad53"
+        },
+        "ARM": {
+          "local": "T_DryGroundRocksARM.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dry_ground_rocks/dry_ground_rocks_arm_2k.jpg",
+          "md5": "ea8f44413c795e069c866f694ac29a9a"
+        }
+      }
+    },
+    "snow_02": {
+      "title": "Snow 02",
+      "author": {
+        "Rob Tuytel": "All"
+      },
+      "purpose": "Rime granular firn cover",
+      "url": "https://polyhaven.com/a/snow_02",
+      "scan_size_m": [
+        2.0,
+        2.0
+      ],
+      "maps": {
+        "Color": {
+          "local": "T_Snow02Color.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_diff_2k.jpg",
+          "md5": "5541e5601951b071691238ddc70632c0"
+        },
+        "Normal": {
+          "local": "T_Snow02Normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_nor_dx_2k.jpg",
+          "md5": "71ee69f028c6522f7f3e8f8d1e7a4c4d"
+        },
+        "ARM": {
+          "local": "T_Snow02ARM.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_arm_2k.jpg",
+          "md5": "888201f385b78e06ddd205a352c8ce7d"
+        }
+      }
+    },
+    "dark_rock_02": {
+      "title": "Dark Rock 02",
+      "author": {
+        "Amal Kumar": "All"
+      },
+      "purpose": "Cinder clinker and exposed dark country rock",
+      "url": "https://polyhaven.com/a/dark_rock_02",
+      "scan_size_m": [
+        2.00092,
+        2.00092
+      ],
+      "maps": {
+        "Color": {
+          "local": "T_DarkRock02Color.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_rock_02/dark_rock_02_diff_2k.jpg",
+          "md5": "492ae574844fa49cba63aee89ef226d1"
+        },
+        "Normal": {
+          "local": "T_DarkRock02Normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_rock_02/dark_rock_02_nor_dx_2k.jpg",
+          "md5": "f3602096dcaa42da594b307072501e86"
+        },
+        "ARM": {
+          "local": "T_DarkRock02ARM.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_rock_02/dark_rock_02_arm_2k.jpg",
+          "md5": "97fb8a2c3fcef2e1679c709c386311ca"
+        }
+      }
+    },
+    "tiger_rock": {
+      "title": "Tiger Rock",
+      "author": {
+        "Dario Barresi": "All"
+      },
+      "purpose": "Weathered mineral grain on ironstone and gneiss faces",
+      "url": "https://polyhaven.com/a/tiger_rock",
+      "scan_size_m": [
+        2.55,
+        2.55
+      ],
+      "maps": {
+        "Color": {
+          "local": "T_TigerRockColor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/tiger_rock/tiger_rock_diff_2k.jpg",
+          "md5": "e119b050041a6a9079fdbe6c5c5d682b"
+        },
+        "Normal": {
+          "local": "T_TigerRockNormal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/tiger_rock/tiger_rock_nor_dx_2k.jpg",
+          "md5": "30b34fde440bd9c2b15920afed74a171"
+        },
+        "ARM": {
+          "local": "T_TigerRockARM.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/tiger_rock/tiger_rock_arm_2k.jpg",
+          "md5": "b2af16169d0bb3b1179d90fd09da260b"
+        }
+      }
+    },
+    "volcanic_rock_tiles": {
+      "title": "Volcanic Rock Tiles",
+      "author": {
+        "Charlotte Baglioni": "All"
+      },
+      "purpose": "Vesicular lava-stone grain for basalt and flow faces",
+      "url": "https://polyhaven.com/a/volcanic_rock_tiles",
+      "scan_size_m": [
+        1.8,
+        1.8
+      ],
+      "maps": {
+        "Color": {
+          "local": "T_VolcanicRockTilesColor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/volcanic_rock_tiles/volcanic_rock_tiles_diff_2k.jpg",
+          "md5": "6ff2a89f363b6e8b42a984dc01a04244"
+        },
+        "Normal": {
+          "local": "T_VolcanicRockTilesNormal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/volcanic_rock_tiles/volcanic_rock_tiles_nor_dx_2k.jpg",
+          "md5": "13d28e5f4658d4ff1edad56619b32bfc"
+        },
+        "ARM": {
+          "local": "T_VolcanicRockTilesARM.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/volcanic_rock_tiles/volcanic_rock_tiles_arm_2k.jpg",
+          "md5": "cc17cf67b7019dfe14b3db737f1760ee"
+        }
+      }
+    }
+  }
+}

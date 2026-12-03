@@ -1,0 +1,85 @@
+{
+  "BasaltColonnade": {
+    "asset": "/Game/Survey/WorldKits/BasaltColonnade",
+    "source_fbx_sha256": "63a79b813d0e2a630fbd4e24c194a580b4b6c5e573a53474bb5b5974311da07e",
+    "materials": {
+      "BasaltStone": "MI_CountryRock",
+      "OxideStone": "MI_OchreRind",
+      "GneissStone": "MI_CountryRock",
+      "QuarryFines": "MI_QuarryFines"
+    },
+    "lod_vertices": [
+      294193,
+      115600,
+      30710
+    ],
+    "collision": "<CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE: 3>",
+    "full_precision_uvs": true
+  },
+  "Cinder_FirstSampleFace": {
+    "asset": "/Game/Survey/FieldArt/Cinder_FirstSampleFace",
+    "source_fbx_sha256": "87ade0dca6fd53d18d2501a8d261f23c07213ae2113b80deb25410b210c79705",
+    "materials": {
+      "VesicularFlow": "MI_YoungBasaltFlow",
+      "FreshClinker": "MI_Clinker",
+      "ScoriaFracture": "MI_Scoria"
+    },
+    "lod_vertices": [
+      140346,
+      62171,
+      17856
+    ],
+    "collision": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "full_precision_uvs": true
+  },
+  "Rime_FirstSampleFace": {
+    "asset": "/Game/Survey/FieldArt/Rime_FirstSampleFace",
+    "source_fbx_sha256": "6a23a3cbfa851d4cfbb40d2f59ff2eaa76868eac86cc2094df3c2e45ec4f4f4a",
+    "materials": {
+      "DeepIce": "MI_ClearIce",
+      "ShelfIce": "MI_BlueIce",
+      "AeratedIce": "MI_AeratedIce"
+    },
+    "lod_vertices": [
+      31614,
+      15123,
+      3767
+    ],
+    "collision": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "full_precision_uvs": true
+  },
+  "Rime_MineExposure": {
+    "asset": "/Game/Survey/FieldArt/Rime_MineExposure",
+    "source_fbx_sha256": "e23ce9c359e3628fd7b70e1dde559b1b8556c38513530f48c7c28b8be99d9238",
+    "materials": {
+      "ShelfGneiss": "MI_CountryRock",
+      "AeratedIce": "MI_AeratedIce",
+      "Firn": "MI_Firn"
+    },
+    "lod_vertices": [
+      62017,
+      18950,
+      4672
+    ],
+    "collision": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "full_precision_uvs": true
+  },
+  "QuarryBasalt": {
+    "asset": "/Game/Survey/Geology/Quarry04/QuarryBasalt",
+    "source_fbx_sha256": "d92f8767415130725fa44d7a34b03068ccd601cebce9f36ad21a0ee3468187e4",
+    "materials": {
+      "Basalt_Weathered": "MI_ColumnWall",
+      "Basalt_Cap": "MI_ColumnCap",
+      "Basalt_Fracture": "MI_JointFace",
+      "Basalt_Sawn": "MI_SawCut",
+      "Basalt_Talus": "MI_ColumnTalus"
+    },
+    "lod_vertices": [
+      15784,
+      6095,
+      1504
+    ],
+    "collision": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "full_precision_uvs": true
+  }
+}
