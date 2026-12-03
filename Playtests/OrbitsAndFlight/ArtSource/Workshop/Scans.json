@@ -1,0 +1,273 @@
+{
+  "Paint": {
+    "source": "https://polyhaven.com/a/blue_metal_plate",
+    "license": "CC0-1.0",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "dimensions_mm": [
+      2500,
+      2500
+    ],
+    "maps": {
+      "Color": {
+        "file": "Paint/T_Paint_Color.jpg",
+        "md5": "6189f7c443f0b7767d3e046f021b5495",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/blue_metal_plate/blue_metal_plate_diff_2k.jpg"
+      },
+      "Normal": {
+        "file": "Paint/T_Paint_Normal.png",
+        "md5": "ffc999acccd0d7b5d4f6a91cad85126f",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/blue_metal_plate/blue_metal_plate_nor_dx_2k.png"
+      },
+      "ORM": {
+        "file": "Paint/T_Paint_ORM.png",
+        "md5": "f765240c85b92f3d0be74b7d7d4b7143",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/blue_metal_plate/blue_metal_plate_arm_2k.png"
+      }
+    }
+  },
+  "Alloy": {
+    "source": "https://polyhaven.com/a/metal_plate",
+    "license": "CC0-1.0",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "dimensions_mm": [
+      500,
+      500
+    ],
+    "maps": {
+      "Color": {
+        "file": "Alloy/T_Alloy_Color.jpg",
+        "md5": "91b841e7e619e55588f0183a703fb644",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate/metal_plate_diff_2k.jpg"
+      },
+      "Normal": {
+        "file": "Alloy/T_Alloy_Normal.png",
+        "md5": "ef1ebbae1e3517a1503341f0edba19f4",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/metal_plate/metal_plate_nor_dx_2k.png"
+      },
+      "ORM": {
+        "file": "Alloy/T_Alloy_ORM.png",
+        "md5": "9b137ea97781adce129899d168f2fc9d",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/metal_plate/metal_plate_arm_2k.png"
+      }
+    }
+  },
+  "Concrete": {
+    "source": "https://polyhaven.com/a/hangar_concrete_floor",
+    "license": "CC0-1.0",
+    "authors": {
+      "Dimitrios Savva": "All"
+    },
+    "dimensions_mm": [
+      2000,
+      2000
+    ],
+    "maps": {
+      "Color": {
+        "file": "Concrete/T_Concrete_Color.jpg",
+        "md5": "35e620ca791e0105e680ef775ecf719d",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/hangar_concrete_floor/hangar_concrete_floor_diff_2k.jpg"
+      },
+      "Normal": {
+        "file": "Concrete/T_Concrete_Normal.png",
+        "md5": "024ab22032d5de27c78685064d8451f8",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/hangar_concrete_floor/hangar_concrete_floor_nor_dx_2k.png"
+      },
+      "ORM": {
+        "file": "Concrete/T_Concrete_ORM.png",
+        "md5": "467bb0f1e80a74ba29fc0b0e63f2da52",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/hangar_concrete_floor/hangar_concrete_floor_arm_2k.png"
+      }
+    }
+  },
+  "Rubber": {
+    "source": "https://polyhaven.com/a/rubber_tiles",
+    "license": "CC0-1.0",
+    "authors": {
+      "Amal Kumar": "All"
+    },
+    "dimensions_mm": [
+      1999.9996423721313,
+      1999.9996423721313
+    ],
+    "maps": {
+      "Color": {
+        "file": "Rubber/T_Rubber_Color.jpg",
+        "md5": "5bfab6657e8b95310d22cb40b81fe42e",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rubber_tiles/rubber_tiles_diff_2k.jpg"
+      },
+      "Normal": {
+        "file": "Rubber/T_Rubber_Normal.png",
+        "md5": "16b89aec3731574df3bc57efbf2c3856",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rubber_tiles/rubber_tiles_nor_dx_2k.png"
+      },
+      "ORM": {
+        "file": "Rubber/T_Rubber_ORM.png",
+        "md5": "856b1358cc7de4947ba93935f51a8b33",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rubber_tiles/rubber_tiles_arm_2k.png"
+      }
+    }
+  },
+  "Cloth": {
+    "source": "https://polyhaven.com/a/denim_fabric",
+    "license": "CC0-1.0",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "dimensions_mm": [
+      100.00000149011612,
+      99.99999403953552
+    ],
+    "maps": {
+      "Color": {
+        "file": "Cloth/T_Cloth_Color.jpg",
+        "md5": "5d84c58b94a3094ea1edff88f4ed39d0",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/denim_fabric/denim_fabric_diff_2k.jpg"
+      },
+      "Normal": {
+        "file": "Cloth/T_Cloth_Normal.png",
+        "md5": "defec04c7010d1fa4a2f552fa7eee9c4",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/denim_fabric/denim_fabric_nor_dx_2k.png"
+      },
+      "ORM": {
+        "file": "Cloth/T_Cloth_ORM.png",
+        "md5": "62e52f7b36812dfa0a3f353f82cde1fd",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/denim_fabric/denim_fabric_arm_2k.png"
+      }
+    }
+  },
+  "Oxide": {
+    "source": "https://polyhaven.com/a/rusty_metal_02",
+    "license": "CC0-1.0",
+    "authors": {
+      "Rob Tuytel": "All"
+    },
+    "dimensions_mm": [
+      1000,
+      1000
+    ],
+    "maps": {
+      "Color": {
+        "file": "Oxide/T_Oxide_Color.jpg",
+        "md5": "385195f8de0117418d99dc1d06b7ff38",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_diff_2k.jpg"
+      },
+      "Normal": {
+        "file": "Oxide/T_Oxide_Normal.png",
+        "md5": "6a8f6cd5eafa52f14752d6e5512d7efa",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rusty_metal_02/rusty_metal_02_nor_dx_2k.png"
+      },
+      "ORM": {
+        "file": "Oxide/T_Oxide_ORM.png",
+        "md5": "b844a82aff1adb28453411dd94d40556",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rusty_metal_02/rusty_metal_02_arm_2k.png"
+      }
+    }
+  },
+  "BenchVice": {
+    "source": "https://polyhaven.com/a/bench_vice_01",
+    "license": "CC0-1.0",
+    "authors": {
+      "Yann Kervran": "Rigging",
+      "Antanas Kep": "Modeling & Texturing"
+    },
+    "dimensions_mm": [
+      200.48236846923828,
+      395.7868218421936,
+      271.6780751943588
+    ],
+    "maps": {
+      "Color": {
+        "file": "BenchVice/T_BenchVice_Color.jpg",
+        "md5": "3165de5dc903b01d870f0ab0a9933d0a",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bench_vice_01/bench_vice_01_diff_1k.jpg"
+      },
+      "Normal": {
+        "file": "BenchVice/T_BenchVice_Normal.png",
+        "md5": "8d243e126450c956104cc5b361ea4152",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/bench_vice_01/bench_vice_01_nor_dx_1k.png"
+      },
+      "ORM": {
+        "file": "BenchVice/T_BenchVice_ORM.png",
+        "md5": "f34a2b6b6ac4be5c9fd5a46bb4806bba",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/bench_vice_01/bench_vice_01_arm_1k.png"
+      },
+      "FBX": {
+        "file": "BenchVice/BenchVice.fbx",
+        "md5": "4f2f948811d4927dcdb4955ce2e726c3",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/bench_vice_01/bench_vice_01_1k.fbx"
+      }
+    }
+  },
+  "Spanner": {
+    "source": "https://polyhaven.com/a/adjustable_wrench",
+    "license": "CC0-1.0",
+    "authors": {
+      "Mateusz Sadek": "All"
+    },
+    "dimensions_mm": [
+      68.34418512880802,
+      30.590344220399857,
+      254.1303038597107
+    ],
+    "maps": {
+      "Color": {
+        "file": "Spanner/T_Spanner_Color.jpg",
+        "md5": "1118cb148986000a9cf87609cd75fcd0",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/adjustable_wrench/adjustable_wrench_diff_1k.jpg"
+      },
+      "Normal": {
+        "file": "Spanner/T_Spanner_Normal.png",
+        "md5": "256407a26fb10e4ac251a07f83914d9d",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/adjustable_wrench/adjustable_wrench_nor_dx_1k.png"
+      },
+      "ORM": {
+        "file": "Spanner/T_Spanner_ORM.png",
+        "md5": "2d171bd401a27f30fb17bba8c77f61d3",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/adjustable_wrench/adjustable_wrench_arm_1k.png"
+      },
+      "FBX": {
+        "file": "Spanner/Spanner.fbx",
+        "md5": "85c68133ca4b86f4eafb3fdf2823d560",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/adjustable_wrench/adjustable_wrench_1k.fbx"
+      }
+    }
+  },
+  "Hammer": {
+    "source": "https://polyhaven.com/a/cross_pein_hammer",
+    "license": "CC0-1.0",
+    "authors": {
+      "Tics": "All"
+    },
+    "dimensions_mm": [
+      99.07165542244911,
+      24.275743402540684,
+      300.2498894929886
+    ],
+    "maps": {
+      "Color": {
+        "file": "Hammer/T_Hammer_Color.jpg",
+        "md5": "33ad385e7a34e15afdb79fd663e70305",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/cross_pein_hammer/cross_pein_hammer_diff_1k.jpg"
+      },
+      "Normal": {
+        "file": "Hammer/T_Hammer_Normal.png",
+        "md5": "59c4c569042c785d2fae3c5940a5b811",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/cross_pein_hammer/cross_pein_hammer_nor_dx_1k.png"
+      },
+      "ORM": {
+        "file": "Hammer/T_Hammer_ORM.png",
+        "md5": "a7c39b09e1c6d33d35572a23cc6c4ce2",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/cross_pein_hammer/cross_pein_hammer_arm_1k.png"
+      },
+      "FBX": {
+        "file": "Hammer/Hammer.fbx",
+        "md5": "0f5b676511954c454a444ff8bba6493c",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/fbx/1k/cross_pein_hammer/cross_pein_hammer_1k.fbx"
+      }
+    }
+  }
+}

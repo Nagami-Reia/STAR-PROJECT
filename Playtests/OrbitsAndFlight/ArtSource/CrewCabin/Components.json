@@ -1,0 +1,285 @@
+{
+  "CrewFuselage": {
+    "materials": [
+      "M_Hull_Trim",
+      "M_Walkway_Tread",
+      "M_Metal_Bare",
+      "M_Shoe_Rubber",
+      "M_Hull_Paint",
+      "M_Cockpit_FrameMatte",
+      "M_Registered_Survey_Skin",
+      "M_Cabin_Enamel",
+      "M_Weathered_DorsalPlate",
+      "M_Glazing_ExteriorSmoked",
+      "M_Cabin_ServiceEnamel",
+      "M_Seat_Fabric",
+      "M_LaunchWingSkin",
+      "M_Engine_Heat",
+      "M_NavLight_Stbd",
+      "M_Pod_Fairing",
+      "M_Metal_Polished",
+      "M_Optic_Coating",
+      "M_Bell_Oxide",
+      "M_Nozzle_Ceramic",
+      "M_Engine_Braid",
+      "M_Hull_Accent",
+      "M_NavLight_Port"
+    ],
+    "triangles": 322648,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": [
+      "UCX_CrewFuselage_00",
+      "UCX_CrewFuselage_01",
+      "UCX_CrewFuselage_02",
+      "UCX_CrewFuselage_03",
+      "UCX_CrewFuselage_04",
+      "UCX_CrewFuselage_05",
+      "UCX_CrewFuselage_06",
+      "UCX_CrewFuselage_07",
+      "UCX_CrewFuselage_08",
+      "UCX_CrewFuselage_09",
+      "UCX_CrewFuselage_10",
+      "UCX_CrewFuselage_11",
+      "UCX_CrewFuselage_12",
+      "UCX_CrewFuselage_13",
+      "UCX_CrewFuselage_14",
+      "UCX_CrewFuselage_15",
+      "UCX_CrewFuselage_16",
+      "UCX_CrewFuselage_17",
+      "UCX_CrewFuselage_18",
+      "UCX_CrewFuselage_19",
+      "UCX_CrewFuselage_20",
+      "UCX_CrewFuselage_21",
+      "UCX_CrewFuselage_22",
+      "UCX_CrewFuselage_23",
+      "UCX_CrewFuselage_24",
+      "UCX_CrewFuselage_25",
+      "UCX_CrewFuselage_26",
+      "UCX_CrewFuselage_27",
+      "UCX_CrewFuselage_28",
+      "UCX_CrewFuselage_29",
+      "UCX_CrewFuselage_30",
+      "UCX_CrewFuselage_31",
+      "UCX_CrewFuselage_32",
+      "UCX_CrewFuselage_33",
+      "UCX_CrewFuselage_34",
+      "UCX_CrewFuselage_35",
+      "UCX_CrewFuselage_36",
+      "UCX_CrewFuselage_37",
+      "UCX_CrewFuselage_38",
+      "UCX_CrewFuselage_39",
+      "UCX_CrewFuselage_40",
+      "UCX_CrewFuselage_41",
+      "UCX_CrewFuselage_42",
+      "UCX_CrewFuselage_43",
+      "UCX_CrewFuselage_44",
+      "UCX_CrewFuselage_45",
+      "UCX_CrewFuselage_46",
+      "UCX_CrewFuselage_47",
+      "UCX_CrewFuselage_48",
+      "UCX_CrewFuselage_49",
+      "UCX_CrewFuselage_50",
+      "UCX_CrewFuselage_51",
+      "UCX_CrewFuselage_52",
+      "UCX_CrewFuselage_53"
+    ]
+  },
+  "CrewInterior": {
+    "materials": [
+      "M_Seat_Fabric",
+      "M_Hull_Trim",
+      "M_Walkway_Tread",
+      "M_Cockpit_FrameMatte",
+      "M_Cabin_ServiceEnamel",
+      "M_Metal_Bare",
+      "M_Deck_Burnished",
+      "M_Shoe_Rubber",
+      "M_FieldBag_Canvas",
+      "M_Cabin_Quilting",
+      "M_Lamp_Lens",
+      "M_Cabin_DeckTread",
+      "M_Cabin_FloorPlate",
+      "M_Cabin_Structure",
+      "M_Safety_Yellow",
+      "M_Airlock_Insulation",
+      "M_Deck_FrontFinish",
+      "M_Deck_Graphite",
+      "M_DeckDisplay",
+      "M_Deck_Key",
+      "M_DeckLegend",
+      "M_Hull_Accent",
+      "M_Deck_Liner",
+      "M_Cabin_Enamel",
+      "M_Glazing_OpticalClear",
+      "M_DeckHud"
+    ],
+    "triangles": 158953,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "CrewStick": {
+    "materials": [
+      "M_Metal_Bare",
+      "M_Deck_Burnished",
+      "M_Shoe_Rubber",
+      "M_Deck_Graphite",
+      "M_Deck_Key",
+      "M_Hull_Accent"
+    ],
+    "triangles": 5532,
+    "pivot_m": [
+      4.480000019073486,
+      0.0,
+      0.8299999833106995
+    ],
+    "collision": []
+  },
+  "CrewThrottle": {
+    "materials": [
+      "M_Metal_Bare",
+      "M_Deck_Burnished",
+      "M_Cockpit_FrameMatte"
+    ],
+    "triangles": 4456,
+    "pivot_m": [
+      4.550000190734863,
+      0.4779999852180481,
+      0.8230000138282776
+    ],
+    "collision": []
+  },
+  "CrewLiftLever": {
+    "materials": [
+      "M_Metal_Bare",
+      "M_Deck_Burnished",
+      "M_Cockpit_FrameMatte"
+    ],
+    "triangles": 4456,
+    "pivot_m": [
+      4.550000190734863,
+      0.5699999928474426,
+      0.8230000138282776
+    ],
+    "collision": []
+  },
+  "CrewPedalR": {
+    "materials": [
+      "M_Walkway_Tread",
+      "M_Metal_Bare"
+    ],
+    "triangles": 332,
+    "pivot_m": [
+      4.920000076293945,
+      -0.25699999928474426,
+      0.4050000011920929
+    ],
+    "collision": []
+  },
+  "CrewPedalL": {
+    "materials": [
+      "M_Walkway_Tread",
+      "M_Metal_Bare"
+    ],
+    "triangles": 332,
+    "pivot_m": [
+      4.920000076293945,
+      0.25699999928474426,
+      0.4050000011920929
+    ],
+    "collision": []
+  },
+  "CrewHatch": {
+    "materials": [
+      "M_Registered_Survey_Skin",
+      "M_Pod_Fairing",
+      "M_Hull_Trim",
+      "M_Cockpit_FrameMatte",
+      "M_Metal_Bare",
+      "M_Shoe_Rubber",
+      "M_Hull_Paint"
+    ],
+    "triangles": 22472,
+    "pivot_m": [
+      0.4099999666213989,
+      -1.25,
+      -0.28999999165534973
+    ],
+    "collision": []
+  },
+  "CrewHandle": {
+    "materials": [
+      "M_Metal_Polished",
+      "M_Metal_Bare",
+      "M_Safety_Yellow"
+    ],
+    "triangles": 564,
+    "pivot_m": [
+      1.1600000858306885,
+      -1.309999942779541,
+      0.75
+    ],
+    "collision": []
+  },
+  "CrewStairHead": {
+    "materials": [
+      "M_Walkway_Tread",
+      "M_Metal_Bare",
+      "M_Cockpit_FrameMatte"
+    ],
+    "triangles": 11832,
+    "pivot_m": [
+      0.875,
+      -1.218,
+      -0.298
+    ],
+    "collision": []
+  },
+  "CrewUpperRail": {
+    "materials": [
+      "M_Safety_Yellow",
+      "M_Metal_Bare"
+    ],
+    "triangles": 1088,
+    "pivot_m": [
+      0.385,
+      -2.37,
+      -0.7679661016949154
+    ],
+    "collision": []
+  },
+  "CrewStairFoot": {
+    "materials": [
+      "M_Walkway_Tread",
+      "M_Metal_Bare",
+      "M_Cockpit_FrameMatte",
+      "M_Shoe_Rubber"
+    ],
+    "triangles": 7720,
+    "pivot_m": [
+      0.875,
+      -2.92,
+      -1.075
+    ],
+    "collision": []
+  },
+  "CrewLowerRail": {
+    "materials": [
+      "M_Safety_Yellow"
+    ],
+    "triangles": 204,
+    "pivot_m": [
+      0.385,
+      -2.92,
+      -1.1525
+    ],
+    "collision": []
+  }
+}

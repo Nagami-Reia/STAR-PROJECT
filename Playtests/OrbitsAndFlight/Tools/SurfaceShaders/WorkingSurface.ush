@@ -1,0 +1,43 @@
+struct Grains {
+    float hash(float2 cell) {
+        float3 p=frac(float3(cell.xyx)*float3(.1031,.1030,.0973));
+        p+=dot(p,p.yzx+33.33);
+        return frac((p.x+p.y)*p.z);
+    }
+    float noise(float2 p) {
+        float2 k=floor(p), f=frac(p); f=f*f*(3.-2.*f);
+        return lerp(lerp(hash(k),hash(k+float2(1,0)),f.x),
+                    lerp(hash(k+float2(0,1)),hash(k+1),f.x),f.y);
+    }
+}; Grains g;
+// Coordinates are centimetres in the working site's frame.
+float footprint=max(length(ddx(UV)),length(ddy(UV)));
+float weather=g.noise(UV/162.)*.62+g.noise(UV/47.)*.38;
+float grains=g.noise(UV*.38);
+float close=1.-smoothstep(.7,5.0,footprint);
+float value=1., rough=.83;
+float3 pigment=Tint;
+if(Kind<.5) {
+    float2 panel=UV/float2(470.,340.);
+    float2 edge=min(frac(panel),1.-frac(panel))*float2(470.,340.);
+    float seal=(1.-smoothstep(.48,.93+footprint,min(edge.x,edge.y)))*(1.-smoothstep(2.,14.,footprint));
+    float chips=smoothstep(.70,.92,grains)*close;
+    value=.72+.41*weather+(.58*(grains-.5)+.35*chips)*close;
+    pigment=lerp(Tint*value,Tint*float3(.37,.38,.40),seal*.82);
+    rough=.86-.19*seal+.10*(grains-.5)*close;
+} else if(Kind<1.5) {
+    float2 panel=UV/float2(245.,368.);
+    float2 edge=min(frac(panel),1.-frac(panel))*float2(245.,368.);
+    float joint=(1.-smoothstep(.40,.85+footprint,min(edge.x,edge.y)))*(1.-smoothstep(3.,19.,footprint));
+    float2 tie=(frac((UV+19.)/float2(122.5,184.))-.5)*float2(122.5,184.);
+    float socket=(1.-smoothstep(.8,1.55+footprint,length(tie)))*close;
+    float mixTint=g.hash(floor(panel));
+    value=.68+.40*weather+.17*mixTint+.22*(grains-.5)*close-.31*joint-.29*socket;
+    pigment=Tint*value;
+    rough=.82+.10*(weather-.5)-.08*socket;
+} else {
+    float thin=smoothstep(.63,.79,.42*weather+.58*grains)*(.28+.72*close);
+    pigment=lerp(Tint*(.86+.18*weather),float3(.078,.08,.073),thin*.85);
+    rough=.69+.18*thin;
+}
+return float4(pigment,rough);

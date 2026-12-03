@@ -1,0 +1,90 @@
+{
+  "WaitingShelter": {
+    "triangles": 24712,
+    "metres": [
+      7.650000095367432,
+      3.6750001907348633,
+      3.374000072479248
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Glazed",
+      "Limestone",
+      "Oxide",
+      "Patina",
+      "Porcelain",
+      "Precast",
+      "Stainless",
+      "WarmLamp"
+    ],
+    "collision_hulls": 10
+  },
+  "CourierBarrow": {
+    "triangles": 7784,
+    "metres": [
+      2.370971441268921,
+      1.0499999523162842,
+      1.0649999380111694
+    ],
+    "materials": [
+      "Brass",
+      "Canvas",
+      "Carbon",
+      "Cladding",
+      "Patina",
+      "Stainless"
+    ],
+    "collision_hulls": 1
+  },
+  "BarrowWheel": {
+    "triangles": 24412,
+    "metres": [
+      0.7563393115997314,
+      0.13199999928474426,
+      0.7563393115997314
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Stainless"
+    ],
+    "collision_hulls": 0
+  },
+  "ServiceCut": {
+    "triangles": 3368,
+    "metres": [
+      2.0799999237060547,
+      1.4795773029327393,
+      0.6887521743774414
+    ],
+    "materials": [
+      "Carbon",
+      "Deck",
+      "Grate",
+      "Oxide",
+      "Porcelain",
+      "Precast",
+      "Stainless"
+    ],
+    "collision_hulls": 3
+  },
+  "ThreeLamps": {
+    "triangles": 7620,
+    "metres": [
+      1.8899999856948853,
+      0.6499999761581421,
+      0.8539999723434448
+    ],
+    "materials": [
+      "Brass",
+      "Canvas",
+      "Carbon",
+      "Glazed",
+      "Limestone",
+      "Patina",
+      "WarmLamp"
+    ],
+    "collision_hulls": 1
+  }
+}

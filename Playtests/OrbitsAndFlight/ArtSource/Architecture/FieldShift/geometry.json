@@ -1,0 +1,159 @@
+{
+  "PumpChangeout": {
+    "triangles": 30420,
+    "metres": [
+      2.0399999618530273,
+      1.3799999952316284,
+      0.9395245909690857
+    ],
+    "materials": [
+      "Carbon",
+      "Cladding",
+      "Oxide",
+      "Stainless"
+    ],
+    "collision_hulls": 3
+  },
+  "MusterLamps": {
+    "triangles": 13404,
+    "metres": [
+      2.4000000953674316,
+      0.4833260476589203,
+      2.0299999713897705
+    ],
+    "materials": [
+      "Brass",
+      "Glazed",
+      "Patina",
+      "Precast",
+      "Stainless"
+    ],
+    "collision_hulls": 3
+  },
+  "OreSkip": {
+    "triangles": 17412,
+    "metres": [
+      2.7994163036346436,
+      1.2518260478973389,
+      0.9900000095367432
+    ],
+    "materials": [
+      "Carbon",
+      "Ore",
+      "Oxide",
+      "Stainless"
+    ],
+    "collision_hulls": 1
+  },
+  "SplintedSledge": {
+    "triangles": 16428,
+    "metres": [
+      2.7969160079956055,
+      1.1089999675750732,
+      1.0600000619888306
+    ],
+    "materials": [
+      "Brass",
+      "Canvas",
+      "Cladding",
+      "Oxide",
+      "Stainless"
+    ],
+    "collision_hulls": 3
+  },
+  "JacketSplice": {
+    "triangles": 48412,
+    "metres": [
+      2.374000072479248,
+      1.0299999713897705,
+      1.0205520391464233
+    ],
+    "materials": [
+      "Brass",
+      "Canvas",
+      "Cladding",
+      "Frost",
+      "Patina",
+      "Precast",
+      "Stainless"
+    ],
+    "collision_hulls": 1
+  },
+  "CoreCradle": {
+    "triangles": 12068,
+    "metres": [
+      1.6200000047683716,
+      0.8100000023841858,
+      0.7949999570846558
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "CloudyIce",
+      "Frost",
+      "Stainless"
+    ],
+    "collision_hulls": 1
+  },
+  "CrucibleCradle": {
+    "triangles": 5402,
+    "metres": [
+      2.115000009536743,
+      0.8700000047683716,
+      0.8517455458641052
+    ],
+    "materials": [
+      "Basalt",
+      "Brass",
+      "Limestone"
+    ],
+    "collision_hulls": 3
+  },
+  "ScreenCart": {
+    "triangles": 5164,
+    "metres": [
+      2.6186041831970215,
+      1.1740000247955322,
+      1.5524543523788452
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Oxide",
+      "Stainless"
+    ],
+    "collision_hulls": 1
+  },
+  "CooledSpill": {
+    "triangles": 5128,
+    "metres": [
+      2.6041202545166016,
+      1.3746857643127441,
+      0.7404227256774902
+    ],
+    "materials": [
+      "NewFlow",
+      "OldFlow",
+      "Oxide",
+      "Precast"
+    ],
+    "collision_hulls": 1
+  },
+  "DistrictBoard": {
+    "triangles": 6904,
+    "metres": [
+      0.8600000143051147,
+      9.819999694824219,
+      3.9720001220703125
+    ],
+    "materials": [
+      "Carbon",
+      "Cladding",
+      "Frost",
+      "Patina",
+      "Precast",
+      "Stainless"
+    ],
+    "collision_hulls": 3
+  }
+}

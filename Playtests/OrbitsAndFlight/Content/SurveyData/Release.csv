@@ -1,0 +1,171 @@
+Key,SourceString
+App.Title,STAR-PROJECT
+Menu.Begin,Begin survey
+Menu.Continue,Continue
+Menu.Resume,Resume
+Menu.Controls,Controls
+Menu.Settings,Settings
+Menu.Credits,Credits
+Menu.Quit,Quit
+Menu.SaveQuit,Save and quit
+Menu.Back,Back
+Menu.Apply,Apply
+Menu.Paused,Paused
+Recovery.Previous,A checkpoint file could not be read. Continue loads the usable checkpoint.
+Recovery.Damaged,No usable checkpoint could be read. Begin survey backs up damaged files before writing new ones.
+Recovery.BackupFailed,Recovery backup failed. Damaged files were kept. Check storage and retry Begin survey.
+Display.Mode,Display mode
+Display.Windowed,Windowed
+Display.Borderless,Borderless
+Display.Resolution,Resolution
+Audio.Master,Master volume
+Audio.Voice,Voice volume
+Keys.Move,"WASD moves on foot. Shift runs and Space jumps."
+Keys.Look,"F1 switches between first and third person. Hold C and move the mouse to look around. Click a cockpit key while looking at it."
+Keys.WalkAction,"F examines the exposed rock face ahead, takes a sample, or uses a counter or airlock."
+Keys.Board,"Face the stairs and walk up or down. Press F at the hatch or pilot seat."
+Keys.Train,"At the platform, press F to call the express or board at the carriage door."
+Keys.Cruise,Y selects a world. J engages or resumes cruise above 1 km. X brakes. O shows the system map.
+Keys.Dock,"During docking, W/S move forward and back along the berth. A/D move left and right. Space/Ctrl move up and down. X brakes, F couples and B releases the clamps."
+Keys.Navigation,"N opens the navigation book, M marks the current position, and R scans for nearby sites."
+Keys.Weather,Hold V to read the field weather or cockpit atmosphere.
+Keys.Checkpoint,"F5 saves, and F9 restores the last usable checkpoint."
+Keys.Menu,Escape opens the menu or closes the current screen.
+Credits.Original,Original game — LesterZ and Zetttt-8848
+Credits.Engineering,"Gameplay, engineering, and integration — Codex"
+Credits.Art,Environment and instrument design — Claude
+Credits.Writing,English writing — Gemini
+Credits.Voice,English archivist voice — Microsoft Zira
+Credits.Tools,Tools — Unreal Engine and Blender
+Credits.Type,Instrument typeface derived from JetBrains Mono — SIL Open Font License 1.1
+Credits.Reference,Ventifact shape reference — Curiosity images of Greenheugh Pediment from NASA/JPL-Caltech
+Dispatch.Title,"Field Log"
+Dispatch.Track,"Track"
+Dispatch.Close,"Close"
+Dispatch.Filed,"{count}/4 reports filed"
+Dispatch.Available,"Available"
+Dispatch.Working,"In Progress"
+Dispatch.Finished,"Filed"
+Dispatch.Delivered,"Delivered"
+Dispatch.Meridian,"Meridian - Quarry 04 basalt"
+Dispatch.Ferrum,"Ferrum - Iron assays"
+Dispatch.Rime,"Rime - Ice contact"
+Dispatch.Cinder,"Cinder - Lava chronology"
+Dispatch.Archive,"Orbital Archive"
+Dispatch.ArchiveNeed,"File all 4 reports for the station archive."
+Dispatch.ArchiveGo,"All 4 reports filed. Deliver to the station archive."
+Dispatch.ArchiveDone,"All 4 reports delivered to the station archive."
+Keys.Pilot,"W pitches down, S pitches up. A/D roll and Q/E yaw. Shift raises throttle into boost. Ctrl cancels boost and lowers throttle."
+Keys.Precision,"G operates the landing gear. Space applies lift. Hold Alt with WASD for fine translation or with Ctrl for downward thrust."
+Keys.Scanner,"On foot, R casts the sounding probe. Aim at a sample and press F. Keep it in sight until the reading completes."
+Circuit.Start,"B  Fly the Meridian survey circuit"
+Circuit.Outbound,"Fly through the outbound survey gate."
+Circuit.Crosswind,"Fly through the crosswind survey gate."
+Circuit.Landing,"Pad 02: land within 12 m at under 3 m/s down and 4 m/s across."
+Circuit.Retry,"Go around. Cross Pad 02 at under 4 m/s and touch down at under 3 m/s."
+Circuit.Filed,"Meridian circuit logged. Precision landing on Pad 02."
+Circuit.Cancel,"B  Leave circuit"
+Sample.Lost,"Reading interrupted. Aim at the rock and press F to retry."
+Sample.Signal,"Sample return"
+Sample.Empty,"No sample return. Try closer to an exposure."
+Circuit.Closed,"Practice circuit cancelled."
+Sample.Wide,"Long-range sounding unlocked: 220 m."
+Sample.Range,"Probe range: {range} m"
+Dispatch.Transit,"Take the express to the Geological Exchange."
+Dispatch.CircuitBadge,"Meridian flight circuit logged"
+Circuit.LandLabel,"Pad 02"
+Circuit.OutLabel,"Outbound gate"
+Circuit.CrossLabel,"Crosswind gate"
+Dispatch.Platform,"Spaceport express platform"
+Express.Skip,"Enter  Skip to arrival"
+Keys.Inertia,"Z toggles flight assist. With assist on, release the roll controls to level the wings and idle at low speed to hover. X applies braking thrust."
+Flight.Ballistic,"ASSIST OFF"
+Flight.AssistOn,"Flight assist on."
+Board.Stairs,"Face the direction of travel and walk down or up the steps"
+Board.Hatch,"F  Open hatch"
+Board.Cabin,"Walk through the cabin to the pilot seat"
+Board.Sit,"F  Take pilot seat"
+Board.Stand,"F  Leave pilot seat"
+Board.Leave,"Walk back to the landing, then descend"
+Board.Approach,"Walk to the ship steps on the starboard side"
+Board.Close,"F  Close hatch"
+Board.Secure,"Close the hatch before taking the pilot seat"
+Express.Board,"F  Board express"
+Express.Call,"F  Call express"
+Express.Door,"Walk to the open carriage door"
+Menu.Reset,Reset save
+Reset.Detail,Start again at Meridian Port? Your current survey progress will be backed up.
+Reset.Confirm,Reset and return to title
+Reset.Failed,Could not reset the save. Check available storage and try again.
+Board.StepOn,F  Step onto boarding stairs
+Guide.New,New objective
+Guide.Now,Objective
+Guide.Done,Objective complete
+Guide.ToCity,Take the express into the city
+Guide.ToPort,Take the express back to the spaceport
+Guide.Board,Board your ship
+Guide.Assignment,Collect your assignment at the Geological Exchange
+Guide.Outcrop,Examine the basalt outcrop
+Guide.Sample,Take a drill core at the sample counter
+Guide.Core,Deliver the core to the Geological Exchange
+Guide.Fly,Fly to {place}
+Guide.Land,Land at {place}
+Guide.FlyOffice,Fly to the {place}
+Guide.LandOffice,Land at the {place}
+Guide.Report,Report to the {place}
+Guide.Return,Return to the {place}
+Guide.Ferrum,Measure iron at both Ochre Pit cuts
+Guide.Assay,Measure iron at the {place}
+Guide.Rime,Mark the ice-bedrock contact at Shelf Margin
+Guide.RimeNext,Mark a second point at least 8 m along the contact
+Guide.Cinder,Record where the lava flows overlap
+Guide.Dock,Dock at Service Berth 01
+Guide.Deliver,Deliver the atlas to the Survey Archive
+Guide.Archive,Visit the Survey Archive
+Guide.AtSteps,Boarding steps
+Guide.AtHatch,Hatch
+Guide.AtSeat,Pilot seat
+Guide.AtPanel,Pressure panel
+Guide.AtShip,Your ship
+Guide.AtExpress,Express
+Guide.AtDoor,Carriage door
+Guide.Count,Survey {count} of 4
+Fly.Lift,Space  Lift off
+Fly.GearUp,G  Raise landing gear
+Fly.GearDown,G  Lower landing gear
+Fly.Throttle,Shift  Throttle up
+Fly.NoseUp,S  Nose up
+Fly.Brake,X  Brake
+Fly.Descend,Alt+Ctrl  Descend
+Fly.Fine,Alt+W/A/S/D  Fine thrust
+Fly.Cruise,J  Engage cruise
+Fly.Course,Y  Select a world
+Fly.Pitch,W/S  Pitch
+Fly.Roll,A/D  Roll
+Fly.Yaw,Q/E  Yaw
+Dock.Forward,W  Forward
+Dock.Back,S  Back
+Dock.Left,A  Left
+Dock.Right,D  Right
+Dock.Up,Space  Translate up
+Dock.Down,Ctrl  Translate down
+Dock.Align,Mouse  Align yaw and pitch
+Menu.ReturnShip,Return to ship
+Recovery.ReturnedBerth,Back in the pilot seat at the berth.
+Recovery.ReturnedPad,Back in the pilot seat at the landing pad.
+Flight.CrashWarning,Rapid ground closure. Pull up or press X to brake.
+Flight.PropulsionDisabled,Heavy impact. Propulsion disabled.
+Flight.Recover,Esc  Return to ship
+Dispatch.Locked,Locked
+Tip.Walk,W/A/S/D  Move
+Tip.Run,Shift  Run
+Tip.Log,Tab  Field log
+Tip.View,F1  Change view
+Tip.Choose,Tab  Choose an assignment
+Tip.Visibility,V  Read visibility
+Locker.Vent,G  Vent sample locker
+Locker.Fill,G  Pressurize sample locker
+Place.Space,Interplanetary space
+Place.Port,Meridian Spaceport
+Place.Commons,"Civic Commons, Meridian"
+Place.Time,Local time {time}

@@ -1,0 +1,25 @@
+struct FRegionalStone
+{
+    float3 province(Texture2D source,SamplerState texSampler,float3 d,float3 tint,float body) {
+        d=normalize(d);
+        float2 uv=float2(atan2(d.y,d.x)*.159154943+.5,acos(clamp(d.z,-1.,1.))*.318309886);
+        float2 dx=ddx(uv),dy=ddy(uv);
+        dx.x-=round(dx.x);dy.x-=round(dy.x);
+        float2 region=float2(fmod(body,2.),floor(.5*body))*.5;
+        float2 span=float2(1008./2048.,496./1024.);
+        float2 atlas=region+float2(8./2048.,8./1024.)+uv*span;
+        float3 mineral=Texture2DSampleGrad(source,texSampler,atlas,dx*span,dy*span).rgb;
+        float local=body<.5?.23:body<1.5?.19:body<2.5?.28:.065;
+        if(body>.5) {
+            float2 metres=body<1.5?float2(-d.y,d.z)*4900000.:body<2.5?d.yz*2200000.:float2(-d.x,d.z)*3400000.;
+            float facing=body<1.5?-d.x:body<2.5?d.x:d.y;
+            float distanceM=length(metres);
+            float field=(facing>.99?1.:0.)*smoothstep(285.,760.,distanceM)*(1.-smoothstep(6100.,10500.,distanceM));
+            // The sampled flow and rift are mapped at metre resolution in the vertex pigment.
+            // The planetary atlas contributes the far field, with one texel covering kilometres.
+            local=lerp(local,body<1.5?.68:body<2.5?.92:.96,field);
+        }
+        return lerp(mineral*mineral,tint,local);
+    }
+};
+FRegionalStone earth;

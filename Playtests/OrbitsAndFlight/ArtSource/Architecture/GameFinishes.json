@@ -1,0 +1,122 @@
+{
+  "Precast": {
+    "files": {
+      "Color": {
+        "path": "Finishes/T_PrecastColor.jpg",
+        "sha256": "0558dbb8fb0ad824249069b44ac31f0ae2d31c25151d7c84b369648483cc9e7e"
+      },
+      "Normal": {
+        "path": "Finishes/T_PrecastNormal.png",
+        "sha256": "b9e32d9682a8ea62a66d9547a59343704113e7eb6a2250822883cf582761834f"
+      },
+      "ORM": {
+        "path": "Calibrated/T_PrecastORM.png",
+        "sha256": "a73a90f12527f4e7ecd305b3c008e6568408521c8ab62dcd9e64bc7c5d68620c"
+      }
+    },
+    "roughness_mean": 0.8248187899589539,
+    "roughness_sd": 0.054086241871118546,
+    "metallic_coverage": 0.0,
+    "metallic_near_endpoints": 1.0
+  },
+  "Cladding": {
+    "files": {
+      "Color": {
+        "path": "Finishes/T_CladdingColor.jpg",
+        "sha256": "1bd2b9900e066d7e6cbacc5093aa4204db71c1bbe13b42a3d8ad23d04fa8075a"
+      },
+      "Normal": {
+        "path": "Finishes/T_CladdingNormal.png",
+        "sha256": "1b747a5f698ea2c992d1ea3a21297783f55eb39d5a4176e558e9def627170c46"
+      },
+      "ORM": {
+        "path": "Calibrated/T_CladdingORM.png",
+        "sha256": "3f30142743f41ead7a33e93e3b176f2babf68c1af0eefc3b3bcbf1b4dd329143"
+      }
+    },
+    "roughness_mean": 0.5212560892105103,
+    "roughness_sd": 0.048420969396829605,
+    "metallic_coverage": 0.8371796607971191,
+    "metallic_near_endpoints": 0.9829919338226318
+  },
+  "Oxide": {
+    "files": {
+      "Color": {
+        "path": "Finishes/T_OxideColor.jpg",
+        "sha256": "883118fafabb56304f9e33ea2da3c183379b1c1b1c5a4702fdc335b0cf84614f"
+      },
+      "Normal": {
+        "path": "Finishes/T_OxideNormal.png",
+        "sha256": "695ca8a02f2c9b24391a16fda502f39c9410484c909bb2b2e94027b62c676f15"
+      },
+      "ORM": {
+        "path": "Calibrated/T_OxideORM.png",
+        "sha256": "6fa84a8953639c1b5756f76c8b04b3515386e32b50565050f7723e6b7b136f90"
+      }
+    },
+    "roughness_mean": 0.8220790028572083,
+    "roughness_sd": 0.03931357339024544,
+    "metallic_coverage": 0.0,
+    "metallic_near_endpoints": 1.0
+  },
+  "Deck": {
+    "files": {
+      "Color": {
+        "path": "Finishes/T_DeckColor.jpg",
+        "sha256": "2bf77bbcf18c862bf1e1501d1953ce9d511e80df6305b46e2f38b788bd37b581"
+      },
+      "Normal": {
+        "path": "Finishes/T_DeckNormal.png",
+        "sha256": "4af6abb7078bd476225a7a92d61b137dfa9955031c57ca8dea48feb1112c14fb"
+      },
+      "ORM": {
+        "path": "Calibrated/T_DeckORM.png",
+        "sha256": "911a394a102545015475023c023337e5fc7c94804c14cc0de24754a23470a568"
+      }
+    },
+    "roughness_mean": 0.658598780632019,
+    "roughness_sd": 0.13407568633556366,
+    "metallic_coverage": 0.912264347076416,
+    "metallic_near_endpoints": 0.9984643459320068
+  },
+  "Limestone": {
+    "files": {
+      "Color": {
+        "path": "Finishes/T_LimestoneColor.jpg",
+        "sha256": "a6bf9a91fcd5221dfa6ea458740916b03cdc9ce56796779471c8f400c6937dd3"
+      },
+      "Normal": {
+        "path": "Finishes/T_LimestoneNormal.png",
+        "sha256": "1c9e620e8e11504a8065b8b8c8690118d85b6b5cbf5679551b97f7475a45a5e2"
+      },
+      "ORM": {
+        "path": "Calibrated/T_LimestoneORM.png",
+        "sha256": "9ad13a640cc564e4ea58d6c8de599af3e86519750042fcfc1a09cc80ee93af5e"
+      }
+    },
+    "roughness_mean": 0.5285978317260742,
+    "roughness_sd": 0.06022917106747627,
+    "metallic_coverage": 0.0,
+    "metallic_near_endpoints": 1.0
+  },
+  "Grate": {
+    "files": {
+      "Color": {
+        "path": "Finishes/T_GrateColor.jpg",
+        "sha256": "7ba7b58b5e743d9bd5892551cf087c60239d0aefdf06156f08e0da15010aec60"
+      },
+      "Normal": {
+        "path": "Finishes/T_GrateNormal.png",
+        "sha256": "958937bcd2f82a9f4a92fe794c92e987f71caca8091e2a9b5b72da348f09279b"
+      },
+      "ORM": {
+        "path": "Calibrated/T_GrateORM.png",
+        "sha256": "7d2bedf5a55ffa5cee0083eeb85e28e36b7c103061f9c7a3f8866c6ea30cc311"
+      }
+    },
+    "roughness_mean": 0.7230974435806274,
+    "roughness_sd": 0.08547235280275345,
+    "metallic_coverage": 0.1171119213104248,
+    "metallic_near_endpoints": 0.9983453750610352
+  }
+}

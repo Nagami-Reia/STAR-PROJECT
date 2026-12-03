@@ -1,0 +1,51 @@
+{
+  "CoreCarrier": {
+    "triangles": 50164,
+    "metres": [
+      0.671999990940094,
+      0.27799999713897705,
+      0.3352000117301941
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Frost",
+      "Glazed",
+      "Indigo",
+      "InspectionWindow",
+      "Stainless"
+    ],
+    "collision_hulls": 1
+  },
+  "SoundingStand": {
+    "triangles": 13416,
+    "metres": [
+      0.4668595790863037,
+      0.4493335783481598,
+      0.8370000123977661
+    ],
+    "materials": [
+      "Carbon",
+      "Cladding",
+      "Ivory",
+      "Ochre",
+      "Oxide",
+      "Stainless"
+    ],
+    "collision_hulls": 1
+  },
+  "SoundingRod": {
+    "triangles": 408,
+    "metres": [
+      0.024000000208616257,
+      0.024000000208616257,
+      0.32199999690055847
+    ],
+    "materials": [
+      "Brass",
+      "Oxide",
+      "Stainless"
+    ],
+    "collision_hulls": 0
+  }
+}

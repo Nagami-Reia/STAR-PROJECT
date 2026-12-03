@@ -1,0 +1,18 @@
+{
+  "CarriageOilGlass": {
+    "triangles": 4892,
+    "metres": [
+      0.3370000123977661,
+      0.06379999965429306,
+      0.19300000369548798
+    ],
+    "materials": [
+      "Brass",
+      "Carbon",
+      "Ivory",
+      "PressureGlass",
+      "Stainless"
+    ],
+    "collision_hulls": 0
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "years": 60,
+  "accepted_states": 223575,
+  "original_clearance_mutual_hill": {
+    "Ferrum-Cinder": 8.621604631543082,
+    "Cinder-Meridian": 28.66638674293167,
+    "Meridian-Rime": 131.31678301026196
+  },
+  "chosen_clearance_mutual_hill": {
+    "Ferrum-Cinder": 9.314187872454276,
+    "Cinder-Meridian": 28.715897944019925,
+    "Meridian-Rime": 130.00354482387715
+  },
+  "minimum_radius_km": {
+    "Meridian": 4690479.709251919,
+    "Ferrum": 2861168.0785681093,
+    "Rime": 12757057.028507536,
+    "Cinder": 3405302.972318972
+  },
+  "maximum_radius_km": {
+    "Meridian": 4729062.021897934,
+    "Ferrum": 2878895.4333543656,
+    "Rime": 12961766.235558396,
+    "Cinder": 3454931.5413186955
+  },
+  "minimum_pair_distance_km": {
+    "Meridian-Ferrum": 1824923.802435272,
+    "Meridian-Rime": 8056785.586109348,
+    "Meridian-Cinder": 1251588.1594549043,
+    "Ferrum-Rime": 9886418.397250757,
+    "Ferrum-Cinder": 538526.0618189012,
+    "Rime-Cinder": 9312142.872570721
+  },
+  "maximum_relative_energy_error": 4.002112641288136e-09,
+  "radial_ranges_remain_disjoint": true
+}
