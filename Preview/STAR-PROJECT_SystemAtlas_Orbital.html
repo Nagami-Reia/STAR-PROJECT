@@ -24,6 +24,67 @@ function propagate(o,b,t){let mu=G*(MS+mass(b)),n=Math.sqrt(mu/o.a**3),M=((o.M+n
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=(v,d=2)=>Number(v).toLocaleString('en-US',{maximumFractionDigits:d}),B=()=>bodies[id-1],orbit=i=>draft&&i===id?draft:data.demoOrbits[i-1], pairs=a=>'<dl>'+a.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>';
 let cvDirty=true;function space(w){nearView=false;selectedLocal=null;ws=w;draft=null;point=null;if(ws==='SURFACE'){if(id===5)id=1;reset()}refresh()}
 function pick(i){id=i;if(i===5)nearView=false;selectedLocal=null;if(!nearView&&(ws==='SYSTEM'||ws==='ORBIT'))focus(i);draft=null;point=null;if(i===5&&ws==='SURFACE')ws='SYSTEM';refresh()}
+let environmentByBody=new Map();
+const environmentSelection=new Map();
+const environmentKinds={EXPERIMENTAL_DEMO:'实验演示',USER_INPUT:'用户输入',SOLVER:'求解器输出'};
+function readEnvironment(documentData){
+    if(documentData?.schemaVersion!=='0.2')throw Error('需要行星环境 JSON v0.2');
+    let packets=[documentData];
+    if(Array.isArray(documentData.planets)){
+        packets=documentData.planets.flatMap(planet=>{
+            if(!Array.isArray(planet?.samples)||planet.samples.some(sample=>sample?.bodyId!==planet.id))
+                throw Error('演示包的天体编号与样本不匹配');
+            return planet.samples;
+        });
+    }
+    if(!packets.length)throw Error('环境文件没有样本');
+    const groups=new Map();
+    const first=packets[0];
+    for(const packet of packets){
+        const {time,frames,illumination,rotation,provenance}=packet??{};
+        const site=illumination?.site,q=rotation?.orientationWxyz;
+        if(packet?.schemaVersion!=='0.2'||packet.units!=='SI'||packet.solver?.model!=='rotation-environment'||
+            !bodies.some(body=>body.r&&String(body.id)===packet.bodyId)||typeof packet.configurationId!=='string'||
+            !packet.configurationId||packet.configurationId!==first.configurationId||
+            typeof time?.epochId!=='string'||!time.epochId||!['MODEL','TAI','TDB'].includes(time.scale)||
+            !Number.isFinite(time.elapsedS)||time.epochId!==first.time?.epochId||time.scale!==first.time?.scale||
+            frames?.orientation!=='body-to-system-inertial'||frames.quaternionOrder!=='wxyz'||frames.longitude!=='east-positive'||
+            !Array.isArray(q)||q.length!==4||!q.every(Number.isFinite)||Math.abs(Math.hypot(...q)-1)>1e-6||
+            !Number.isFinite(rotation.periodS)||rotation.periodS<=0||
+            !Number.isFinite(illumination?.localSolarTimeHours)||illumination.localSolarTimeHours<0||
+            illumination.localSolarTimeHours>=24||!Number.isFinite(illumination.localIncidentFluxWm2)||
+            illumination.localIncidentFluxWm2<0||typeof illumination.isDay!=='boolean'||typeof provenance?.kind!=='string'||
+            (site!=null&&(!Number.isFinite(site.latitudeRad)||Math.abs(site.latitudeRad)>Math.PI/2||
+                !Number.isFinite(site.longitudeRad)||Math.abs(site.longitudeRad)>Math.PI)))
+            throw Error('环境样本的天体、时间、参考系或物理值无效');
+        if(!groups.has(packet.bodyId))groups.set(packet.bodyId,[]);
+        groups.get(packet.bodyId).push(packet);
+    }
+    for(const samples of groups.values()){
+        samples.sort((a,b)=>a.time.elapsedS-b.time.elapsedS);
+        if(samples.some((sample,i)=>i>0&&samples[i-1].time.elapsedS===sample.time.elapsedS))
+            throw Error('同一天体有重复环境采样时刻');
+    }
+    return groups;
+}
+function environmentPanel(){
+    const samples=environmentByBody.get(String(id));
+    if(!samples)return '';
+    const selected=environmentSelection.get(id)??0;
+    const {time,illumination,provenance}=samples[selected];
+    const site=illumination.site;
+    const minutes=Math.round(illumination.localSolarTimeHours*60)%1440;
+    const solarTime=String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+    const sampleControl=samples.length>1?'<label>环境采样 <select id="environment-sample">'+
+        samples.map((sample,i)=>'<option value="'+i+'"'+(i===selected?' selected':'')+'>'+
+            num(sample.time.elapsedS,3)+' s</option>').join('')+'</select></label>':'';
+    const values=[['来源',esc(Object.hasOwn(environmentKinds,provenance.kind)?environmentKinds[provenance.kind]:provenance.kind)],
+        ['时标',esc(time.scale)+' · '+esc(time.epochId)],['历元后',num(time.elapsedS,3)+' s'],
+        ['当地太阳时',solarTime],['昼夜',illumination.isDay?'昼':'夜'],
+        ['入射辐照',num(illumination.localIncidentFluxWm2)+' W/m²']];
+    if(site)values.splice(3,0,['采样经纬',num(site.latitudeRad*180/Math.PI)+'° N / '+num(site.longitudeRad*180/Math.PI)+'° E']);
+    return '<div id="environment-panel"><hr><h2>行星环境采样</h2>'+sampleControl+pairs(values)+'</div>';
+}
 function list(){let q=$('search').value.toLowerCase();$('tree').innerHTML=[5,1,2,3,4].filter(i=>bodies[i-1].name.toLowerCase().includes(q)).map(i=>'<button class="body '+(id===i?'on':'')+'" data-id="'+i+'"><i class="dot" style="background:'+bodies[i-1].color+'"></i>'+bodies[i-1].name+'</button>').join('')}
 function refresh(){cvDirty=true;document.querySelector('nav').innerHTML=Object.entries(tabs).map(([k,v])=>'<button data-w="'+k+'" aria-current="'+(ws===k)+'">'+v+' '+k+'</button>').join('');list();$('layers').innerHTML=Object.keys(layers).map(k=>'<label><input type="checkbox" data-layer="'+k+'" '+(layers[k]?'checked':'')+'>'+k+'</label>').join('');$('tag').textContent=ws==='SURFACE'?'': mode==='canon'?'示意布局 · 轨道待定':'实验轨道 · '+(nearView?'行星近轨':'恒星系');
 $('hint').textContent='';
@@ -42,7 +103,7 @@ if(nearView&&mode==='demo'){
 }
 let sh=$('sheet');sh.hidden=['SYSTEM','ORBIT','SURFACE'].includes(ws);if(!sh.hidden){if(ws==='CATALOGUE'){sh.innerHTML='<h1>天体图录</h1><label>排序 <select id="sort"><option value="id">编号</option><option value="r">半径</option><option value="temp">温度</option></select></label><table><tr><th>编号</th><th>天体</th><th>半径 km</th><th>温度 K</th><th>质量 kg</th></tr>'+[...bodies].sort((a,b)=>a[sort]-b[sort]).map(b=>'<tr><td>'+b.id+'</td><td><button data-id="'+b.id+'">'+b.name+'</button></td><td>'+ (b.r?num(b.r/1000):'未知')+'</td><td>'+(b.temp||'未知')+'</td><td>'+(b.r?mass(b).toExponential(2):'未知')+'</td></tr>').join('')+'</table>';$('sort').value=sort}
 if(ws==='MARKERS'){sh.innerHTML='<h1>地表标记</h1><button id="markStart">在地球仪上选点</button>'+data.markers.map((m,i)=>'<p>'+esc(m.name)+' · '+bodies[m.body-1].name+'　<button data-go="'+i+'">定位</button> <button data-edit="'+i+'">改名</button> <button data-del="'+i+'">删除</button></p>').join('')+'<hr><small>Meridian · 子午港、地质交易所、Quarry 04 的位置未在此版本标定。</small>'}
-if(ws==='DATA'){sh.innerHTML='<h1>数据交换</h1><p>保存演示轨道和地表标记。项目设定只读。</p><textarea id="json" aria-label="星图 JSON"></textarea><p><button id="load">验证并载入</button> <button id="download">导出 JSON</button> <input type="file" id="file" accept=".json"></p><p id="error" role="status"></p>';$('json').value=JSON.stringify(data,null,2)}
+if(ws==='DATA'){sh.innerHTML='<h1>数据交换</h1><label>行星环境 JSON v0.2 <input type="file" id="environment-file" accept=".json,application/json"></label><p id="environment-status" role="status">'+(environmentByBody.size?'已载入 '+environmentByBody.size+' 颗行星的环境采样':'')+'</p><p>保存演示轨道和地表标记。项目设定只读。</p><textarea id="json" aria-label="星图 JSON"></textarea><p><button id="load">验证并载入</button> <button id="download">导出 JSON</button> <input type="file" id="file" accept=".json"></p><p id="error" role="status"></p>';$('json').value=JSON.stringify(data,null,2)}
 if(ws==='SETTINGS')sh.innerHTML='<h1>显示设置</h1><label><input id="stars" type="checkbox" '+(stars?'checked':'')+'>显示背景星点</label><p>长度单位：系统 AU，地表 km。时间使用相对历元。</p><button id="resetCam">恢复默认视角</button>'}
 if(ws==='SYSTEM'&&mode==='demo'&&id<5&&!nearView){$('info').innerHTML+='<hr><h2>实时测距</h2><select id="compare">'+bodies.filter(x=>x.id!==id).map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('')+'</select><p id="distance"></p>';if(measure===id)measure=5;$('compare').value=measure}
 if(!nearView&&(ws!=='ORBIT'||mode!=='demo'||id===5)){
@@ -51,6 +112,8 @@ if(!nearView&&(ws!=='ORBIT'||mode!=='demo'||id===5)){
  const portrait=sphere(b,56,.6,.16,-.71,.38); const copy=portrait.cloneNode(); copy.getContext('2d').drawImage(portrait,0,0); display.append(copy);
  $('info').prepend(display);
 }
+if(!sh.hidden&&ws!=='DATA')return;
+$('info').insertAdjacentHTML('beforeend',environmentPanel());
 
 }
 let anchor=null,flight=null,nearView=false,selectedLocal=null;
@@ -221,6 +284,27 @@ switch(t.id){case'localView':changeScale(true);break;case'systemView':changeScal
 function readOrbit(){let o={};for(let n of document.querySelectorAll('[data-orb]')){let k=n.dataset.orb;if(!n.value.trim())throw Error('请填入数值');o[k]=Number(n.value)*(k==='a'?AU:['epoch','e'].includes(k)?1:Math.PI/180)}valid({...data,demoOrbits:[o,o,o,o]});return o}
 document.oninput=e=>{let t=e.target;if(t.dataset.orb){try{draft=readOrbit();$('notice').textContent='预览中'}catch(err){$('notice').textContent=err.message}}if(t.id==='search')list();if(t.id==='scrub')time=+t.value*D};
 document.onchange=async e=>{let t=e.target;if(t.dataset.layer)layers[t.dataset.layer]=t.checked;if(t.id==='stars')stars=t.checked;if(t.id==='config'){mode=t.value;if(mode==='canon')nearView=false;draft=null;refresh()}if(t.id==='sort'){sort=t.value;refresh()}if(t.id==='compare')measure=+t.value;if(t.id==='elapsed'&&Number.isFinite(t.valueAsNumber))time=t.valueAsNumber*D;if(t.id==='file'&&t.files.length){try{change(JSON.parse(await t.files[0].text()))}catch(err){$('error').textContent=err.message}}};
+let environmentImport=0;
+document.addEventListener('change',async event=>{
+    const input=event.target;
+    if(input.id==='environment-sample'){
+        environmentSelection.set(id,Number(input.value));
+        refresh();
+    }
+    if(input.id!=='environment-file'||!input.files.length)return;
+    const attempt=++environmentImport,file=input.files[0];
+    try {
+        if(file.size>8*1024*1024)throw Error('环境 JSON 超过 8 MiB');
+        const samples=readEnvironment(JSON.parse(await file.text()));
+        if(attempt!==environmentImport)return;
+        environmentByBody=samples;
+        environmentSelection.clear();
+        if(!samples.has(String(id)))pick(Number(samples.keys().next().value));
+        else refresh();
+    } catch(error) {
+        if(attempt===environmentImport&&$('environment-status'))$('environment-status').textContent=error.message;
+    }
+});
 document.onkeydown=e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||$('guide').open)return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='Home'){space('SYSTEM');reset()}if(e.key.toLowerCase()==='f')focus(id);if(e.key==='Escape'){draft=null;point=null;refresh()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();let from=e.shiftKey?redo:undo,to=e.shiftKey?undo:redo;if(from.length){to.push(JSON.stringify(data));data=JSON.parse(from.pop());persist();refresh()}}};
 $('config').value=mode;refresh();let last=performance.now(),sig='';function tick(now){fly(now);if(playing)time+=(now-last)/1000*+$('speed').value;last=now;if(document.activeElement!==$('elapsed'))$('elapsed').value=(time/D).toFixed(4);$('scrub').value=time/D;let k=[ws,id,mode,nearView,selectedLocal,time,az,tilt,zoom,lon,lat,...pan,cv.clientWidth,cv.clientHeight,stars,measure,JSON.stringify(layers),JSON.stringify(data),JSON.stringify(draft)].join('|');if(cvDirty||k!==sig){draw();sig=k;cvDirty=false}requestAnimationFrame(tick)}requestAnimationFrame(tick);
 </script></html>
