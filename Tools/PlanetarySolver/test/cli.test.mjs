@@ -8,6 +8,22 @@ import {join} from 'node:path';
 
 const example=JSON.parse(readFileSync(new URL('./fixtures/orbit-request.json',import.meta.url)));
 const schema=JSON.parse(readFileSync(new URL('../result-v0.schema.json',import.meta.url)));
+const environmentRequest=fileURLToPath(new URL('./fixtures/rotation-environment-request.json',import.meta.url));
+
+test('v0.2 CLI samples the local environment at the requested site and instant',()=>{
+    const cli=fileURLToPath(new URL('../cli.mjs',import.meta.url));
+    const result=spawnSync(process.execPath,[cli,environmentRequest],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+    const sample=JSON.parse(result.stdout);
+    assert.equal(sample.schemaVersion,'0.2');
+    assert.equal(sample.bodyId,'1');
+    assert.equal(sample.time.elapsedS,26100);
+    assert.equal(sample.frames.quaternionOrder,'wxyz');
+    assert.equal(sample.illumination.localSolarTimeHours,12);
+    assert.equal(sample.illumination.localIncidentFluxWm2,900);
+    assert.deepEqual(sample.illumination.site,{latitudeRad:0,longitudeRad:-Math.PI/2});
+    assert.equal(sample.provenance.kind,'USER_INPUT');
+});
 test('CLI solves all declared operations with explicit SI metadata and rejects duplicate numeric/text IDs',t=>{
     const temp=mkdtempSync(join(tmpdir(),'planetary-solver-test-'));
     t.after(()=>rmSync(temp,{recursive:true,force:true}));

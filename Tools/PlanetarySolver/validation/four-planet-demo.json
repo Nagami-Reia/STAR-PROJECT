@@ -80,32 +80,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.9682229406025635,
-              -0.2500886588610631,
+              0.9659258262890685,
+              -0.25881904510252085,
               0
             ],
-            "cosZenith": 0.9682229406025635,
-            "solarZenithRad": 0.25277182270262616,
-            "stellarElevationRad": 1.3180245040922705,
+            "cosZenith": 0.9659258262890685,
+            "solarZenithRad": 0.26179938779914846,
+            "stellarElevationRad": 1.308996938995748,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 871.4006465423072,
-            "localSolarTimeHours": 12.96551724137931,
+            "localIncidentFluxWm2": 869.3332436601617,
+            "localSolarTimeHours": 13,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -0.25277182270262705
+              "longitudeRad": -0.26179938779914946
             },
             "terminatorNormalBody": [
-              0.9682229406025635,
-              -0.2500886588610631,
+              0.9659258262890685,
+              -0.25881904510252085,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 260.8466152800018,
-            "airK": 230.2912101005263
+            "airK": 230.2912101005263,
+            "sampleElapsedS": 4200
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -206,11 +211,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.5968581920061,
-            "airK": 230.61572981879885
+            "airK": 230.61572981879885,
+            "sampleElapsedS": 8400
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -290,32 +300,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.7134613336581599,
-              -0.7006946020733427,
+              0.7071067811865475,
+              -0.7071067811865476,
               0
             ],
-            "cosZenith": 0.7134613336581599,
-            "solarZenithRad": 0.776370598300926,
-            "stellarElevationRad": 0.7944257284939705,
+            "cosZenith": 0.7071067811865475,
+            "solarZenithRad": 0.7853981633974484,
+            "stellarElevationRad": 0.7853981633974482,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 642.115200292344,
-            "localSolarTimeHours": 14.96551724137931,
+            "localIncidentFluxWm2": 636.3961030678927,
+            "localSolarTimeHours": 15,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -0.776370598300926
+              "longitudeRad": -0.7853981633974484
             },
             "terminatorNormalBody": [
-              0.7134613336581599,
-              -0.7006946020733427,
+              0.7071067811865475,
+              -0.7071067811865476,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 262.1750902736173,
-            "airK": 230.960599012903
+            "airK": 230.960599012903,
+            "sampleElapsedS": 12600
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -416,11 +431,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 262.54348215120467,
-            "airK": 231.35742991944838
+            "airK": 231.35742991944838,
+            "sampleElapsedS": 17400
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -500,32 +520,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.2675283385292209,
-              -0.9635499925192231,
+              0.2588190451025208,
+              -0.9659258262890685,
               0
             ],
-            "cosZenith": 0.2675283385292209,
-            "solarZenithRad": 1.2999693738992246,
-            "stellarElevationRad": 0.27082695289567194,
+            "cosZenith": 0.2588190451025208,
+            "solarZenithRad": 1.3089969389957472,
+            "stellarElevationRad": 0.26179938779914935,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 240.77550467629882,
-            "localSolarTimeHours": 16.965517241379317,
+            "localIncidentFluxWm2": 232.93714059226872,
+            "localSolarTimeHours": 17,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -1.2999693738992248
+              "longitudeRad": -1.3089969389957472
             },
             "terminatorNormalBody": [
-              0.2675283385292209,
-              -0.9635499925192231,
+              0.2588190451025208,
+              -0.9659258262890685,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 262.55645812126534,
-            "airK": 231.68436695243324
+            "airK": 231.68436695243324,
+            "sampleElapsedS": 21600
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -626,11 +651,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 262.2510252346856,
-            "airK": 231.9700732795064
+            "airK": 231.9700732795064,
+            "sampleElapsedS": 25800
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -710,32 +740,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.2500886588610629,
-              -0.9682229406025634,
+              -0.2588190451025208,
+              -0.9659258262890685,
               0
             ],
-            "cosZenith": -0.2500886588610629,
-            "solarZenithRad": 1.8235681494975235,
-            "stellarElevationRad": -0.252771822702627,
+            "cosZenith": -0.2588190451025208,
+            "solarZenithRad": 1.8325957145940461,
+            "stellarElevationRad": -0.2617993877991496,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 18.96551724137931,
+            "localSolarTimeHours": 19,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -1.8235681494975235
+              "longitudeRad": -1.8325957145940461
             },
             "terminatorNormalBody": [
-              -0.2500886588610629,
-              -0.9682229406025634,
+              -0.2588190451025208,
+              -0.9659258262890685,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.7857592236167,
-            "airK": 232.19830498131327
+            "airK": 232.19830498131327,
+            "sampleElapsedS": 30000
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -836,11 +871,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.26218992890426,
-            "airK": 232.39127209350474
+            "airK": 232.39127209350474,
+            "sampleElapsedS": 34800
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -920,32 +960,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.7006946020733423,
-              -0.7134613336581602,
+              -0.7071067811865474,
+              -0.7071067811865476,
               0
             ],
-            "cosZenith": -0.7006946020733423,
-            "solarZenithRad": 2.3471669250958223,
-            "stellarElevationRad": -0.7763705983009257,
+            "cosZenith": -0.7071067811865474,
+            "solarZenithRad": 2.356194490192345,
+            "stellarElevationRad": -0.7853981633974483,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 20.96551724137931,
+            "localSolarTimeHours": 21,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -2.3471669250958223
+              "longitudeRad": -2.356194490192345
             },
             "terminatorNormalBody": [
-              -0.7006946020733423,
-              -0.7134613336581602,
+              -0.7071067811865474,
+              -0.7071067811865476,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 260.81072513776434,
-            "airK": 232.50711751500532
+            "airK": 232.50711751500532,
+            "sampleElapsedS": 39000
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -1046,11 +1091,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 260.3650655048289,
-            "airK": 232.57886355836345
+            "airK": 232.57886355836345,
+            "sampleElapsedS": 43200
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -1130,32 +1180,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.963549992519223,
-              -0.2675283385292208,
+              -0.9659258262890682,
+              -0.25881904510252096,
               0
             ],
-            "cosZenith": -0.963549992519223,
-            "solarZenithRad": 2.870765700694122,
-            "stellarElevationRad": -1.2999693738992253,
+            "cosZenith": -0.9659258262890682,
+            "solarZenithRad": 2.8797932657906435,
+            "stellarElevationRad": -1.308996938995747,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 22.965517241379317,
+            "localSolarTimeHours": 23,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -2.8707657006941214
+              "longitudeRad": -2.8797932657906435
             },
             "terminatorNormalBody": [
-              -0.963549992519223,
-              -0.2675283385292208,
+              -0.9659258262890682,
+              -0.25881904510252096,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.92485760616245,
-            "airK": 232.6111195695874
+            "airK": 232.6111195695874,
+            "sampleElapsedS": 47400
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -1256,11 +1311,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.42802833428266,
-            "airK": 232.60494230257882
+            "airK": 232.60494230257882,
+            "sampleElapsedS": 52200
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -1340,32 +1400,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.9682229406025635,
-              0.2500886588610629,
+              -0.9659258262890684,
+              0.2588190451025203,
               0
             ],
-            "cosZenith": -0.9682229406025635,
-            "solarZenithRad": 2.888820830887167,
-            "stellarElevationRad": -1.3180245040922705,
+            "cosZenith": -0.9659258262890684,
+            "solarZenithRad": 2.8797932657906444,
+            "stellarElevationRad": -1.3089969389957479,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 0.9655172413793096,
+            "localSolarTimeHours": 0.9999999999999964,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 2.888820830887166
+              "longitudeRad": 2.8797932657906444
             },
             "terminatorNormalBody": [
-              -0.9682229406025635,
-              0.2500886588610629,
+              -0.9659258262890684,
+              0.2588190451025203,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.9984604112542,
-            "airK": 232.56605016705484
+            "airK": 232.56605016705484,
+            "sampleElapsedS": 56400
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -1466,11 +1531,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.57343227957807,
-            "airK": 232.4993975193537
+            "airK": 232.4993975193537,
+            "sampleElapsedS": 60600
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -1550,32 +1620,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.7134613336581598,
-              0.7006946020733424,
+              -0.7071067811865475,
+              0.7071067811865475,
               0
             ],
-            "cosZenith": -0.7134613336581598,
-            "solarZenithRad": 2.365222055288867,
-            "stellarElevationRad": -0.7944257284939704,
+            "cosZenith": -0.7071067811865475,
+            "solarZenithRad": 2.356194490192345,
+            "stellarElevationRad": -0.7853981633974483,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 2.9655172413793096,
+            "localSolarTimeHours": 3,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 2.365222055288867
+              "longitudeRad": 2.356194490192345
             },
             "terminatorNormalBody": [
-              -0.7134613336581598,
-              0.7006946020733424,
+              -0.7071067811865475,
+              0.7071067811865475,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.15270724461476,
-            "airK": 232.4079731054858
+            "airK": 232.4079731054858,
+            "sampleElapsedS": 64800
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -1676,11 +1751,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 257.6768728127491,
-            "airK": 232.27658951657682
+            "airK": 232.27658951657682,
+            "sampleElapsedS": 69600
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -1760,32 +1840,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.26752833852922137,
-              0.9635499925192229,
+              -0.2588190451025208,
+              0.9659258262890685,
               0
             ],
-            "cosZenith": -0.26752833852922137,
-            "solarZenithRad": 1.841623279690569,
-            "stellarElevationRad": -0.2708269528956724,
+            "cosZenith": -0.2588190451025208,
+            "solarZenithRad": 1.8325957145940461,
+            "stellarElevationRad": -0.2617993877991496,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 4.96551724137931,
+            "localSolarTimeHours": 5,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 1.8416232796905692
+              "longitudeRad": 1.8325957145940461
             },
             "terminatorNormalBody": [
-              -0.26752833852922137,
-              0.9635499925192229,
+              -0.2588190451025208,
+              0.9659258262890685,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 257.2646696652694,
-            "airK": 232.14078258825458
+            "airK": 232.14078258825458,
+            "sampleElapsedS": 73800
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -1886,11 +1971,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 256.85615730445204,
-            "airK": 231.98776527553576
+            "airK": 231.98776527553576,
+            "sampleElapsedS": 78000
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -1970,32 +2060,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.2500886588610627,
-              0.9682229406025634,
+              0.2588190451025202,
+              0.9659258262890684,
               0
             ],
-            "cosZenith": 0.2500886588610627,
-            "solarZenithRad": 1.31802450409227,
-            "stellarElevationRad": 0.25277182270262655,
+            "cosZenith": 0.2588190451025202,
+            "solarZenithRad": 1.3089969389957479,
+            "stellarElevationRad": 0.2617993877991487,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 225.0797929749564,
-            "localSolarTimeHours": 6.96551724137931,
+            "localIncidentFluxWm2": 232.93714059226818,
+            "localSolarTimeHours": 6.9999999999999964,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 1.31802450409227
+              "longitudeRad": 1.3089969389957479
             },
             "terminatorNormalBody": [
-              0.2500886588610627,
-              0.9682229406025634,
+              0.2588190451025202,
+              0.9659258262890684,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 256.6168852742482,
-            "airK": 231.82359606530775
+            "airK": 231.82359606530775,
+            "sampleElapsedS": 82200
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -2096,11 +2191,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 256.73583878100806,
-            "airK": 231.6493016963946
+            "airK": 231.6493016963946,
+            "sampleElapsedS": 87000
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -2180,32 +2280,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.7006946020733426,
-              0.7134613336581599,
+              0.7071067811865474,
+              0.7071067811865477,
               0
             ],
-            "cosZenith": 0.7006946020733426,
-            "solarZenithRad": 0.7944257284939706,
-            "stellarElevationRad": 0.7763705983009259,
+            "cosZenith": 0.7071067811865474,
+            "solarZenithRad": 0.7853981633974486,
+            "stellarElevationRad": 0.785398163397448,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 630.6251418660083,
-            "localSolarTimeHours": 8.96551724137931,
+            "localIncidentFluxWm2": 636.3961030678926,
+            "localSolarTimeHours": 9,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 0.7944257284939706
+              "longitudeRad": 0.7853981633974485
             },
             "terminatorNormalBody": [
-              0.7006946020733426,
-              0.7134613336581599,
+              0.7071067811865474,
+              0.7071067811865477,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 257.14323948839973,
-            "airK": 231.53187952807875
+            "airK": 231.53187952807875,
+            "sampleElapsedS": 91200
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -2306,11 +2411,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 257.7772132749066,
-            "airK": 231.46355838810067
+            "airK": 231.46355838810067,
+            "sampleElapsedS": 95400
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -2390,32 +2500,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.9635499925192228,
-              0.2675283385292215,
+              0.9659258262890685,
+              0.25881904510252085,
               0
             ],
-            "cosZenith": 0.9635499925192228,
-            "solarZenithRad": 0.27082695289567243,
-            "stellarElevationRad": 1.2999693738992242,
+            "cosZenith": 0.9659258262890685,
+            "solarZenithRad": 0.26179938779914846,
+            "stellarElevationRad": 1.308996938995748,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 867.1949932673006,
-            "localSolarTimeHours": 10.96551724137931,
+            "localIncidentFluxWm2": 869.3332436601617,
+            "localSolarTimeHours": 11,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 0.2708269528956725
+              "longitudeRad": 0.26179938779914946
             },
             "terminatorNormalBody": [
-              0.9635499925192228,
-              0.2675283385292215,
+              0.9659258262890685,
+              0.25881904510252085,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.569129479087,
-            "airK": 231.45401832314056
+            "airK": 231.45401832314056,
+            "sampleElapsedS": 99600
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -2516,11 +2631,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 29908396.90582897
+            "dailyEnergyJm2": 29908396.90582897,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.56680362529653,
-            "airK": 231.51938288710687
+            "airK": 231.51938288710687,
+            "sampleElapsedS": 104400
           },
           "atmosphere": {
             "massKg": 401000000000000000,
@@ -2624,32 +2744,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.9694002659393306,
-              -0.24548548714079915,
+              0.9659258262890685,
+              -0.25881904510252085,
               0
             ],
-            "cosZenith": 0.9694002659393306,
-            "solarZenithRad": 0.24802047265182506,
-            "stellarElevationRad": 1.3227758541430714,
+            "cosZenith": 0.9659258262890685,
+            "solarZenithRad": 0.26179938779914846,
+            "stellarElevationRad": 1.308996938995748,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 872.4602393453976,
-            "localSolarTimeHours": 12.94736842105263,
+            "localIncidentFluxWm2": 869.3332436601617,
+            "localSolarTimeHours": 13,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -0.24802047265182575
+              "longitudeRad": -0.26179938779914946
             },
             "terminatorNormalBody": [
-              0.9694002659393306,
-              -0.24548548714079915,
+              0.9659258262890685,
+              -0.25881904510252085,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 260.4859974210088,
-            "airK": 230.16168790753497
+            "airK": 230.16168790753497,
+            "sampleElapsedS": 2400
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -2750,11 +2875,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.0286653014561,
-            "airK": 230.379810445915
+            "airK": 230.379810445915,
+            "sampleElapsedS": 5400
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -2834,32 +2964,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.7167825131684513,
-              -0.6972968010939954,
+              0.7071067811865475,
+              -0.7071067811865476,
               0
             ],
-            "cosZenith": 0.7167825131684513,
-            "solarZenithRad": 0.7716192482501245,
-            "stellarElevationRad": 0.799177078544772,
+            "cosZenith": 0.7071067811865475,
+            "solarZenithRad": 0.7853981633974484,
+            "stellarElevationRad": 0.7853981633974482,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 645.1042618516062,
-            "localSolarTimeHours": 14.94736842105263,
+            "localIncidentFluxWm2": 636.3961030678927,
+            "localSolarTimeHours": 15,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -0.7716192482501246
+              "longitudeRad": -0.7853981633974484
             },
             "terminatorNormalBody": [
-              0.7167825131684513,
-              -0.6972968010939954,
+              0.7071067811865475,
+              -0.7071067811865476,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.4389533146745,
-            "airK": 230.60945379742705
+            "airK": 230.60945379742705,
+            "sampleElapsedS": 8400
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -2960,11 +3095,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.6621145126653,
-            "airK": 230.84118485449528
+            "airK": 230.84118485449528,
+            "sampleElapsedS": 11400
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -3044,32 +3184,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.27210346484533504,
-              -0.9622680003092506,
+              0.2588190451025208,
+              -0.9659258262890685,
               0
             ],
-            "cosZenith": 0.27210346484533504,
-            "solarZenithRad": 1.2952180238484234,
-            "stellarElevationRad": 0.2755783029464731,
+            "cosZenith": 0.2588190451025208,
+            "solarZenithRad": 1.3089969389957472,
+            "stellarElevationRad": 0.26179938779914935,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 244.89311836080154,
-            "localSolarTimeHours": 16.94736842105263,
+            "localIncidentFluxWm2": 232.93714059226872,
+            "localSolarTimeHours": 17,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -1.2952180238484234
+              "longitudeRad": -1.3089969389957472
             },
             "terminatorNormalBody": [
-              0.27210346484533504,
-              -0.9622680003092506,
+              0.2588190451025208,
+              -0.9659258262890685,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.67820683557574,
-            "airK": 231.02041682591167
+            "airK": 231.02041682591167,
+            "sampleElapsedS": 13800
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -3170,11 +3315,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.47438747488206,
-            "airK": 231.22633989067816
+            "airK": 231.22633989067816,
+            "sampleElapsedS": 16800
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -3254,32 +3404,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.24548548714079904,
-              -0.9694002659393306,
+              -0.2588190451025208,
+              -0.9659258262890685,
               0
             ],
-            "cosZenith": -0.24548548714079904,
-            "solarZenithRad": 1.8188167994467224,
-            "stellarElevationRad": -0.2480204726518258,
+            "cosZenith": -0.2588190451025208,
+            "solarZenithRad": 1.8325957145940461,
+            "stellarElevationRad": -0.2617993877991496,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 18.94736842105263,
+            "localSolarTimeHours": 19,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -1.8188167994467224
+              "longitudeRad": -1.8325957145940461
             },
             "terminatorNormalBody": [
-              -0.24548548714079904,
-              -0.9694002659393306,
+              -0.2588190451025208,
+              -0.9659258262890685,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.1444336047028,
-            "airK": 231.4029727860253
+            "airK": 231.4029727860253,
+            "sampleElapsedS": 19800
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -3380,11 +3535,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 260.8179460358542,
-            "airK": 231.550124663009
+            "airK": 231.550124663009,
+            "sampleElapsedS": 22800
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -3464,32 +3624,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.6972968010939954,
-              -0.7167825131684513,
+              -0.7071067811865474,
+              -0.7071067811865476,
               0
             ],
-            "cosZenith": -0.6972968010939954,
-            "solarZenithRad": 2.3424155750450213,
-            "stellarElevationRad": -0.7716192482501247,
+            "cosZenith": -0.7071067811865474,
+            "solarZenithRad": 2.356194490192345,
+            "stellarElevationRad": -0.7853981633974483,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 20.94736842105263,
+            "localSolarTimeHours": 21,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -2.3424155750450213
+              "longitudeRad": -2.356194490192345
             },
             "terminatorNormalBody": [
-              -0.6972968010939954,
-              -0.7167825131684513,
+              -0.7071067811865474,
+              -0.7071067811865476,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 260.5591407177137,
-            "airK": 231.64808576532235
+            "airK": 231.64808576532235,
+            "sampleElapsedS": 25200
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -3590,11 +3755,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 260.23848493016965,
-            "airK": 231.74755003653803
+            "airK": 231.74755003653803,
+            "sampleElapsedS": 28200
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -3674,32 +3844,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.9622680003092503,
-              -0.27210346484533515,
+              -0.9659258262890682,
+              -0.25881904510252096,
               0
             ],
-            "cosZenith": -0.9622680003092503,
-            "solarZenithRad": 2.8660143506433196,
-            "stellarElevationRad": -1.295218023848423,
+            "cosZenith": -0.9659258262890682,
+            "solarZenithRad": 2.8797932657906435,
+            "stellarElevationRad": -1.308996938995747,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 22.94736842105263,
+            "localSolarTimeHours": 23,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -2.86601435064332
+              "longitudeRad": -2.8797932657906435
             },
             "terminatorNormalBody": [
-              -0.9622680003092503,
-              -0.27210346484533515,
+              -0.9659258262890682,
+              -0.25881904510252096,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.92086133301143,
-            "airK": 231.82325210517408
+            "airK": 231.82325210517408,
+            "sampleElapsedS": 31200
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -3800,11 +3975,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.6061339603229,
-            "airK": 231.87697219832464
+            "airK": 231.87697219832464,
+            "sampleElapsedS": 34200
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -3884,32 +4064,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.9694002659393304,
-              0.24548548714079932,
+              -0.9659258262890684,
+              0.2588190451025203,
               0
             ],
-            "cosZenith": -0.9694002659393304,
-            "solarZenithRad": 2.893572180937967,
-            "stellarElevationRad": -1.3227758541430705,
+            "cosZenith": -0.9659258262890684,
+            "solarZenithRad": 2.8797932657906444,
+            "stellarElevationRad": -1.3089969389957479,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 0.9473684210526336,
+            "localSolarTimeHours": 0.9999999999999964,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 2.893572180937967
+              "longitudeRad": 2.8797932657906444
             },
             "terminatorNormalBody": [
-              -0.9694002659393304,
-              0.24548548714079932,
+              -0.9659258262890684,
+              0.2588190451025203,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.35635175386574,
-            "airK": 231.90523780647587
+            "airK": 231.90523780647587,
+            "sampleElapsedS": 36600
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -4010,11 +4195,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.0465233957328,
-            "airK": 231.92348378529314
+            "airK": 231.92348378529314,
+            "sampleElapsedS": 39600
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -4094,32 +4284,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.7167825131684513,
-              0.6972968010939954,
+              -0.7071067811865475,
+              0.7071067811865475,
               0
             ],
-            "cosZenith": -0.7167825131684513,
-            "solarZenithRad": 2.3699734053396684,
-            "stellarElevationRad": -0.7991770785447718,
+            "cosZenith": -0.7071067811865475,
+            "solarZenithRad": 2.356194490192345,
+            "stellarElevationRad": -0.7853981633974483,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 2.94736842105263,
+            "localSolarTimeHours": 3,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 2.3699734053396684
+              "longitudeRad": 2.356194490192345
             },
             "terminatorNormalBody": [
-              -0.7167825131684513,
-              0.6972968010939954,
+              -0.7071067811865475,
+              0.7071067811865475,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.7392567370181,
-            "airK": 231.9240943897393
+            "airK": 231.9240943897393,
+            "sampleElapsedS": 42600
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -4220,11 +4415,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.43444709648884,
-            "airK": 231.9084170626165
+            "airK": 231.9084170626165,
+            "sampleElapsedS": 45600
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -4304,32 +4504,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.27210346484533576,
-              0.9622680003092503,
+              -0.2588190451025208,
+              0.9659258262890685,
               0
             ],
-            "cosZenith": -0.27210346484533576,
-            "solarZenithRad": 1.8463746297413706,
-            "stellarElevationRad": -0.275578302946474,
+            "cosZenith": -0.2588190451025208,
+            "solarZenithRad": 1.8325957145940461,
+            "stellarElevationRad": -0.2617993877991496,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 4.94736842105263,
+            "localSolarTimeHours": 5,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 1.8463746297413706
+              "longitudeRad": 1.8325957145940461
             },
             "terminatorNormalBody": [
-              -0.27210346484533576,
-              0.9622680003092503,
+              -0.2588190451025208,
+              0.9659258262890685,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.19230254709095,
-            "airK": 231.88499152335092
+            "airK": 231.88499152335092,
+            "sampleElapsedS": 48000
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -4430,11 +4635,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 257.89167365749006,
-            "airK": 231.84308722120085
+            "airK": 231.84308722120085,
+            "sampleElapsedS": 51000
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -4514,32 +4724,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.2454854871407986,
-              0.9694002659393305,
+              0.2588190451025202,
+              0.9659258262890684,
               0
             ],
-            "cosZenith": 0.2454854871407986,
-            "solarZenithRad": 1.3227758541430714,
-            "stellarElevationRad": 0.24802047265182514,
+            "cosZenith": 0.2588190451025202,
+            "solarZenithRad": 1.3089969389957479,
+            "stellarElevationRad": 0.2617993877991487,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 220.93693842671874,
-            "localSolarTimeHours": 6.94736842105263,
+            "localIncidentFluxWm2": 232.93714059226818,
+            "localSolarTimeHours": 6.9999999999999964,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 1.3227758541430714
+              "longitudeRad": 1.3089969389957479
             },
             "terminatorNormalBody": [
-              0.2454854871407986,
-              0.9694002659393305,
+              0.2588190451025202,
+              0.9659258262890684,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 257.72229683780404,
-            "airK": 231.79053398889207
+            "airK": 231.79053398889207,
+            "sampleElapsedS": 54000
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -4640,11 +4855,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 257.8020699027065,
-            "airK": 231.7392960073154
+            "airK": 231.7392960073154,
+            "sampleElapsedS": 57000
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -4724,32 +4944,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.6972968010939954,
-              0.7167825131684514,
+              0.7071067811865474,
+              0.7071067811865477,
               0
             ],
-            "cosZenith": 0.6972968010939954,
-            "solarZenithRad": 0.799177078544772,
-            "stellarElevationRad": 0.7716192482501245,
+            "cosZenith": 0.7071067811865474,
+            "solarZenithRad": 0.7853981633974486,
+            "stellarElevationRad": 0.785398163397448,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 627.5671209845958,
-            "localSolarTimeHours": 8.94736842105263,
+            "localIncidentFluxWm2": 636.3961030678926,
+            "localSolarTimeHours": 9,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 0.799177078544772
+              "longitudeRad": 0.7853981633974485
             },
             "terminatorNormalBody": [
-              0.6972968010939954,
-              0.7167825131684514,
+              0.7071067811865474,
+              0.7071067811865477,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.0254019762849,
-            "airK": 231.7076225527262
+            "airK": 231.7076225527262,
+            "sampleElapsedS": 59400
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -4850,11 +5075,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.4659195741038,
-            "airK": 231.68791786785593
+            "airK": 231.68791786785593,
+            "sampleElapsedS": 62400
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -4934,32 +5164,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.9622680003092504,
-              0.27210346484533576,
+              0.9659258262890685,
+              0.25881904510252085,
               0
             ],
-            "cosZenith": 0.9622680003092504,
-            "solarZenithRad": 0.27557830294647306,
-            "stellarElevationRad": 1.2952180238484234,
+            "cosZenith": 0.9659258262890685,
+            "solarZenithRad": 0.26179938779914846,
+            "stellarElevationRad": 1.308996938995748,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 866.0412002783254,
-            "localSolarTimeHours": 10.94736842105263,
+            "localIncidentFluxWm2": 869.3332436601617,
+            "localSolarTimeHours": 11,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 0.27557830294647384
+              "longitudeRad": 0.26179938779914946
             },
             "terminatorNormalBody": [
-              0.9622680003092504,
-              0.27210346484533576,
+              0.9659258262890685,
+              0.25881904510252085,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.03168524849156,
-            "airK": 231.69650479073118
+            "airK": 231.69650479073118,
+            "sampleElapsedS": 65400
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -5060,11 +5295,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 19595156.593474153
+            "dailyEnergyJm2": 19595156.593474153,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.6561916210785,
-            "airK": 231.73649939203202
+            "airK": 231.73649939203202,
+            "sampleElapsedS": 68400
           },
           "atmosphere": {
             "massKg": 317000000000000000,
@@ -5189,11 +5429,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.32685507364755,
-            "airK": 230.47438150554618
+            "airK": 230.47438150554618,
+            "sampleElapsedS": 6600
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -5294,11 +5539,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 262.4895983924535,
-            "airK": 231.02571189764154
+            "airK": 231.02571189764154,
+            "sampleElapsedS": 13200
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -5399,11 +5649,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 263.3629698690408,
-            "airK": 231.61753294982728
+            "airK": 231.61753294982728,
+            "sampleElapsedS": 19800
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -5504,11 +5759,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 263.8423837856517,
-            "airK": 232.20449166211475
+            "airK": 232.20449166211475,
+            "sampleElapsedS": 26400
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -5609,11 +5869,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 263.8509719334714,
-            "airK": 232.7365283204224
+            "airK": 232.7365283204224,
+            "sampleElapsedS": 33000
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -5714,11 +5979,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 263.34469163169365,
-            "airK": 233.1635347337377
+            "airK": 233.1635347337377,
+            "sampleElapsedS": 39600
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -5819,11 +6089,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 262.60833698275053,
-            "airK": 233.45227036229412
+            "airK": 233.45227036229412,
+            "sampleElapsedS": 46200
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -5924,11 +6199,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.88774804755076,
-            "airK": 233.61594926863822
+            "airK": 233.61594926863822,
+            "sampleElapsedS": 52800
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -6029,11 +6309,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.1813993885442,
-            "airK": 233.67456126090804
+            "airK": 233.67456126090804,
+            "sampleElapsedS": 59400
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -6134,11 +6419,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 260.4879824872132,
-            "airK": 233.64509115130087
+            "airK": 233.64509115130087,
+            "sampleElapsedS": 66000
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -6239,11 +6529,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.8063750619768,
-            "airK": 233.54193488605347
+            "airK": 233.54193488605347,
+            "sampleElapsedS": 72600
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -6344,11 +6639,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.1356140930466,
-            "airK": 233.3772699422575
+            "airK": 233.3772699422575,
+            "sampleElapsedS": 79200
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -6449,11 +6749,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.4748723343306,
-            "airK": 233.16138088413726
+            "airK": 233.16138088413726,
+            "sampleElapsedS": 85800
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -6554,11 +6859,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 257.82343801770133,
-            "airK": 232.9029426927717
+            "airK": 232.9029426927717,
+            "sampleElapsedS": 92400
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -6659,11 +6969,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 257.18069742217915,
-            "airK": 232.6092654295146
+            "airK": 232.6092654295146,
+            "sampleElapsedS": 99000
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -6764,11 +7079,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 256.5461199757896,
-            "airK": 232.2865042065507
+            "airK": 232.2865042065507,
+            "sampleElapsedS": 105600
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -6869,11 +7189,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 255.9192455706444,
-            "airK": 231.93983850046226
+            "airK": 231.93983850046226,
+            "sampleElapsedS": 112200
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -6974,11 +7299,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 255.2996737947625,
-            "airK": 231.57362468885907
+            "airK": 231.57362468885907,
+            "sampleElapsedS": 118800
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -7079,11 +7409,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 254.98034046266832,
-            "airK": 231.2031478148923
+            "airK": 231.2031478148923,
+            "sampleElapsedS": 125400
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -7184,11 +7519,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 255.17949906335625,
-            "airK": 230.87928297012508
+            "airK": 230.87928297012508,
+            "sampleElapsedS": 132000
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -7273,8 +7613,8 @@
               0
             ],
             "cosZenith": 0.7071067811865474,
-            "solarZenithRad": 0.7853981633974485,
-            "stellarElevationRad": 0.7853981633974481,
+            "solarZenithRad": 0.7853981633974486,
+            "stellarElevationRad": 0.785398163397448,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": true,
             "localIncidentFluxWm2": 636.3961030678926,
@@ -7289,11 +7629,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 255.8337390821937,
-            "airK": 230.64891706393018
+            "airK": 230.64891706393018,
+            "sampleElapsedS": 138600
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -7394,11 +7739,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 256.84961640165574,
-            "airK": 230.5441822595171
+            "airK": 230.5441822595171,
+            "sampleElapsedS": 145200
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -7499,11 +7849,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.1098870800591,
-            "airK": 230.58174306906065
+            "airK": 230.58174306906065,
+            "sampleElapsedS": 151800
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -7604,11 +7959,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 45378257.3743612
+            "dailyEnergyJm2": 45378257.3743612,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.48143660419333,
-            "airK": 230.76258192217844
+            "airK": 230.76258192217844,
+            "sampleElapsedS": 158400
           },
           "atmosphere": {
             "massKg": 609000000000000000,
@@ -7712,32 +8072,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.9679487013963562,
-              -0.2511479871810792,
+              0.9659258262890685,
+              -0.25881904510252085,
               0
             ],
-            "cosZenith": 0.9679487013963562,
-            "solarZenithRad": 0.25386607301735714,
-            "stellarElevationRad": 1.3169302537775394,
+            "cosZenith": 0.9659258262890685,
+            "solarZenithRad": 0.26179938779914846,
+            "stellarElevationRad": 1.308996938995748,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 871.1538312567207,
-            "localSolarTimeHours": 12.969696969696969,
+            "localIncidentFluxWm2": 869.3332436601617,
+            "localSolarTimeHours": 13,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -0.2538660730173571
+              "longitudeRad": -0.26179938779914946
             },
             "terminatorNormalBody": [
-              0.9679487013963562,
-              -0.2511479871810792,
+              0.9659258262890685,
+              -0.25881904510252085,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 260.9672089803437,
-            "airK": 230.33591212396664
+            "airK": 230.33591212396664,
+            "sampleElapsedS": 4800
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -7838,11 +8203,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.8230836590022,
-            "airK": 230.71468204675975
+            "airK": 230.71468204675975,
+            "sampleElapsedS": 9600
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -7922,32 +8292,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.7126941713788628,
-              -0.7014748877063214,
+              0.7071067811865475,
+              -0.7071067811865476,
               0
             ],
-            "cosZenith": 0.7126941713788628,
-            "solarZenithRad": 0.777464848615656,
-            "stellarElevationRad": 0.7933314781792405,
+            "cosZenith": 0.7071067811865475,
+            "solarZenithRad": 0.7853981633974484,
+            "stellarElevationRad": 0.7853981633974482,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 641.4247542409765,
-            "localSolarTimeHours": 14.969696969696969,
+            "localIncidentFluxWm2": 636.3961030678927,
+            "localSolarTimeHours": 15,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -0.777464848615656
+              "longitudeRad": -0.7853981633974484
             },
             "terminatorNormalBody": [
-              0.7126941713788628,
-              -0.7014748877063214,
+              0.7071067811865475,
+              -0.7071067811865476,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 262.4807162784514,
-            "airK": 231.1188793798613
+            "airK": 231.1188793798613,
+            "sampleElapsedS": 14400
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -8048,11 +8423,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 262.8925093191755,
-            "airK": 231.57552252710846
+            "airK": 231.57552252710846,
+            "sampleElapsedS": 19800
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -8132,32 +8512,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.26647381369003487,
-              -0.9638421585599422,
+              0.2588190451025208,
+              -0.9659258262890685,
               0
             ],
-            "cosZenith": 0.26647381369003487,
-            "solarZenithRad": 1.3010636242139548,
-            "stellarElevationRad": 0.26973270258094173,
+            "cosZenith": 0.2588190451025208,
+            "solarZenithRad": 1.3089969389957472,
+            "stellarElevationRad": 0.26179938779914935,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 239.82643232103138,
-            "localSolarTimeHours": 16.96969696969697,
+            "localIncidentFluxWm2": 232.93714059226872,
+            "localSolarTimeHours": 17,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -1.3010636242139548
+              "longitudeRad": -1.3089969389957472
             },
             "terminatorNormalBody": [
-              0.26647381369003487,
-              -0.9638421585599422,
+              0.2588190451025208,
+              -0.9659258262890685,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 262.9066486060036,
-            "airK": 231.95405665703348
+            "airK": 231.95405665703348,
+            "sampleElapsedS": 24600
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -8258,11 +8643,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 262.55606286763714,
-            "airK": 232.27833906535187
+            "airK": 232.27833906535187,
+            "sampleElapsedS": 29400
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -8342,32 +8732,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.2511479871810791,
-              -0.9679487013963562,
+              -0.2588190451025208,
+              -0.9659258262890685,
               0
             ],
-            "cosZenith": -0.2511479871810791,
-            "solarZenithRad": 1.8246623998122535,
-            "stellarElevationRad": -0.253866073017357,
+            "cosZenith": -0.2588190451025208,
+            "solarZenithRad": 1.8325957145940461,
+            "stellarElevationRad": -0.2617993877991496,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 18.96969696969697,
+            "localSolarTimeHours": 19,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -1.8246623998122538
+              "longitudeRad": -1.8325957145940461
             },
             "terminatorNormalBody": [
-              -0.2511479871810791,
-              -0.9679487013963562,
+              -0.2588190451025208,
+              -0.9659258262890685,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 262.0230532086348,
-            "airK": 232.52797132231382
+            "airK": 232.52797132231382,
+            "sampleElapsedS": 34200
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -8468,11 +8863,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 261.43372576782986,
-            "airK": 232.7240258271883
+            "airK": 232.7240258271883,
+            "sampleElapsedS": 39600
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -8552,32 +8952,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.7014748877063214,
-              -0.7126941713788627,
+              -0.7071067811865474,
+              -0.7071067811865476,
               0
             ],
-            "cosZenith": -0.7014748877063214,
-            "solarZenithRad": 2.3482611754105527,
-            "stellarElevationRad": -0.7774648486156561,
+            "cosZenith": -0.7071067811865474,
+            "solarZenithRad": 2.356194490192345,
+            "stellarElevationRad": -0.7853981633974483,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 20.96969696969697,
+            "localSolarTimeHours": 21,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -2.3482611754105527
+              "longitudeRad": -2.356194490192345
             },
             "terminatorNormalBody": [
-              -0.7014748877063214,
-              -0.7126941713788627,
+              -0.7071067811865474,
+              -0.7071067811865476,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 260.91834451100164,
-            "airK": 232.83211754655292
+            "airK": 232.83211754655292,
+            "sampleElapsedS": 44400
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -8678,11 +9083,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 260.410344735865,
-            "airK": 232.88559038890185
+            "airK": 232.88559038890185,
+            "sampleElapsedS": 49200
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -8762,32 +9172,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.9638421585599422,
-              -0.26647381369003503,
+              -0.9659258262890682,
+              -0.25881904510252096,
               0
             ],
-            "cosZenith": -0.9638421585599422,
-            "solarZenithRad": 2.871859951008852,
-            "stellarElevationRad": -1.3010636242139553,
+            "cosZenith": -0.9659258262890682,
+            "solarZenithRad": 2.8797932657906435,
+            "stellarElevationRad": -1.308996938995747,
             "stellarAzimuthRad": -1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 22.96969696969697,
+            "localSolarTimeHours": 23,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": -2.8718599510088514
+              "longitudeRad": -2.8797932657906435
             },
             "terminatorNormalBody": [
-              -0.9638421585599422,
-              -0.26647381369003503,
+              -0.9659258262890682,
+              -0.25881904510252096,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.9092248054957,
-            "airK": 232.8909629765963
+            "airK": 232.8909629765963,
+            "sampleElapsedS": 54000
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -8888,11 +9303,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.3531313528272,
-            "airK": 232.8466921051632
+            "airK": 232.8466921051632,
+            "sampleElapsedS": 59400
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -8972,32 +9392,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.9679487013963564,
-              0.25114798718107956,
+              -0.9659258262890684,
+              0.2588190451025203,
               0
             ],
-            "cosZenith": -0.9679487013963564,
-            "solarZenithRad": 2.8877265805724366,
-            "stellarElevationRad": -1.31693025377754,
+            "cosZenith": -0.9659258262890684,
+            "solarZenithRad": 2.8797932657906444,
+            "stellarElevationRad": -1.3089969389957479,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 0.9696969696969688,
+            "localSolarTimeHours": 0.9999999999999964,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 2.8877265805724357
+              "longitudeRad": 2.8797932657906444
             },
             "terminatorNormalBody": [
-              -0.9679487013963564,
-              0.25114798718107956,
+              -0.9659258262890684,
+              0.2588190451025203,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.86519899549864,
-            "airK": 232.7682541456526
+            "airK": 232.7682541456526,
+            "sampleElapsedS": 64200
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -9098,11 +9523,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.3828937651609,
-            "airK": 232.65771252903073
+            "airK": 232.65771252903073,
+            "sampleElapsedS": 69000
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -9182,32 +9612,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.7126941713788633,
-              0.7014748877063209,
+              -0.7071067811865475,
+              0.7071067811865475,
               0
             ],
-            "cosZenith": -0.7126941713788633,
-            "solarZenithRad": 2.364127804974138,
-            "stellarElevationRad": -0.7933314781792413,
+            "cosZenith": -0.7071067811865475,
+            "solarZenithRad": 2.356194490192345,
+            "stellarElevationRad": -0.7853981633974483,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 2.969696969696969,
+            "localSolarTimeHours": 3,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 2.364127804974138
+              "longitudeRad": 2.356194490192345
             },
             "terminatorNormalBody": [
-              -0.7126941713788633,
-              0.7014748877063209,
+              -0.7071067811865475,
+              0.7071067811865475,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 257.9058977695067,
-            "airK": 232.5190311630491
+            "airK": 232.5190311630491,
+            "sampleElapsedS": 73800
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -9308,11 +9743,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 257.37526972947217,
-            "airK": 232.3337284221692
+            "airK": 232.3337284221692,
+            "sampleElapsedS": 79200
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -9392,32 +9832,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              -0.26647381369003537,
-              0.9638421585599422,
+              -0.2588190451025208,
+              0.9659258262890685,
               0
             ],
-            "cosZenith": -0.26647381369003537,
-            "solarZenithRad": 1.8405290293758387,
-            "stellarElevationRad": -0.2697327025809422,
+            "cosZenith": -0.2588190451025208,
+            "solarZenithRad": 1.8325957145940461,
+            "stellarElevationRad": -0.2617993877991496,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": false,
             "localIncidentFluxWm2": 0,
-            "localSolarTimeHours": 4.969696969696969,
+            "localSolarTimeHours": 5,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 1.840529029375839
+              "longitudeRad": 1.8325957145940461
             },
             "terminatorNormalBody": [
-              -0.26647381369003537,
-              0.9638421585599422,
+              -0.2588190451025208,
+              0.9659258262890685,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 256.90864569951174,
-            "airK": 232.14638764772343
+            "airK": 232.14638764772343,
+            "sampleElapsedS": 84000
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -9518,11 +9963,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 256.4465331099947,
-            "airK": 231.94057123871568
+            "airK": 231.94057123871568,
+            "sampleElapsedS": 88800
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -9602,32 +10052,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.2511479871810791,
-              0.9679487013963562,
+              0.2588190451025202,
+              0.9659258262890684,
               0
             ],
-            "cosZenith": 0.2511479871810791,
-            "solarZenithRad": 1.3169302537775396,
-            "stellarElevationRad": 0.253866073017357,
+            "cosZenith": 0.2588190451025202,
+            "solarZenithRad": 1.3089969389957479,
+            "stellarElevationRad": 0.2617993877991487,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 226.0331884629712,
-            "localSolarTimeHours": 6.969696969696969,
+            "localIncidentFluxWm2": 232.93714059226818,
+            "localSolarTimeHours": 6.9999999999999964,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 1.3169302537775396
+              "longitudeRad": 1.3089969389957479
             },
             "terminatorNormalBody": [
-              0.2511479871810791,
-              0.9679487013963562,
+              0.2588190451025202,
+              0.9659258262890684,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 256.17882325742096,
-            "airK": 231.72404404795938
+            "airK": 231.72404404795938,
+            "sampleElapsedS": 93600
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -9728,11 +10183,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 256.317019253938,
-            "airK": 231.5013910956414
+            "airK": 231.5013910956414,
+            "sampleElapsedS": 99000
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -9812,32 +10272,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.7014748877063207,
-              0.7126941713788635,
+              0.7071067811865474,
+              0.7071067811865477,
               0
             ],
-            "cosZenith": 0.7014748877063207,
-            "solarZenithRad": 0.7933314781792415,
-            "stellarElevationRad": 0.777464848615655,
+            "cosZenith": 0.7071067811865474,
+            "solarZenithRad": 0.7853981633974486,
+            "stellarElevationRad": 0.785398163397448,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 631.3273989356886,
-            "localSolarTimeHours": 8.969696969696969,
+            "localIncidentFluxWm2": 636.3961030678926,
+            "localSolarTimeHours": 9,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 0.7933314781792415
+              "longitudeRad": 0.7853981633974485
             },
             "terminatorNormalBody": [
-              0.7014748877063207,
-              0.7126941713788635,
+              0.7071067811865474,
+              0.7071067811865477,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 256.7844530237977,
-            "airK": 231.3514609940724
+            "airK": 231.3514609940724,
+            "sampleElapsedS": 103800
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -9938,11 +10403,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 257.51111393604623,
-            "airK": 231.26693156969284
+            "airK": 231.26693156969284,
+            "sampleElapsedS": 108600
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -10022,32 +10492,37 @@
           },
           "illumination": {
             "starDirectionBody": [
-              0.9638421585599419,
-              0.26647381369003553,
+              0.9659258262890685,
+              0.25881904510252085,
               0
             ],
-            "cosZenith": 0.9638421585599419,
-            "solarZenithRad": 0.2697327025809424,
-            "stellarElevationRad": 1.3010636242139542,
+            "cosZenith": 0.9659258262890685,
+            "solarZenithRad": 0.26179938779914846,
+            "stellarElevationRad": 1.308996938995748,
             "stellarAzimuthRad": 1.5707963267948966,
             "isDay": true,
-            "localIncidentFluxWm2": 867.4579427039478,
-            "localSolarTimeHours": 10.969696969696969,
+            "localIncidentFluxWm2": 869.3332436601617,
+            "localSolarTimeHours": 11,
             "substellar": {
               "latitudeRad": 0,
-              "longitudeRad": 0.2697327025809424
+              "longitudeRad": 0.26179938779914946
             },
             "terminatorNormalBody": [
-              0.9638421585599419,
-              0.26647381369003553,
+              0.9659258262890685,
+              0.25881904510252085,
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 258.41771020667767,
-            "airK": 231.25938091183085
+            "airK": 231.25938091183085,
+            "sampleElapsedS": 113400
           },
           "atmosphere": {
             "massKg": 3870000000000000,
@@ -10148,11 +10623,16 @@
               0
             ],
             "dailyMeanFluxWm2": 286.4788975654116,
-            "dailyEnergyJm2": 34033693.0307709
+            "dailyEnergyJm2": 34033693.0307709,
+            "site": {
+              "latitudeRad": 0,
+              "longitudeRad": 0
+            }
           },
           "thermal": {
             "surfaceK": 259.5398775893382,
-            "airK": 231.34702563162986
+            "airK": 231.34702563162986,
+            "sampleElapsedS": 118800
           },
           "atmosphere": {
             "massKg": 3870000000000000,

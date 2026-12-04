@@ -12,6 +12,12 @@ node demo/four-planets.mjs --write
 node benchmarks/rotation.mjs
 ```
 
+## 消费端
+
+使用 `node cli.mjs test/fixtures/rotation-environment-request.json` 生成 v0.2 单时刻环境 JSON；四行星演示命令另生成可选择多个时刻的样本包。在轨道星图的「数据」页导入，右侧行星档案显示该采样点的太阳时、昼夜、入射辐照和来源。导入样本使用自己的历元；星图轨道时钟和项目设定保持独立。
+
+多速率模块在同一时刻按依赖顺序执行，优先级仅在可执行模块间决胜。首个提供方样本晚于消费者时，调用方需提供初值或调整采样间隔。一次 `advance` 成功后同时提交状态、时钟、排程和诊断。模块更新应同步，状态写入通过 `StateStore`。模块私有状态若需参与回滚，应提供成对的 `serialize` 和 `restore`，文件写入或发送消息等外部操作应在提交后由消费者触发。
+
 ## 0.2.0 实现
 
 | 部分 | 当前能力 |

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "0.2",
+  "operation": "rotation-environment",
+  "units": "SI",
+  "configurationId": "meridian-test",
+  "bodyId": "1",
+  "time": {"epochId":"model-zero","scale":"MODEL","elapsedS":26100},
+  "rotation": {"periodS":104400,"axisInertial":[0,0,1],"phaseAtEpochRad":0},
+  "boundary": {"starDirectionInertial":[1,0,0],"incidentFluxWm2":900},
+  "site": {"latitudeRad":0,"longitudeRad":-1.5707963267948966}
+}

@@ -21,7 +21,7 @@
     "provenance": {"type":"object","required":["kind"]}
   },
   "$defs": {
-    "vector": {"type":"array","prefixItems":[{"type":"number"},{"type":"number"},{"type":"number"}],"items":false},
-    "quaternion": {"type":"array","prefixItems":[{"type":"number"},{"type":"number"},{"type":"number"},{"type":"number"}],"items":false}
+    "vector": {"type":"array","minItems":3,"prefixItems":[{"type":"number"},{"type":"number"},{"type":"number"}],"items":false},
+    "quaternion": {"type":"array","minItems":4,"prefixItems":[{"type":"number"},{"type":"number"},{"type":"number"},{"type":"number"}],"items":false}
   }
 }

@@ -25,3 +25,9 @@ node validation/run.mjs
 node validation/rotation-environment.mjs
 node demo/four-planets.mjs --write
 ```
+# 调度与星图消费复验
+
+- `node --test` 在 Node 24.22.3 通过 27 项。故意让后续时刻的模块抛错，确认之前暂存的写入、模块私有状态和排程都回滚。0.1 s 步长推进 1,000 s 执行了 10,000 次，分段推进和快照恢复得到相同终态。
+- `node validation/rotation-environment.mjs` 得到周转闭合误差 0、参考系往返误差 1.2561e-15 m、截获功率相对误差 1.4721e-8。`node demo/four-planets.mjs --write` 生成每颗行星 24 个样本，复跑 SHA-256 为 `0a745451f387ec3f57e620521264f367622ba20ceb82d8935d74e403260d6843`，结果逐字节一致。
+- `node Preview/tests/planetary-environment.cjs` 在 Edge 无头模式实际加载离线星图。真实 CLI 文件显示 Meridian 12:00 和 900 W/m²。无效版本被拒绝，之前的合法样本仍在。四行星文件切到 Ferrum 第 12 个样本后显示 34,200 s、00:00、夜、0 W/m²。
+
