@@ -19,3 +19,4 @@ export * from './core/scheduler.mjs';
 export * from './core/simulation.mjs';
 export * from './body-environment.mjs';
 export * from './rotation-environment.mjs';
+export * from './pressure-pulse.mjs';
