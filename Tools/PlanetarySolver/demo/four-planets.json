@@ -1,0 +1,21 @@
+{
+  "dataStatus": {
+    "canonicalFromRepository": ["id", "name", "radiusM", "bulkDensityKgM3", "atmosphereMassKg", "compositionMoleFraction", "rotationPeriodS"],
+    "undefinedCanonical": ["axialTiltRad", "initialOrientation", "initialRotationPhase", "bondAlbedo", "stellarIrradianceWm2", "thermalProperties"],
+    "warning": "Experimental boundary and thermal values below are validation inputs, not STAR-PROJECT canon."
+  },
+  "experimentalBoundary": {
+    "starDirectionInertial": [1, 0, 0],
+    "incidentFluxWm2": 900,
+    "axisInertial": [0, 0, 1],
+    "phaseAtEpochRad": 0,
+    "bondAlbedo": 0.3,
+    "thermal": {"surfaceCapacity": 2000000, "airCapacity": 200000, "columnKgM2": 200, "absorptionM2Kg": 0.004, "heatExchange": 1.5}
+  },
+  "planets": [
+    {"id":"1","name":"Meridian","radiusM":1500000,"bulkDensityKgM3":5050,"atmosphereMassKg":4.01e17,"rotationPeriodS":104400,"compositionMoleFraction":{"N2":0.25,"CO2":0.74,"Ar":0.01}},
+    {"id":"2","name":"Ferrum","radiusM":4900000,"bulkDensityKgM3":5550,"atmosphereMassKg":3.17e17,"rotationPeriodS":68400,"compositionMoleFraction":{"N2":0.09,"CO2":0.89,"Ar":0.02}},
+    {"id":"3","name":"Rime","radiusM":2200000,"bulkDensityKgM3":2600,"atmosphereMassKg":6.09e17,"rotationPeriodS":158400,"compositionMoleFraction":{"N2":0.99,"CO2":0,"Ar":0.01}},
+    {"id":"4","name":"Cinder","radiusM":3400000,"bulkDensityKgM3":3550,"atmosphereMassKg":3.87e15,"rotationPeriodS":118800,"compositionMoleFraction":{"N2":0.02,"CO2":0.97,"Ar":0.01}}
+  ]
+}

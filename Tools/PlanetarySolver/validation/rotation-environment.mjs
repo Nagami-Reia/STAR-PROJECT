@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {createRigidRotation,interceptedPowerNumerical,surfaceIllumination,norm,sub} from '../src/index.mjs';
+const rotation=createRigidRotation({periodS:86400,axisInertial:[.2,-.3,.9327379053],phaseAtEpochRad:.41});
+const start=rotation.at(0),end=rotation.at(86400),roundTrip=start.inertialToBody(start.bodyToInertial([2,-7,4]));
+assert.ok(norm(sub(start.orientationWxyz,end.orientationWxyz))<1e-12);
+assert.ok(norm(sub(roundTrip,[2,-7,4]))<1e-12);
+const radius=6371000,flux=1361,power=interceptedPowerNumerical({radiusM:radius,incidentFluxWm2:flux,samples:200000});
+const expected=Math.PI*radius**2*flux,relativeInterceptError=Math.abs(power-expected)/expected;
+assert.ok(relativeInterceptError<2e-5);
+const noon=surfaceIllumination({rotation:createRigidRotation({periodS:86400}),timeS:0,starDirectionInertial:[1,0,0],incidentFluxWm2:flux,latitudeRad:0,longitudeRad:0});
+assert.equal(noon.localIncidentFluxWm2,flux);
+console.log(JSON.stringify({rotationClosure: norm(sub(start.orientationWxyz,end.orientationWxyz)),frameRoundTripM:norm(sub(roundTrip,[2,-7,4])),relativeInterceptError},null,2));

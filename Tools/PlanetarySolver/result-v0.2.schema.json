@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://star-project.invalid/planetary-environment-v0.2.schema.json",
+  "title": "Rotation-driven planetary environment result v0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion","solver","configurationId","bodyId","time","units","frames","rotation","illumination","thermal","atmosphere","dynamics","provenance"],
+  "properties": {
+    "schemaVersion": {"const":"0.2"},
+    "solver": {"type":"object","required":["version","model","level"],"properties":{"version":{"const":"0.2.0"},"model":{"const":"rotation-environment"},"level":{"type":"string"}}},
+    "configurationId": {"type":"string","minLength":1},
+    "bodyId": {"type":"string","minLength":1},
+    "time": {"type":"object","required":["epochId","scale","elapsedS"],"properties":{"epochId":{"type":"string"},"scale":{"enum":["MODEL","TAI","TDB"]},"elapsedS":{"type":"number"}}},
+    "units": {"const":"SI"},
+    "frames": {"type":"object","required":["orientation","quaternionOrder","longitude"],"properties":{"orientation":{"const":"body-to-system-inertial"},"quaternionOrder":{"const":"wxyz"},"longitude":{"const":"east-positive"}}},
+    "rotation": {"type":"object","required":["periodS","phaseRad","orientationWxyz","angularVelocityInertial"],"properties":{"periodS":{"type":"number","exclusiveMinimum":0},"phaseRad":{"type":"number"},"orientationWxyz":{"$ref":"#/$defs/quaternion"},"angularVelocityInertial":{"$ref":"#/$defs/vector"}}},
+    "illumination": {"type":"object","required":["localIncidentFluxWm2","localSolarTimeHours","isDay","substellar"],"properties":{"localIncidentFluxWm2":{"type":"number","minimum":0},"localSolarTimeHours":{"type":"number","minimum":0,"exclusiveMaximum":24},"isDay":{"type":"boolean"},"substellar":{"type":"object"}}},
+    "thermal": {"type":["object","null"]},
+    "atmosphere": {"type":["object","null"]},
+    "dynamics": {"type":["object","null"]},
+    "provenance": {"type":"object","required":["kind"]}
+  },
+  "$defs": {
+    "vector": {"type":"array","prefixItems":[{"type":"number"},{"type":"number"},{"type":"number"}],"items":false},
+    "quaternion": {"type":"array","prefixItems":[{"type":"number"},{"type":"number"},{"type":"number"},{"type":"number"}],"items":false}
+  }
+}

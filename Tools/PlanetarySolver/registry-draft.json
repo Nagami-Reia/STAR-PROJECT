@@ -15,5 +15,12 @@
  {"id":"atmosphere.mass","symbol":"M_atm","unit":"kg","kind":"input_or_state","dependencies":[]},
  {"id":"atmosphere.pressure_reference","symbol":"p_s","unit":"Pa","kind":"derived","dependencies":["atmosphere.mass","body.gravity_reference","body.radius"],"formula":"gM_atm/(4πR²)","validity":"Thin hydrostatic atmosphere, global area mean"},
  {"id":"thermal.surface_field","symbol":"T_s(x,t)","unit":"K","kind":"state","dependencies":["radiation.absorbed_global","atmosphere.pressure_reference"],"validity":"Requires local forcing, transport, thermal capacities and a closed energy ledger"},
+ {"id":"rotation.period","symbol":"P_rot","unit":"s","kind":"input","dependencies":[],"validity":"Prescribed constant rigid-body rotation; signed sense is a separate field"},
+ {"id":"rotation.orientation","symbol":"q_BI","unit":"1","kind":"derived","dependencies":["rotation.period"],"formula":"q(axis, phase0 + sense*2π(t-t0)/P) q0","validity":"Quaternion order w,x,y,z; active body-to-inertial rotation"},
+ {"id":"rotation.angular_velocity","symbol":"ω","unit":"rad/s","kind":"derived","dependencies":["rotation.period"],"formula":"sense*2π axis/P","validity":"Constant inertial rotation axis"},
+ {"id":"radiation.star_direction","symbol":"s","unit":"1","kind":"boundary","dependencies":[],"validity":"Explicit replaceable boundary; parallel rays"},
+ {"id":"radiation.local_incident","symbol":"Q","unit":"W/m²","kind":"derived","dependencies":["rotation.orientation","radiation.star_direction","radiation.incident"],"formula":"S max(0,n·s)","validity":"Spherical surface and collimated stellar radiation"},
+ {"id":"dynamics.coriolis","symbol":"a_cor","unit":"m/s²","kind":"derived","dependencies":["rotation.angular_velocity"],"formula":"-2ω×v_rel","validity":"Velocity is relative to the rotating frame"},
+ {"id":"dynamics.centrifugal","symbol":"a_cf","unit":"m/s²","kind":"derived","dependencies":["rotation.angular_velocity"],"formula":"-ω×(ω×r)","validity":"r is measured from the rotation axis in the rotating frame"},
  {"id":"render.exposure","symbol":"E","unit":"1","kind":"render","dependencies":[],"validity":"Presentation control; excluded from radiative forcing"}
 ]

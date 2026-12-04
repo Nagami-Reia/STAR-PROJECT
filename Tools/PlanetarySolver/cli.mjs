@@ -39,7 +39,7 @@ if(!requestPath){
             default:
                 throw new RangeError('Unsupported operation');
         }
-        const reply={schemaVersion,solver:{version:'0.1.0',model:operation,level:operation==='thermal-step'?'L1':'L0'},
+        const reply={schemaVersion,solver:{version:'0.2.0',model:operation,level:operation==='thermal-step'?'L1':'L0'},
             configurationId,bodyId,time,frame,units:'SI',operation,status:data?'OK':'MISSING_INPUT',data,
             diagnostics:{convergence:'NOT_APPLICABLE',error:null,warnings:operation==='thermal-step'?['Fixed step. Verify temporal convergence for the supplied case.']:[],
             assumptions:['Timescale, epoch and frame describe the supplied inputs; no conversion is applied.']},

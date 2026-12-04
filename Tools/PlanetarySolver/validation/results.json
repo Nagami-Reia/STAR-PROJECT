@@ -76,8 +76,8 @@
     {
       "steps": 512,
       "stepS": 3004.256719520243,
-      "positionErrorM": 31539.405189184083,
-      "relativeEnergyError": -2.952107092840586e-15
+      "positionErrorM": 31539.405189175468,
+      "relativeEnergyError": -2.5303775081490735e-15
     },
     {
       "steps": 1024,
@@ -96,7 +96,7 @@
     "stepS": 25,
     "surfaceK": 282.3937074556151,
     "airK": 251.79343270249183,
-    "residualJm2": -0.0000013597032193501946
+    "residualJm2": -0.0000013597129964182386
   },
   "thermal": [
     {
