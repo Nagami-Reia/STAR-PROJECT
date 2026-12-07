@@ -162,6 +162,24 @@ This project is currently dominated by CODEX (CHATGPT 6.2 Astra). Please pay att
 
 ## 撞击盆地云层
 
-Meridian 的行星体积云以平均地表为基准，云底 3 km，云顶 7 km。天空组件的底球比平均地表低 2 km，因此组件中的云底为 5 km。云使用连续的三维世界坐标噪声，由恒星向地表投下云影。40 km 是本次飞越的游戏卡门线，穿越时保持同一套天空和云渲染。盆地坐标约南纬 10°、东经 25°。驾驶时按住 V 可读基准海拔。
+Meridian 的体积云分布在平均地表以上 3–7 km。天空组件的底球比平均地表低 2 km，因此组件中的云底为 5 km。锋面决定云带与晴空的位置，局部上升气流决定云冠的高度。云体与云影共用同一套随风移动的三维密度场。40 km 是游戏卡门线，飞越时可连续回望撞击盆地。盆地位于南纬约 10°、东经约 25°，驾驶时按住 V 可读基准海拔。
 
-在 Windows Development 包上运行 `./Tools/TestBasinCloud.ps1 -Film`。测试从盆地接地位置用驾驶输入升空，再用可重复的镜头轨迹拍摄从地面至 1,100 km 的过程。性能测试在相同输出分辨率下依次关闭和开启云，逐帧写入游戏 Saved/CloudTraverse/timings.csv；录像采帧单独运行。云影对照固定在云底下方俯视同一处地面，分别记录零地表云影强度与正常强度。
+在关卡中选择 Meridian 行星，可用 Atmosphere 分类下的 Weather Offset Km 平移整片云带。调整锋面、风向、云冠和侵蚀尺度时，编辑 `Tools/SurfaceShaders/MeridianWeather.ush`，再从 UE 的 Python 菜单运行 `Tools/CreateBasinCloud.py`，一并保存云体与地表材质。近地云影由恒星的局部阴影图提供。基准海拔 5–32 km 逐渐过渡到沿恒星方向穿过云壳计算的地表阴影，使轨道上的云影保持在对应的地表位置。
+
+在 Windows Development 包上运行以下命令。第一项使用驾驶输入从盆地升空，并另行记录 181 张从地面穿云、越过 40 km、飞到 1,100 km 的画面。开云和关云两次各测量 360 帧，采图单独运行。第二项需要 Python、NumPy 和 Pillow。
+
+```powershell
+.\Tools\TestBasinCloud.ps1 -Film -EvidenceDirectory "$PWD/Build/BasinReview"
+python Tools/ReviewOrbitalMotion.py Build/BasinReview/Motion --check
+```
+
+`Lighting` 包含轨道斜光、山脊日落、云顶机位。`User/Saved/CloudTraverse` 包含 `timings.csv`、穿云序列，以及近地和轨道固定机位的地表云影开关对照。`Motion` 记录 300 km 俯视、1,600 km 看向行星盘面、55 km 掠过地平线和从 2,400 km 逼近至 24 km 的连续画面。复核脚本在前后各一帧和各两帧中追踪同一受光地表位置，检测短时骤暗。开云时还会把疑似黑闪分别投影到 3、5、7 km 云高，检验移动的云缘能否解释亮度变化。报告保留原始候选数和复核后的黑闪数。[与 v0.9.0 的同机位实机对照](Docs/Images/MeridianCloudReview.jpg)
+
+2026-12-07 在 RTX 5060 Laptop 上用 UE 5.8.4 Windows Development 包实测。D3D12 以原生分辨率渲染，关闭垂直同步和动态分辨率。表中时间单位为毫秒，P95 取每趟 360 帧的第 95 百分位。
+
+| 分辨率 | v0.9.0 开云 GPU P95 | 本版关云 GPU P95 | 本版开云 GPU 中位数 | 本版开云 GPU P95 | 本版开云整帧 P95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1280 × 720 | 4.30 | 3.32 | 7.08 | 8.44 | 10.20 |
+| 1920 × 1080 | 7.65 | 6.26 | 12.35 | 14.45 | 16.87 |
+
+两种分辨率共检查 768 张运动帧。1080p 的高速接近路线有一个近黑候选点，按云高对齐前后帧后可见云缘视差，其余路线也通过了黑闪检查。同机位比较 v0.9.0 与本版时，1,600 km 行星盘面四个抽样画面中明显受云增亮的受光像素从 73.1% 降至 54.5%。该比例只描述这组画面。

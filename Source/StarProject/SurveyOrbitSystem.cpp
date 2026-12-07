@@ -214,7 +214,8 @@ void ASurveyOrbitSystem::UpdateScene()
     FVector Eye=FVector::ZeroVector;FRotator Rotation;
     if(auto* PC=GetWorld()->GetFirstPlayerController())PC->GetPlayerViewPoint(Eye,Rotation);
     if(Star)Star->PlaceInSystem(Sun,Eye,LightAt(Eye),StarRadiusKm*1.e5,VisiblePhotosphere(Eye,Sun-Eye));
-    if(MeridianTerrain)MeridianTerrain->SetStarlight(Sun.GetSafeNormal(),ASurveyStar::LightTint()*LightAt(FVector::ZeroVector));
+    if(MeridianTerrain)MeridianTerrain->SetStarlight(Sun.GetSafeNormal(),ASurveyStar::LightTint()*LightAt(FVector::ZeroVector),
+        Star ? Star->GetSurfaceCloudShadowStrength() : 0.f);
     for(int I=0;I<Globes.Num();++I)if(Globes[I]){
         const FVector Center=Position(I,Elapsed);Globes[I]->SetWorldLocation(Center);
         const FVector Ray=(Sun-Center).GetSafeNormal();

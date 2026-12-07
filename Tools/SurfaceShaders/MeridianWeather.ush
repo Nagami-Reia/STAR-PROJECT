@@ -1,0 +1,58 @@
+struct MeridianWeather
+{
+    float hash(float3 p) {
+        p = frac(p * .1031);
+        p += dot(p,p.yzx+33.33);
+        return frac((p.x+p.y)*p.z);
+    }
+    float value(float3 p) {
+        float3 i=floor(p), f=frac(p);
+        f=f*f*(3.-2.*f);
+        float4 a=float4(hash(i),hash(i+float3(1,0,0)),hash(i+float3(0,1,0)),hash(i+float3(1,1,0)));
+        i.z+=1.;
+        float4 b=float4(hash(i),hash(i+float3(1,0,0)),hash(i+float3(0,1,0)),hash(i+float3(1,1,0)));
+        float4 c=lerp(a,b,f.z);
+        return lerp(lerp(c.x,c.y,f.x),lerp(c.z,c.w,f.x),f.y);
+    }
+    // The same columns drive scattering and terrain illumination. Projection onto
+    // the sphere removes face boundaries and keeps a column coherent with altitude.
+    float2 column(float3 km,float3 wind) {
+        float3 p=normalize(km)*1500.+wind;
+        float warp=value(p*.009+17.);
+        float front=value(p*.015+float3(2.,-3.,4.)+1.8*warp);
+        float street=value(p*float3(.085,.040,.070)+5.6+1.4*warp);
+        return float2(.49*front+.51*street,street);
+    }
+    float density(Texture3D noise,SamplerState smp,float3 km,float3 wind,float h,float footprintKm,
+                  out float skyVisibility) {
+        skyVisibility=1.;
+        float2 weather=column(km,wind);
+        if(weather.x<.435) return 0.;
+        float3 p=km+wind;
+        // The volume contains tileable cellular octaves. Explicit mips also work in
+        // the shadow pass, where screen derivatives do not describe a camera pixel.
+        float mip=log2(max(.001,footprintKm)*32./17.);
+        float textureShape=noise.SampleLevel(smp,p/17.,max(0.,mip)).r;
+        float fine=noise.SampleLevel(smp,p/4.1+float3(.2,.3,.7),max(0.,mip+2.05)).r;
+        float lobe=value(p*.155+float3(3.,8.,1.));
+        float billow=saturate((textureShape-.48)*2.9);
+        float core=smoothstep(.46,.74,weather.x+.32*(lobe-.5)+.16*(billow-.5));
+        // Bring even the tallest local lobe continuously to zero at a front edge.
+        core*=smoothstep(.435,.48,weather.x);
+        float base=.05+.08*(1.-weather.y);
+        // A moist bank can contain both shallow wisps and high convective towers.
+        // Derive the crown from local updrafts even inside a saturated footprint.
+        float updraft=smoothstep(.25,.80,.67*lobe+.33*billow+.25*(weather.x-.50));
+        float curls=saturate(.5+(fine-.60)*3.7);
+        float top=.13+.83*sqrt(core)*(.18+.82*updraft)+.125*(curls-.5);
+        float envelope=smoothstep(base,base+.075,h)*(1.-smoothstep(top-.075,top+.025,h));
+        float rim=.15*(1.-billow)+.21*(1.-curls);
+        // Optical depth above the sample reduces diffuse sky fill in the cloud's
+        // interior. Direct starlight still marches through the actual 3D density.
+        skyVisibility=.08+.92*exp(-max(0.,top-h)*(4.+5.*core));
+        return .00165*pow(saturate((core*envelope-rim)*1.30),1.38);
+    }
+};
+MeridianWeather field;
+// Fixed geographic phase: a broken deck at the outcrop and a bank over the basin.
+float3 wind = float3(-377.,33.,448.) + WeatherOffsetKm + float3(-.006,.0025,.001)*Seconds;

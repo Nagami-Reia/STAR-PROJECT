@@ -11,10 +11,18 @@ struct FieldNoise {
 
 float3 d=normalize(P);
 float px=max(length(ddx(Q)),length(ddy(Q)));
+// Resolve kilometre-scale deposits in the same geographic frame at every LOD.
+float mass=g.value(d*8.+3.1);
+float folded=g.value(d*42.+1.7*mass);
+float deposit=smoothstep(.32,.73,.68*mass+.32*folded);
+float3 provinces=lerp(float3(.073,.048,.037),float3(.265,.177,.105),deposit);
+float basin=1.-smoothstep(.105,.23,distance(d,normalize(float3(.89,.42,-.17))));
+float3 orbital=lerp(provinces,float3(.17,.117,.085),basin*.62);
+float broad=smoothstep(500.,18000.,px);
+if(broad>=1.) return orbital*CloudTransmission;
 float beds=lerp(g.value(Q*.0025),.5,smoothstep(.25,1.,px*.0025))*.62+
            lerp(g.value(Q*.008),.5,smoothstep(.25,1.,px*.008))*.38;
 float ridge=smoothstep(450.,2450.,length(P)-150000000.);
-float basin=1.-smoothstep(.105,.23,distance(d,normalize(float3(.89,.42,-.17))));
 float3 dust=lerp(Albedo*float3(.81,.68,.62),float3(.19,.155,.135),basin*.88);
 float layer=(length(P)-150000000.)*.038+g.value(Q*.009)*1.7+d.z*23.;
 float strata=smoothstep(.70,.92,sin(layer))*(1.-smoothstep(.35,1.4,fwidth(layer)));
@@ -47,4 +55,4 @@ float ripple=sin(wind.x+1.4*sin(wind.y)+2.3*beds);
 float relief=ripple*(1.-smoothstep(.2,1.4,fwidth(wind.x)));
 float grains=(g.value(Q*.19)-.5)*(1.-smoothstep(.6,3.5,px));
 float3 firn=lerp(float3(.16,.22,.255),float3(.31,.36,.375),beds)*(.93+.08*relief+.18*grains);
-return lerp(color,firn,frostRegion*snow);
+return lerp(lerp(color,firn,frostRegion*snow),orbital,broad)*CloudTransmission;

@@ -37,11 +37,6 @@ def code(m,prop,filename,extra):
         plug(tint,"",n,"Tint")
         assert e.connect_material_property(n,"",prop)
         plug(local_position(m),"",n,"P")
-    elif extra=="Q":
-        pins=list(n.get_editor_property("inputs"))
-        if not any(str(i.get_editor_property("input_name"))=="Q" for i in pins):
-            pin=u.CustomInput();pin.set_editor_property("input_name","Q");pins.append(pin);n.set_editor_property("inputs",pins)
-            plug(local_position(m),"",n,"Q")
     elif extra != "Tint":
         plug(local_position(m),"",n,"P")
     n.set_editor_property("code",text)
@@ -51,8 +46,12 @@ for asset,prop,file,extra in [
     ("/Game/Survey/Port/M_Glass",u.MaterialProperty.MP_EMISSIVE_COLOR,"Facade.ush",""),
     *(("/Game/Survey/Port/"+name,u.MaterialProperty.MP_BASE_COLOR,"Cladding.ush","Tint")
       for name in ("M_Alloy","M_Shell","M_Plaza")),
-    ("/Game/Survey/M_Regolith",u.MaterialProperty.MP_BASE_COLOR,"Regolith.ush","Q"),
 ]:
     if u.EditorAssetLibrary.does_asset_exist(asset):
         code(u.load_asset(asset),prop,file,extra)
+if u.EditorAssetLibrary.does_asset_exist("/Game/Survey/M_Regolith"):
+    # Use the same cloud columns when authoring just the surface materials.
+    from runpy import run_path
+    wire=run_path(str(Path(__file__).with_name("CreateBasinCloud.py")))
+    wire["update_ground"](u.load_asset("/Game/Survey/M_Regolith"))
 print("SURFACE_REFINEMENT_SAVED")

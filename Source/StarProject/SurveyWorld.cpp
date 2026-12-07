@@ -21,6 +21,12 @@ constexpr int Stride=TileCells+1;
 constexpr int Across=SurveyTerrain::Cells/TileCells;
 const FLinearColor ClearSkyTint(.78f,.96f,1.38f);
 const FLinearColor LowSunTint(1.18f,.66f,.39f);
+// The finite shadow map follows the observer under the cloud deck. Fade to
+// the planet-fixed shell integral before its clamped border fills the disk.
+float OrbitShadowBlend(double AltitudeKm)
+{
+    return float(FMath::SmoothStep(5.,32.,AltitudeKm));
+}
 static_assert(SurveyTerrain::Cells%TileCells==0 && TileCells%4==0);
 int GridIndex(int X,int Y) { return Y*Stride+X; }
 
@@ -79,10 +85,11 @@ void ASurveyPlanet::ConfigureAtmosphere()
     // Cloud altitude is relative to the atmosphere floor, 2 km below datum.
     Clouds->SetLayerBottomAltitude(BasinAllowanceKm + 3.);
     Clouds->SetLayerHeight(4.f);
-    Clouds->SetTracingStartMaxDistance(6500.f);
+    Clouds->SetTracingStartMaxDistance(100000.f);
     Clouds->SetTracingMaxDistance(340.f);
     Clouds->SetbUsePerSampleAtmosphericLightTransmittance(true);
-    Clouds->SetViewSampleCountScale(1.f);
+    Clouds->SetViewSampleCountScale(1.25f);
+    Clouds->SetShadowTracingDistance(9.f);
     Clouds->SetShadowViewSampleCountScale(.5f);
     Atmosphere->SetBottomRadius(Planet.RadiusKm - BasinAllowanceKm);
     Atmosphere->SetAtmosphereHeight(8. * Optics.GasHeightKm + BasinAllowanceKm);
@@ -159,14 +166,23 @@ void ASurveyPlanet::BeginPlay()
     ConfigureAtmosphere(); // Also update previously saved levels in cooked games.
     for (const auto& Tile : Tiles) Tile->SetCollisionResponseToChannel(ECC_GameTraceChannel1,ECR_Ignore);
     BuildTerrain();
+    TerrainLighting=UMaterialInstanceDynamic::Create(Rock,this);
+    if(TerrainLighting){
+        TerrainLighting->SetVectorParameterValue(TEXT("WeatherOffsetKm"),FLinearColor(WeatherOffsetKm.X,WeatherOffsetKm.Y,WeatherOffsetKm.Z));
+        for(const auto& Tile:Tiles)
+            for(int Section=0;Section<2;++Section)
+                if(Tile->GetMaterial(Section)==Rock)Tile->SetMaterial(Section,TerrainLighting);
+    }
     SelectDetail(FVector(SurveyTerrain::MeanRadius,0,0));
 }
-void ASurveyPlanet::SetStarlight(FVector Direction,FLinearColor Irradiance)
+void ASurveyPlanet::SetStarlight(FVector Direction,FLinearColor Irradiance,float SurfaceCloudShadowStrength)
 {
     DirectionToStar=Direction;
+    CloudShadowStrength=SurfaceCloudShadowStrength;
     if(!CloudLighting && Clouds->GetMaterial()){
         CloudLighting=UMaterialInstanceDynamic::Create(Clouds->GetMaterial(),this);
         Clouds->SetMaterial(CloudLighting);
+        if(CloudLighting)CloudLighting->SetVectorParameterValue(TEXT("WeatherOffsetKm"),FLinearColor(WeatherOffsetKm.X,WeatherOffsetKm.Y,WeatherOffsetKm.Z));
     }
     if(CloudLighting){
         CloudLighting->SetVectorParameterValue(TEXT("DirectionToStar"),FLinearColor(Direction.X,Direction.Y,Direction.Z));
@@ -182,6 +198,14 @@ void ASurveyPlanet::Tick(float Dt)
         FVector Eye; FRotator Rotation;
         PC->GetPlayerViewPoint(Eye,Rotation);
         const double HeightKm=(Eye.Size()-SurveyTerrain::MeanRadius)*1.e-5;
+        if(TerrainLighting){
+            static const IConsoleVariable* CloudCVar=IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricCloud"));
+            static const IConsoleVariable* ShadowCVar=IConsoleManager::Get().FindConsoleVariable(TEXT("r.VolumetricCloud.ShadowMap"));
+            const bool Visible=Clouds->IsVisible() && !DirectionToStar.IsNearlyZero() &&
+                (!CloudCVar || CloudCVar->GetInt()>0) && (!ShadowCVar || ShadowCVar->GetInt()>0);
+            TerrainLighting->SetVectorParameterValue(TEXT("MeridianShadowSun"),
+                FLinearColor(DirectionToStar.X,DirectionToStar.Y,DirectionToStar.Z,Visible ? CloudShadowStrength*OrbitShadowBlend(HeightKm) : 0.f));
+        }
         const double SolarElevationSine=Eye.GetSafeNormal().Dot(DirectionToStar);
         // Low-angle light in the dusty lower atmosphere grades the scattered sky and distant haze.
         const float Dusk=(1.-FMath::SmoothStep(2.,30.,HeightKm))*FMath::SmoothStep(-.17,-.04,SolarElevationSine)
@@ -318,8 +342,24 @@ void ASurveyStar::OnConstruction(const FTransform& Transform)
     }
 }
 
+float ASurveyStar::GetSurfaceCloudShadowStrength() const
+{
+    return Sunlight->bCastCloudShadows ? LocalSurfaceShadow : 0.f;
+}
+
 void ASurveyStar::PlaceInSystem(FVector Center,FVector Eye,double Lux,double PhysicalRadius,double VisibleFraction)
 {
+    const float ShadowBlend=OrbitShadowBlend((Eye.Size()-SurveyTerrain::MeanRadius)*1.e-5);
+    if(LastShadowBlend<0.f){
+        LocalSurfaceShadow=Sunlight->CloudShadowOnSurfaceStrength;
+        LocalAirShadow=Sunlight->CloudShadowOnAtmosphereStrength;
+    }
+    if(FMath::Abs(ShadowBlend-LastShadowBlend)>.005f || ((ShadowBlend==0.f || ShadowBlend==1.f) && ShadowBlend!=LastShadowBlend)){
+        Sunlight->CloudShadowOnSurfaceStrength=LocalSurfaceShadow*(1.f-ShadowBlend);
+        Sunlight->CloudShadowOnAtmosphereStrength=LocalAirShadow*(1.f-ShadowBlend);
+        Sunlight->MarkRenderStateDirty();
+        LastShadowBlend=ShadowBlend;
+    }
     Radius=PhysicalRadius;Illuminance=Lux;
     SetActorLocation(Center);
     const FVector ToLight=Center-Eye;
