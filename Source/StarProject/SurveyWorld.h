@@ -11,7 +11,7 @@ class UStaticMeshComponent;
 class UMaterialInstanceDynamic;
 
 // Fixed fine boundaries on both LODs keep neighbouring tiles watertight.
-UCLASS()
+UCLASS(config=Game)
 class ASurveyPlanet : public AActor
 {
     GENERATED_BODY()
@@ -21,19 +21,24 @@ public:
     virtual void BeginPlay() override;
     virtual void Tick(float Dt) override;
     void SelectDetail(const FVector& Viewer);
-    void SetStarlight(FVector Direction,FLinearColor Irradiance);
+    void SetStarlight(FVector Direction,FLinearColor Irradiance,float SurfaceCloudShadowStrength);
     int32 FineCount() const;
     UPROPERTY(VisibleAnywhere, Category="Atmosphere") TObjectPtr<USkyAtmosphereComponent> Atmosphere;
     UPROPERTY(VisibleAnywhere, Category="Atmosphere") TObjectPtr<UVolumetricCloudComponent> Clouds;
     // Vertical extinction optical depth of suspended dust at the reference surface.
     UPROPERTY(EditAnywhere, Category="Atmosphere", meta=(ClampMin="0", UIMax="1"))
     float DustOpticalDepth = .075f;
+    // Planet-fixed offset shared by the cloud deck and its shadow receivers.
+    UPROPERTY(Config, EditAnywhere, Category="Atmosphere", meta=(Units="km"))
+    FVector WeatherOffsetKm=FVector::ZeroVector;
     const TArray<TObjectPtr<UProceduralMeshComponent>>& GetTiles() const { return Tiles; }
 private:
     UPROPERTY() TArray<TObjectPtr<UProceduralMeshComponent>> Tiles;
     UPROPERTY() TObjectPtr<UMaterialInterface> Rock;
     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CloudLighting;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> TerrainLighting;
     FVector DirectionToStar=FVector::ZeroVector;
+    float CloudShadowStrength=0.f;
     void BuildTerrain();
     void ConfigureAtmosphere();
 };
@@ -53,7 +58,9 @@ public:
     static FVector InitialPosition();
     static FLinearColor LightTint() { return FLinearColor(1.f,.86f,.70f); }
     void PlaceInSystem(FVector Center,FVector Eye,double Lux,double PhysicalRadius,double VisibleFraction);
+    float GetSurfaceCloudShadowStrength() const;
 private:
+    float LastShadowBlend=-1.f, LocalSurfaceShadow=0.f, LocalAirShadow=0.f;
     static constexpr float HaloRadii=8.f;
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Corona;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> DistantStars;
