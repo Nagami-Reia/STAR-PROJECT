@@ -5,6 +5,7 @@
 #include "Engine/GameViewportClient.h"
 #include "EngineUtils.h"
 #include "InputKeyEventArgs.h"
+#include "ProceduralMeshComponent.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SSearchBox.h"
 #include "Widgets/Text/STextBlock.h"
@@ -58,12 +59,15 @@ bool FDeveloperMenuActions::RunTest(const FString&)
             Pilot->OpenDeveloperMenu();if(!Click(TEXT("Load latest")))return;
             TestEqual(TEXT("Latest snapshot still available"),Pilot->TargetLabel(Pilot->Destination),FString(TEXT("Developer snapshot B")));
         }
-        int Air=Port->Stops().IndexOfByPredicate([](auto& S){return S.Label==TEXT("Airport / arrivals");});
-        int Hall=Port->Stops().IndexOfByPredicate([](auto& S){return S.Label.StartsWith(TEXT("West hangars"));});
-        Pilot->TeleportDeveloper(Port->StopEye(Air));
-        TestTrue(TEXT("Enter active lift"),Pilot->StartInteriorTrip(Hall));
+        const auto& Lift=Port->TransferLifts[0];
+        Pilot->TeleportDeveloper(Lift.Cabin->GetComponentTransform().TransformPosition({0,0,175.}));
+        TestTrue(TEXT("Enter active lift"),Pilot->TryWalkAboard() && Pilot->StartInteriorTrip(Lift.Stops[1]));
         Pilot->OpenDeveloperMenu();Click(TEXT("Hangar 12"));
-        TestTrue(TEXT("Teleport cancels lift and arrives at chosen hangar"),Pilot->TravelTarget==INDEX_NONE && FVector::Dist(Pilot->GetActorLocation(),Port->PadPosition(11))<700.);
+        TestTrue(TEXT("Teleport cancels lift and arrives at chosen hangar"),Pilot->LiftBank==INDEX_NONE && Pilot->TravelTarget==INDEX_NONE && FVector::Dist(Pilot->GetActorLocation(),Port->PadPosition(11))<700.);
+        Pilot->OpenDeveloperMenu();if(!Click(TEXT("Civic Central / Concourse")))return;
+        const FVector Concourse=Port->GetActorTransform().InverseTransformPosition(Pilot->GetActorLocation())*.01;
+        TestTrue(TEXT("Concourse visit faces the two district banks"),Concourse.Equals({Port->CityStation,29.,Port->RailPoint(Port->Spans).Z+1.45},.02)
+            && Pilot->GetActorForwardVector().Dot(Port->GetActorRightVector())>.999);
         Pilot->ResetDeveloperPosition();
     },.2f));
     return true;

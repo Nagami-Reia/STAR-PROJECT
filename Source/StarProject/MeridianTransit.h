@@ -3,6 +3,13 @@
 
 namespace MeridianTransit
 {
+    // Only blend the tangent. Keep the car centre on its surveyed segment,
+    // and meet the next segment with exactly the same passenger orientation.
+    inline FVector Tangent(FVector In,FVector Axis,FVector Out,double T)
+    {
+        return T<.5?FMath::Lerp((In+Axis)*.5,Axis,FMath::SmoothStep(0.,.5,T)):
+            FMath::Lerp(Axis,(Axis+Out)*.5,FMath::SmoothStep(.5,1.,T));
+    }
     struct FLayer { const TCHAR* Name; const TCHAR* Asset; bool Walkable; };
     inline constexpr FLayer Layers[]={
         {TEXT("JadePlatforms"),TEXT("TransitPlatform"),true},

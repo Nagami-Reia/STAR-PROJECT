@@ -118,11 +118,14 @@ bool FHangarArrival::RunTest(const FString&)
     After(.15f,[=,this]{Key(PC,EKeys::F,false);TestTrue(TEXT("Pilot stands inside at 01"),P->InCabin());});
     FSurveyFlightFixture::WalkOffShip(P,this);
     const FVector North=Port->GetActorTransform().GetUnitAxis(EAxis::Y);
-    const FVector Hall=Port->PadPosition(0)+North*6100.+Port->GetActorUpVector()*175.;
+    const int Gate=Port->Stops().IndexOfByPredicate([](const auto& S){return S.Label==TEXT("Hangar 01 / West lift");});
+    if(!TestTrue(TEXT("Hangar 01 has a transfer landing"),Gate!=INDEX_NONE))return false;
+    const FVector Hall=Port->StopEye(Gate);
     FSurveyFlightFixture::ClearParkedHull(P,Hall,this);
     FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FWalkThroughHall>(P,Hall,North,this));
     After(.15f,[=,this]{
-        TestTrue(TEXT("Pilot walks through hangar 01 into passenger hall"),!P->IsFlying() && FVector::Dist(P->GetActorLocation(),Hall)<100.);
+        TestTrue(TEXT("Pilot walks through hangar 01 to the passenger lift"),!P->IsFlying() &&
+            FVector::Dist(P->GetActorLocation(),Hall)<100. && Port->NearbyInteriorStop(P->GetActorLocation())==Gate);
         P->SetActorLocation(Port->PadPosition(0)+Port->GetActorUpVector()*175.);
     });
     return true;

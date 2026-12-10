@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/SaveGame.h"
+#include "StationLifeState.h"
 #include "SurveyJournal.generated.h"
 
 USTRUCT()
@@ -28,6 +29,8 @@ class USurveyJournal : public USaveGame
 public:
     UPROPERTY() int32 Version=1;
     UPROPERTY() int32 FreightLayout=0;
+    UPROPERTY() int32 AirportLayout=0;
+    UPROPERTY() int32 CivicLayout=0;
     UPROPERTY() FString Planet=TEXT("Survey-01");
     UPROPERTY() int64 Generation=0;
     UPROPERTY() double CommsOrbitSeconds=0.;
@@ -45,6 +48,8 @@ public:
     UPROPERTY() bool ExteriorSuit=false;
     UPROPERTY() FVector HullVelocity=FVector::ZeroVector;
     UPROPERTY() FVector SuitDrift=FVector::ZeroVector;
+    UPROPERTY() FVector PersonalUp=FVector::ZeroVector; // Absent in older checkpoints.
+    UPROPERTY() double InteriorVerticalSpeed=0.;
     UPROPERTY() double RollRate=0.;
     UPROPERTY() bool PortHatchOpen=false;
     UPROPERTY() bool StarboardHatchOpen=false;
@@ -53,6 +58,15 @@ public:
     UPROPERTY() float WingDeployment=0.f;
     UPROPERTY() FVector CabinEye=FVector::ZeroVector;
     UPROPERTY() double CabinYaw=0.;
+    UPROPERTY() int32 WheelRegion=INDEX_NONE;
+    UPROPERTY() int32 StationLanding=0;
+    UPROPERTY() int32 AxialPort=INDEX_NONE;
+    UPROPERTY() bool AirlockToInterior=false;
+    UPROPERTY() double AirlockPressurePa=0.;
+    UPROPERTY() FName CrosslineStop;
+    UPROPERTY() FStationLifeState Residence;
+    UPROPERTY() FVector WheelEye=FVector::ZeroVector;
+    UPROPERTY() FVector WheelHeading=FVector::XAxisVector;
     UPROPERTY() bool PilotLanded=true;
     UPROPERTY() bool VesselLanded=true;
     UPROPERTY() TArray<FSurveyMark> Marks;

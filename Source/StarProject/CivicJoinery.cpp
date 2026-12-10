@@ -86,25 +86,12 @@ void CivicJoinery::Install(ASurveyPort& Port)
 {
     FKit K;
     const FVector Floor=(Port.RailPoint(Port.Spans)-FVector(0,0,.30))*100.;
-    // Flush folded edges on the two existing ceramic entrance frames.
-    for(double North:{4900.,6900.})for(int Hand:{-1,1}){
-        const FVector Foot(Floor.X+Hand*445.,North-46.,Floor.Z);
-        for(int Side:{-1,1}){
-            const FVector P=Foot+FVector(Side*15.1,0,0);
-            K.Seal.Bar(P+FVector(0,0,20),P+FVector(0,0,440),2.4,2.1,.25);
-            K.Steel.Bar(P+FVector(-Side*1.2,-.6,0)+FVector(0,0,20),P+FVector(-Side*1.2,-.6,440),2.2,2.2,.35);
-        }
+    // Brushed metal and inset seals frame the twin city lift entrances.
+    for(int Bank:{-1,1})for(int Hand:{-1,1}){
+        const FVector Foot(Floor.X+Bank*1400.+Hand*115.,8245.,Floor.Z);
+        K.Seal.Bar(Foot,Foot+FVector(0,0,269.),5.,6.,.65);
+        K.Steel.Bar(Foot+FVector(Hand*4.,-3.,0),Foot+FVector(Hand*4.,-3.,269.),4.,4.,.7);
     }
-    // An open lift portal and its shadow gasket frame the existing call post.
-    const FVector Lift(Floor.X+700.,7950.,Floor.Z);
-    for(int Hand:{-1,1}){
-        const FVector P=Lift+FVector(Hand*175.,0,0);
-        K.Coat.Bar(P,P+FVector(0,0,288),18,23,1.6);
-        const FVector G=P+FVector(-Hand*7.5,-11.6,0);
-        K.Seal.Bar(G,G+FVector(0,0,278),3.6,1.8,.25);
-        K.Steel.Bar(G+FVector(Hand*3.2,-.5,0),G+FVector(Hand*3.2,-.5,278),4.,2.4,.4);
-    }
-    K.Coat.Bar(Lift+FVector(-184,0,288),Lift+FVector(184,0,288),23,18,1.6);
     // Touch rails run just inside the structural glazing rails. Each return
     // bears on its own bracket, clear of the through aisle and rubber treads.
     const FVector Hall=Port.TradeHallLocal()*100.;
@@ -119,12 +106,8 @@ void CivicJoinery::Install(ASurveyPort& Port)
         }
     }
     K.Install(Port);
-    // Light the floor from the existing jamb strips. The overhead sign sits
-    // behind and above each emitter, keeping its dark face legible on approach.
-    for(double North:{4900.,6900.})for(int Hand:{-1,1}){
-        Luminaire(Port,{Floor.X+Hand*439.,North-53.,Floor.Z+256.},{-Hand*.78,-.20,-1},64,77);
-    }
-    Luminaire(Port,Lift+FVector(0,-40,275),{0,-.35,-1},320,85);
+    for(int Hand:{-1,1})
+        Luminaire(Port,{Floor.X+Hand*1400.,8204.,Floor.Z+275.},{0,-.35,-1},320,85);
     Luminaire(Port,Floor+FVector(0,650,630),{0,1,-.72},540,210);
 }
 void CivicJoinery::InstallCounter(ASurveySettlement& Exchange)

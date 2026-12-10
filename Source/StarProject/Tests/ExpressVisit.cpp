@@ -91,7 +91,8 @@ public:
         Basis=Port->GetActorTransform();
         const FVector H=Port->TradeHallLocal(),D=H+FVector(22,-38,0);
         const FVector R=Port->RailPoint(Port->Spans);
-        const FVector L(R.X+7,81,R.Z-.30),S=H-FVector(0,580,0);
+        const auto* Lobby=Port->Stops().FindByPredicate([](const FInteriorStop& Stop){return Stop.Label==TEXT("Civic station / lobby");});
+        const FVector L=Lobby->Local,S=H-FVector(0,580,0);
         auto Walk=[&](const TCHAR* Tag,FVector P){Steps.Add({EVisit::Walk,Tag,P});};
         auto Look=[&](const TCHAR* Tag,FVector P){Steps.Add({EVisit::Look,Tag,P});};
         Steps.Add({EVisit::Ride,TEXT("01-Ride"),{}});
@@ -102,9 +103,9 @@ public:
         Walk(TEXT("04-Hub"),{R.X,49,L.Z});
         Look(TEXT("05-LiftApproach"),L+FVector(0,0,2.4));
         Walk(TEXT("Lobby"),{R.X+2,74,L.Z});
-        Walk(TEXT("Reapproach"),{L.X,87,L.Z});
+        Walk(TEXT("Reapproach"),L+FVector(4.,2.,0));
         Look(TEXT("06-TurnBack"),L+FVector(0,0,2.5));
-        Walk(TEXT("Terminal"),L+FVector(0,1.5,0));
+        Walk(TEXT("Terminal"),L);
         Steps.Add({EVisit::Open,TEXT("07-LiftMenu"),{}});
         Steps.Add({EVisit::Select,TEXT("SelectSkywalk"),{}});
         Steps.Add({EVisit::Lift,TEXT("08-LiftArrival"),S});

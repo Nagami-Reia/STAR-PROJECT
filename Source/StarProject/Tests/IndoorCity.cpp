@@ -13,6 +13,7 @@
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/HUD.h"
+#include "ProceduralMeshComponent.h"
 #include "UnrealClient.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FIndoorCity,"StarProject.Settlement.IndoorCity",
@@ -255,9 +256,9 @@ bool FIndoorCity::RunTest(const FString&)
     TestEqual(TEXT("Every housing floor reached"),Levels,144);
     TestTrue(TEXT("Net occupied floors exceed 20% of original city land"),Port->NetHousingArea()>55534000.*.20);
     AddInfo(FString::Printf(TEXT("%d residential decks visited. Conservative net %.3f km2 / original 55.534 km2 = %.2f percent"),Levels,Port->NetHousingArea()/1.e6,Port->NetHousingArea()/555340.));
-    const int Air=Find(TEXT("Airport / arrivals"));
     const FVector AirGate=Basis.InverseTransformPosition(Port->StationExit(false))/100.-FVector(0,0,1.75);
-    Walk(AirGate,Port->Stops()[Air].Local);
+    const FVector Fork=AirGate+FVector(0,48.,0);
+    Walk(AirGate,Fork);
     for(int I=1;I<Port->Spans-1;++I){
         FVector Mid=(Port->RailPoint(I)+Port->RailPoint(I+1))*.5;
         FHitResult Hit;
@@ -266,15 +267,33 @@ bool FIndoorCity::RunTest(const FString&)
             AddError(FString::Printf(TEXT("Missing express canopy at span %d"),I));break;
         }
     }
-    Pawn->SetActorLocation(Port->StopEye(Air));
     for(int Wing=0;Wing<2;++Wing){
-        int Hall=Find(Wing?TEXT("East hangars / 07-12"):TEXT("West hangars / 01-06"));
-        if(!Reach(Hall))return false;
-        for(int I=Wing*6;I<Wing*6+6;++I){
-            FVector P=Basis.InverseTransformPosition(Port->PadPosition(I))/100.;
-            Walk(Port->Stops()[Hall].Local,{P.X,196.,P.Z});Walk({P.X,196.,P.Z},P);
+        const auto& Bank=Port->TransferLifts[Wing];
+        if(!TestEqual(TEXT("Airport plus six dedicated gates"),Bank.Stops.Num(),7))return false;
+        const int Air=Bank.Stops[0];
+        Walk(Fork,Port->Stops()[Air].Local);
+        for(int N=1;N<=6;++N){
+            const int GateIndex=Bank.Stops[N];
+            const FVector P=Basis.InverseTransformPosition(Port->PadPosition(Wing*6+N-1))/100.;
+            Walk(Port->Stops()[GateIndex].Local,P);
+            for(int Target:{GateIndex,Air}){
+                const FTransform Start=Bank.Cabin->GetComponentTransform();
+                Walk(Port->Stops()[Bank.Here].Local,Basis.InverseTransformPosition(Start.GetLocation())*.01);
+                Pawn->SetActorLocation(Start.TransformPosition({0,0,175.}));
+                if(!TestTrue(TEXT("Enter docked transfer cabin"),Pawn->TryWalkAboard()) ||
+                    !TestTrue(TEXT("Cabin directory accepts this destination"),Pawn->StartInteriorTrip(Target)))return false;
+                for(int Step=0;Step<240 && Bank.Phase!=ASurveyPort::ETransferPhase::Open;++Step){
+                    Port->AdvanceTransferLifts(.1);
+                    Pawn->TickTransitDeck(*PC,.1f);
+                    const FVector Eye=Bank.Cabin->GetComponentTransform().InverseTransformPosition(Pawn->GetActorLocation());
+                    if(!Eye.Equals({0,0,175.},.1)){AddError(TEXT("Passenger left the travelling lift"));return false;}
+                }
+                TestEqual(TEXT("Physical lift reaches selected gate"),Bank.Here,Target);
+                TestTrue(TEXT("Double doors reopen after docking"),Bank.Door==1.);
+                Pawn->CancelTransit();
+            }
+            AddInfo(FString::Printf(TEXT("Concourse, return lift and pad access verified for hangar %02d"),Wing*6+N));
         }
-        if(!Reach(Air))return false;
     }
     Pawn->SetActorLocation(Original);
     auto* Cam=W->SpawnActor<ACameraActor>();auto* Old=PC->GetViewTarget();

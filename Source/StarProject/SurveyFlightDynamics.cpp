@@ -3,20 +3,35 @@
 
 namespace SurveyFlight
 {
-FVector Thrust(FVector& Velocity,FVector Input,double LimitMS,bool Boost,bool Precision,double Dt)
+FVector Thrust(FVector& Velocity,FVector Input,double LimitMS,bool Boost,bool Precision,double Dt,FVector OpposedKeys)
 {
     const double Thin=FMath::Clamp((LimitMS-290.)/710.,0.,1.);
     const FVector Target=Input.GetClampedToMaxSize(1.)*(Precision?250.:Boost?100.*LimitMS:4200.);
     const bool Accelerating=Boost && !Precision && Target.Dot(Velocity)>=0. && Target.SizeSquared()>Velocity.SizeSquared();
-    const bool Fast=Velocity.SizeSquared()>FMath::Square(4200.);
-    const double Rate=Accelerating ? FMath::Lerp(5500.,33000.,Thin) :
-        Fast ? FMath::Lerp(19500.,6400.,Thin) : FMath::Lerp(42000.,21000.,Thin);
-    return Slew(Velocity,Target,Rate,Dt);
+    const bool Fast=Velocity.SizeSquared()>FMath::Square(4200.+.01);
+    const double Brake=Fast ? FMath::Lerp(19500.,6400.,Thin) : FMath::Lerp(42000.,21000.,Thin);
+    const double Rate=Accelerating ? FMath::Lerp(5500.,33000.,Thin) : Brake;
+    const FVector Share=(Target-Velocity).GetSafeNormal().GetAbs();
+    FVector Travel=FVector::ZeroVector;
+    for(int Axis=0;Axis<3;++Axis) {
+        double& Speed=Velocity[Axis];
+        if(Share[Axis]<=UE_DOUBLE_SMALL_NUMBER) { Travel[Axis]=Speed*Dt; continue; }
+        double Remaining=Dt;
+        if(Speed*Input[Axis]<0. || OpposedKeys[Axis]>0.) {
+            // Fire the opposing thruster until this component stops, then accelerate in the new direction.
+            const double CounterRate=2.*Brake*Share[Axis];
+            const double BrakingTime=FMath::Min(Remaining,FMath::Abs(Speed)/CounterRate);
+            Travel[Axis]=Slew(Speed,0.,CounterRate,BrakingTime);
+            Remaining-=BrakingTime;
+        }
+        Travel[Axis]+=Slew(Speed,Target[Axis],Share[Axis]*Rate,Remaining);
+    }
+    return Travel;
 }
 
-double Roll(double& Rate,int Input,double Dt)
+double Roll(double& Rate,int Input,double Dt,bool OpposedKeys)
 {
-    return Slew(Rate,Input*90.,Input?405.:185.,Dt);
+    return Slew(Rate,Input*90.,Input || OpposedKeys?405.:185.,Dt);
 }
 
 FQuantumAlignment FQuantumAlignment::Plan(const FQuat& Hull,const FVector& DepartureDirection)

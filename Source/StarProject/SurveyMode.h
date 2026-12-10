@@ -7,6 +7,7 @@
 #include "SurveyJournal.h"
 #include "QuantumSight.h"
 #include "SurveyFlightDynamics.h"
+#include "SurveyGravity.h"
 #include "SurveyMode.generated.h"
 
 class UCameraComponent;
@@ -50,6 +51,7 @@ public:
     FVector PlanetCenterAt(FVector Point) const;
     double GroundClearanceAt(FVector Point) const;
     SurveyAtmosphere::FSample ExteriorSample(FVector Point) const;
+    FSurveyGravity GravityAt(FVector Eye) const;
     static constexpr double QuantumMinRangeKm=25.;
     EQuantumPhase QuantumPhase() const { return DrivePhase; }
     static constexpr double CalibrationSeconds=6.;
@@ -88,12 +90,20 @@ public:
     void OpenTransitPanel(int Origin);
     void AdvanceInteriorTrip(float Dt);
     FString TransitHint() const;
+    bool SelectStationStop(int Stop);
+    int StationRegion() const { return WheelRegion; } // -1 fixed world, 0 car, 1/2 residential sectors
     bool UseSurveyDesk();
     double Altitude() const;
     double SurfaceClearance() const;
     FVector ShipPosition() const { return Ship->GetActorLocation(); }
 private:
     friend struct FSurveyFlightFixture;
+    friend class FPersonalGravityTest;
+    friend class FHabitatStabilityTest;
+    friend class FHabitatNearViewTest;
+    friend class FStationCitySave;
+    friend class FStationBerthingTest;
+    friend class FStationCityRestart;
     friend class ASurveyHUD;
     friend class SCockpitProjection;
     friend class SFlightConsole;
@@ -120,6 +130,10 @@ private:
     int DisplayBeacon() const;
     void InstallCockpitProjection();
     friend class FDeveloperMenuActions;
+    friend class FAirportTransferTest;
+    friend class FCivicInterchangeTest;
+    friend class FCoachWalkTest;
+    friend class FIndoorCity;
     void Report(const FString& Text);
     FString Profile;
     int64 SaveGeneration=0;
@@ -128,6 +142,17 @@ private:
     bool bCheckpointEnabled=true;
     TSharedPtr<class SWidget> NavigationPanel;
     int TravelTarget=INDEX_NONE;
+    // Passenger coordinates in the moving deck, in centimetres.
+    FVector DeckEye=FVector::ZeroVector,DeckHeading=FVector::ForwardVector;
+    int LiftBank=INDEX_NONE;
+    bool bWalkOn=false;
+    void BoardDeck(const FTransform& Frame,FVector Local);
+    bool TryWalkAboard();
+    bool TickTransitDeck(APlayerController& PC,float Dt);
+    bool UseTransferLift(int Stop);
+    void OpenLiftDirectory();
+    FString TransferHint(int Stop) const;
+    FVector TransitSavePosition() const;
 
     double TravelTime=0.;
 
@@ -150,6 +175,30 @@ private:
     void PlanQuantumDeparture(const FVector& Target,double FrameRemainder);
     void StopQuantum();
     UPROPERTY() TObjectPtr<ASurveyOrbitalStation> OrbitalStation;
+    int ClampedPort=INDEX_NONE,AutoPort=INDEX_NONE;
+    double DockKeyTime=0.,ReleaseTravel=0.;
+    bool bDockKeyPending=false,bDockKeyConsumed=false,bOnFinal=false,bReleasing=false;
+    int ApproachPort() const;
+    bool TickDockPilot(APlayerController& PC,double Dt);
+    void CheckManualCapture(const FTransform& PreviousHull,FVector PreviousVelocity);
+    void LatchPort(int Port);
+    void ClearBerth();
+    void PositionDockPilot(const FTransform& Pose,FVector Velocity=FVector::ZeroVector);
+    int WheelRegion=INDEX_NONE;
+    FVector WheelEye=FVector::ZeroVector,WheelHeading=FVector::XAxisVector,PublishedStationEye=FVector::ZeroVector;
+    bool bShaftView=false;
+    bool bBootPlanted=false;
+    void BoardStationFrame(int Region);
+    void PublishStationEye();
+    bool TickStationWalk(APlayerController& PC,float Dt);
+    bool TickCrossline(APlayerController& PC,float Dt);
+    bool UseResidence(APlayerController& PC,int Zone,FVector Eye,FVector Look);
+    FName HandControl;
+    FString HandNotice;
+    double HandNoticeUntil=0.;
+    void OpenStationDirectory();
+    FString StationHint() const;
+    void SetShaftView(bool Sealed);
     UPROPERTY() TObjectPtr<AMeridianCommsArray> CommsArray;
     EQuantumPhase DrivePhase=EQuantumPhase::Idle;
     int DriveTarget=INDEX_NONE, LastArrival=INDEX_NONE;
@@ -159,11 +208,12 @@ private:
     int DriveLocalPlanet=INDEX_NONE;
     FVector DriveLocalOrigin=FVector::ZeroVector;
     double DriveTime=0., HoldB=0., FlightSpeedMS=0.;
-    FVector HullVelocity=FVector::ZeroVector, SuitDrift=FVector::ZeroVector;
+    FVector HullVelocity=FVector::ZeroVector;
+    FVector PersonVelocity=FVector::ZeroVector; // cm/s in the exterior world or the occupied deck's local frame.
     double RollRate=0.;
-    bool bExteriorSuit=false;
     void CoastVessel(double Dt);
-    void MoveSuit(APlayerController& PC,float Dt,float Dx,float Dy);
+    FSurveyGravity GravityAt(FVector Eye,const FTransform& Hull) const;
+    void MovePerson(const FVector& Input,bool Jump,double Dt,const FTransform& PreviousHull);
     FVector2D MouseCue=FVector2D::ZeroVector;
     double CalibrationTime=0., HoldLaunch=0.;
     bool bLaunchArmed=false;
@@ -179,6 +229,7 @@ private:
     UPROPERTY() TObjectPtr<class UProceduralMeshComponent> HatchArmour;
     UPROPERTY() TArray<TObjectPtr<class UStaticMeshComponent>> Wings;
     UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> LandingSkids;
+    UPROPERTY() TArray<TObjectPtr<class UProceduralMeshComponent>> ForwardSkidBraces;
     double GearStow=-1.;
     void PositionLandingGear(double Clearance);
     bool bHatchOpen=false, bWingsExtended=false;
@@ -188,7 +239,8 @@ private:
     FVector ShipLevelHeading() const;
     void UpdateViewMount();
     void EnterCabin(FVector LocalEye);
-    void TickCabin(APlayerController& PC,float Dt,float Dx);
+    void BoardCabin(FVector LocalEye,const FTransform& PreviousHull,double Dt);
+    void TickCabin(APlayerController& PC,float Dt,float Dx,const FTransform& PreviousHull);
     bool bRiding = false;
     UPROPERTY() TObjectPtr<ASurveyPort> Port;
     UPROPERTY() TObjectPtr<ASurveySettlement> Exchange;
@@ -204,6 +256,10 @@ public:
     virtual void DrawHUD() override;
     void DrawCockpit(const ASurveyPawn& Pilot);
     void DrawAtmosphereInstruments(const ASurveyPawn& Pilot);
+    void DrawBerthing(const ASurveyPawn& Pilot);
+private:
+    void DrawReadoutFrame(float X,float Y,float Width,float Height);
+    void DrawReadoutText(const FString& Value,FLinearColor Ink,float X,float Y);
 };
 
 UCLASS()

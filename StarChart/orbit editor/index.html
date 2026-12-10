@@ -33,6 +33,7 @@ dialog{border:1px solid #496064;background:#101e23;color:var(--ink);border-radiu
 #spatialDock .phasePicker{display:block;margin:0}#spatialDock .dialogActions{flex-wrap:wrap;align-items:center}
 @media(max-width:790px){.layout:has(#spatialDock:not([hidden])) .mapCol{display:contents}.layout:has(#spatialDock:not([hidden])) .directory{order:2}}
 @media(max-width:510px){#spatialBar{padding:8px}#spatialModes{gap:0}.chartTop .seg button{padding:5px 7px}.chartTop .chip{font-size:10px;letter-spacing:0}.mapFoot{align-items:flex-end}.mapFoot #mapCaption{max-width:74%}}
+#panel label+label{margin-top:10px}.pinDetails small{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -95,9 +96,49 @@ dialog{border:1px solid #496064;background:#101e23;color:var(--ink);border-radiu
 <h3>设定来源</h3><ul class="notes"><li>半径、气体、气压与温度取自 <a href="../../Docs/FourPlanetSystem.md">四行星制作方案</a>，赤道基准海拔为零。球面采用试玩工程的地质分区贴图。</li>
 <li>原轨道半长轴与恒星半径取自 <a target="_blank" rel="noopener" href="https://github.com/zhanbo1208/STAR-PROJECT/blob/ea9d7d643922e3851cbe711a38366dbe1d9c8967/Playtests/OrbitsAndFlight/Tools/Ephemeris/system_model.py">四行星轨道试玩星历</a>。档案中的试玩进度另参照 <a target="_blank" rel="noopener" href="https://github.com/zhanbo1208/STAR-PROJECT/blob/ea9d7d643922e3851cbe711a38366dbe1d9c8967/Playtests/OrbitsAndFlight/Docs/Reviews/FieldDistricts.md">实地调查记录</a>。</li>
 <li id="beaconSource"></li></ul>
-<h3>本地存档</h3><p>点「导入 JSON」并选择同目录的 <code>farstar-atlas.json</code>，即可打开主工程使用的轨道与航标。编辑结果保存在当前浏览器。要将更改用于游戏，可将导出的 JSON 保存回项目的同名文件，再启动主工程。导入会替换本页的轨道与标记。</p>
+<h3>本地存档</h3><p>首次打开时会载入随游戏发布的轨道与航标。编辑结果保存在当前浏览器。导入 JSON 会替换当前轨道和个人标记。要将编辑后的轨道用于游戏，可将导出的 JSON 保存为项目中的 <code>farstar-atlas.json</code>，再启动主工程。</p>
 <div class="backup"><button id="exportBtn" class="outline">导出 JSON</button><label class="outline import">导入 JSON<input id="importFile" type="file" accept=".json,application/json"></label></div><p class="error" id="importError" role="alert"></p>
 </dialog>
+<script id="game-navigation" type="application/json">
+{
+  "bodies": [
+    {"id": "ferrum", "name": "Ferrum", "kind": "planet", "parent": "star", "radius": 4900, "a": 2870000, "e": 0, "phase": 325, "peri": 0},
+    {"id": "cinder", "name": "Cinder", "kind": "planet", "parent": "star", "radius": 3400, "a": 4305000, "e": 0, "phase": 200, "peri": 0},
+    {"id": "meridian", "name": "Meridian", "kind": "planet", "parent": "star", "radius": 1500, "a": 6457500, "e": 0, "phase": 62, "peri": 0},
+    {"id": "rime", "name": "Rime", "kind": "planet", "parent": "star", "radius": 2200, "a": 9686250, "e": 0, "phase": 240, "peri": 0},
+    {"id": "q2", "name": "Meridian Station", "kind": "station", "parent": "meridian", "radius": 0, "a": 1720, "e": 0, "phase": 38, "peri": 0},
+    {"id": "body-fdc61ff2-9204-4725-b47d-c42596d8cd16", "name": "Meridian I", "parent": "meridian", "kind": "moon", "radius": 0, "a": 25600, "e": 0, "phase": 45, "peri": 0},
+    {"id": "body-f44d6358-b087-4e74-ab64-983ef325af2f", "name": "Cinder i", "parent": "cinder", "kind": "moon", "radius": 0, "a": 18986, "e": 0, "phase": 45, "peri": 0},
+    {"id": "body-4b920fdc-d035-47a1-952d-dd5d6e27a005", "name": "Cinder II", "parent": "cinder", "kind": "moon", "radius": 0, "a": 33217, "e": 0, "phase": 45, "peri": 0},
+    {"id": "body-c2e55caa-f6ef-45ea-8bba-60db26b38680", "name": "Port Omecron", "parent": "cinder", "kind": "station", "radius": 0, "a": 3629, "e": 0, "phase": 45, "peri": 0},
+    {"id": "body-f9c36123-6bb5-44d1-8ab5-ca6cbf592567", "name": "Ferrum I", "parent": "ferrum", "kind": "moon", "radius": 0, "a": 22567, "e": 0, "phase": 45, "peri": 0},
+    {"id": "body-592bb870-9e32-4130-9399-488b1268361e", "name": "Ferrum II", "parent": "ferrum", "kind": "moon", "radius": 0, "a": 29968, "e": 0, "phase": 45, "peri": 0},
+    {"id": "body-79e4fd3b-8416-44a6-a477-a6e5bb1a1e14", "name": "Ferrum III", "parent": "ferrum", "kind": "moon", "radius": 0, "a": 39544, "e": 0, "phase": 45, "peri": 0},
+    {"id": "body-c03945d3-6ec1-44b6-aad1-e1722b08c878", "name": "Froicum Station", "parent": "ferrum", "kind": "station", "radius": 0, "a": 5224, "e": 0, "phase": 45, "peri": 0},
+    {"id": "body-1a23027f-bcd9-490d-ad92-bdae77d2c1f5", "name": "comms array", "parent": "meridian", "kind": "station", "radius": 0, "a": 2116.64, "e": 0, "phase": 245.04, "peri": 0},
+    {"id": "body-0f22b489-d1d3-4590-aea2-135befebbf28", "name": "comms array #2", "parent": "meridian", "kind": "station", "radius": 0, "a": 2346, "e": 0, "phase": 355.7, "peri": 0, "inclination": 135},
+    {"id": "body-996d0db1-7409-4c19-a448-c6177f086e4a", "parent": "meridian", "name": "comms array #3", "radius": 0, "kind": "station", "a": 2557.7, "e": 0, "peri": 0, "phase": 118.88, "inclination": 45},
+    {"id": "body-1c00219d-c894-4992-94d7-2c79b623f7df", "parent": "meridian", "name": "OM-1", "radius": 0, "kind": "station", "a": 3000, "e": 0, "peri": 0, "phase": 0},
+    {"id": "body-afc21863-3ef5-4542-a295-db9627a35591", "parent": "meridian", "name": "OM2", "radius": 0, "kind": "station", "a": 3000, "e": 0, "peri": 0, "phase": 180},
+    {"id": "body-3a2750de-6140-4542-97fd-6d66f0edd6b2", "parent": "meridian", "name": "OM3", "radius": 0, "kind": "station", "a": 3000, "e": 0, "peri": 0, "phase": 90},
+    {"id": "body-b67c8efe-3c89-4db7-a3ba-8be5404a002f", "parent": "meridian", "name": "OM5", "radius": 0, "kind": "station", "a": 3000, "e": 0, "peri": 0, "phase": 270},
+    {"id": "body-a00b8c47-dc76-4f2c-aa6b-6222f4e91fbb", "parent": "meridian", "name": "OM-4", "radius": 0, "kind": "station", "a": 3000, "e": 0, "peri": 0, "phase": 90, "inclination": 90},
+    {"id": "body-053e58b7-37b9-4ddc-9191-08ef901e936f", "parent": "meridian", "name": "OM6", "radius": 0, "kind": "station", "a": 3000, "e": 0, "peri": 0, "phase": 270, "inclination": 90}
+  ],
+  "orbitalBeacons": [
+    {"id": "Planet/meridian", "name": "Meridian / planetary arrival", "kind": "arrival", "lat": -40.58048436, "lon": 13.03398586, "altKm": 300.127571},
+    {"id": "Quantum/MeridianCommsArray01", "name": "Q3 / Meridian Comms Array 01", "kind": "station", "orbitId": "body-1a23027f-bcd9-490d-ad92-bdae77d2c1f5", "lat": 0, "lon": -114.96, "altKm": 616.64},
+    {"id": "Orbit/body-0f22b489-d1d3-4590-aea2-135befebbf28", "name": "Q4 / Meridian Comms Array 02", "kind": "station", "orbitId": "body-0f22b489-d1d3-4590-aea2-135befebbf28", "lat": -3.03913062, "lon": 3.04341503, "altKm": 846},
+    {"id": "Orbit/body-996d0db1-7409-4c19-a448-c6177f086e4a", "name": "Q5 / Meridian Comms Array 03", "kind": "station", "orbitId": "body-996d0db1-7409-4c19-a448-c6177f086e4a", "lat": 38.25526809, "lon": 127.95579343, "altKm": 1057.7},
+    {"id": "Orbit/body-1c00219d-c894-4992-94d7-2c79b623f7df", "name": "Meridian / OM-1", "kind": "om", "orbitId": "body-1c00219d-c894-4992-94d7-2c79b623f7df", "lat": 0, "lon": 0, "altKm": 1500},
+    {"id": "Orbit/body-afc21863-3ef5-4542-a295-db9627a35591", "name": "Meridian / OM2", "kind": "om", "orbitId": "body-afc21863-3ef5-4542-a295-db9627a35591", "lat": 0, "lon": 180, "altKm": 1500},
+    {"id": "Orbit/body-3a2750de-6140-4542-97fd-6d66f0edd6b2", "name": "Meridian / OM3", "kind": "om", "orbitId": "body-3a2750de-6140-4542-97fd-6d66f0edd6b2", "lat": 0, "lon": 90, "altKm": 1500},
+    {"id": "Orbit/body-b67c8efe-3c89-4db7-a3ba-8be5404a002f", "name": "Meridian / OM5", "kind": "om", "orbitId": "body-b67c8efe-3c89-4db7-a3ba-8be5404a002f", "lat": 0, "lon": -90, "altKm": 1500},
+    {"id": "Orbit/body-a00b8c47-dc76-4f2c-aa6b-6222f4e91fbb", "name": "Meridian / OM-4", "kind": "om", "orbitId": "body-a00b8c47-dc76-4f2c-aa6b-6222f4e91fbb", "lat": 90, "lon": 0, "altKm": 1500},
+    {"id": "Orbit/body-053e58b7-37b9-4ddc-9191-08ef901e936f", "name": "Meridian / OM6", "kind": "om", "orbitId": "body-053e58b7-37b9-4ddc-9191-08ef901e936f", "lat": -90, "lon": 0, "altKm": 1500}
+  ]
+}
+</script>
 <script id="meridian-beacons" type="application/json">
 [
   {"id": "Quantum/City", "name": "Q1 / Civic Commons", "kind": "city", "lat": -0.00148196, "lon": 0.57293101, "altKm": 0.095122},
@@ -315,6 +356,8 @@ const WORLDS = [
 
 // Fixed SurveySystem destinations. Moving arrays and orbital marks use the editable chart.
 const MERIDIAN_BEACONS = JSON.parse(document.getElementById('meridian-beacons').textContent);
+const GAME_NAVIGATION = JSON.parse(document.getElementById('game-navigation').textContent);
+const GAME_BEACONS = MERIDIAN_BEACONS.concat(GAME_NAVIGATION.orbitalBeacons);
 
 
 
@@ -522,9 +565,9 @@ const commsBeaconId = 'Quantum/MeridianCommsArray01';
 const commsPortrait = 'data:image/jpeg;base64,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';
 const KEY = 'farstar.orbital-atlas.v1';
 const palette = {meridian:'#82d6c1', ferrum:'#db9c79', cinder:'#d8b283', rime:'#9ccfe1'};
-const colors = {city:'#a6e3c7', station:'#e7b879', om:'#98cde5', freight:'#81c9c1', site:'#d7e2d9', survey:'#9ecfe9', mark:'#ffb368'};
-const symbols = {city:'⬠', station:'◎', om:'◇', site:'▽', freight:'▽', survey:'◇', mark:'✦'};
-const kindNames = {city:'主城', station:'轨道站', om:'轨道航标', site:'地表设施', freight:'货运设施', survey:'勘测点', mark:'个人标记', moon:'卫星', planet:'行星'};
+const colors = {city:'#a6e3c7', station:'#e7b879', om:'#98cde5', arrival:'#d3dbff', freight:'#81c9c1', site:'#d7e2d9', survey:'#9ecfe9', mark:'#ffb368'};
+const symbols = {city:'⬠', station:'◎', om:'◇', arrival:'⊕', site:'▽', freight:'▽', survey:'◇', mark:'✦'};
+const kindNames = {city:'主城', station:'轨道站', om:'轨道航标', arrival:'行星抵达航标', site:'地表设施', freight:'货运设施', survey:'勘测点', mark:'个人标记', moon:'卫星', planet:'行星'};
 const nf = new Intl.NumberFormat('en-US', {maximumFractionDigits:4});
 const num = n => nf.format(n);
 const range = (n,lo,hi) => Number.isFinite(n) && n>=lo && n<=hi;
@@ -534,10 +577,7 @@ const esc = str => String(str).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','
 const kmShort = n => n>=1e5 ? Number((n/1e4).toFixed(2))+' 万 km' : num(n)+' km';
 const coords = (p, digits=4) => Math.abs(p.lat).toFixed(digits)+'°'+(p.lat<0?'S':'N')+'  '+Math.abs(p.lon).toFixed(digits)+'°'+(p.lon<0?'W':'E');
 function initialChart() {
-  const angles = {ferrum:325,cinder:200,meridian:62,rime:240};
-  const bodies = WORLDS.map((w,i)=>({id:w.id,name:w.name,kind:'planet',parent:'star',radius:w.radiusKm,a:2870000*1.5**i,e:0,phase:angles[w.id],peri:0}));
-  bodies.push({id:'q2',name:'Meridian Station',kind:'station',parent:'meridian',radius:0,a:1500+stationFix.altKm,e:0,phase:38,peri:0});
-  return {version:1,bodies,marks:[]};
+  return {version:1,bodies:structuredClone(GAME_NAVIGATION.bodies),marks:[]};
 }
 function checkOrbitNumbers(b){
   if(!range(b.a,.01,1e12)||!range(b.e,0,.95)||!range(b.phase,0,360)||!range(b.peri,0,360)||!range(b.radius,0,1e9))throw Error('轨道参数超出有效范围。');
@@ -548,20 +588,21 @@ function checkOrbitClearance(b,primary){
 }
 function validate(s) {
   if (!s || ![1,2].includes(s.version) || !Array.isArray(s.bodies) || !Array.isArray(s.marks)) throw Error('请选择远星轨道星图的 v1 或 v2 JSON 存档。');
-  const base=initialChart(), ids=new Set(), validText=(v,max)=>typeof v==='string' && v.trim().length>0 && v.length<=max;
+  const builtins=GAME_NAVIGATION.bodies.filter(b=>!b.id.startsWith('body-'));
+  const ids=new Set(), validText=(v,max)=>typeof v==='string' && v.trim().length>0 && v.length<=max;
   for(const b of s.bodies){
     if(!b || !validText(b.id,80) || !/^[a-zA-Z0-9_-]+$/.test(b.id) || b.id==='star' || ids.has(b.id) || !validText(b.name,50) || !['planet','moon','station'].includes(b.kind)) throw Error('轨道对象包含无效名称、类型或重复编号。');
     checkOrbitNumbers(b);
     ids.add(b.id);
   }
   for(const b of s.bodies){
-    if(!base.bodies.some(x=>x.id===b.id) && !/^body-[a-zA-Z0-9_-]+$/.test(b.id)) throw Error('自定义对象编号无效。');
+    if(!builtins.some(x=>x.id===b.id) && !/^body-[a-zA-Z0-9_-]+$/.test(b.id)) throw Error('自定义对象编号无效。');
     const p=s.bodies.find(x=>x.id===b.parent);
     if(b.kind==='planet' ? b.parent!=='star'||b.radius<=0 : p?.kind!=='planet') throw Error('中心天体或行星半径无效。');
     const primary=b.parent==='star'?STAR_RADIUS:p.radius;
     checkOrbitClearance(b,primary);
   }
-  for(const b of base.bodies){
+  for(const b of builtins){
     const x=s.bodies.find(t=>t.id===b.id);
     if(s.version===2 && !x) continue;
     const convertedStation=s.version===2 && b.id==='q2' && x?.kind==='moon';
@@ -577,34 +618,51 @@ let chart=initialChart(),loadWarning='';
 try{const saved=localStorage.getItem(KEY);if(saved!==null) chart=validate(JSON.parse(saved));}
 catch{loadWarning='本地存储不可读，已打开默认星图。';}
 const view={mode:'system',body:'meridian',tab:'info',zoom:1,px:0,py:0,lon:8,lat:13,point:null,filter:'',marking:false,localPick:null,
-  spatial:false,azimuth:-55,elevation:32,spanKm:0};
+  spatial:false,azimuth:-55,elevation:32,spanKm:0,gamePins:true};
 let spatialEdit=null;
 const getBody=(id=view.body)=>chart.bodies.find(b=>b.id===id);
 const planets=()=>chart.bodies.filter(b=>b.kind==='planet').sort((a,b)=>a.a-b.a);
 const satellites=()=>chart.bodies.filter(b=>b.parent===view.body).sort((a,b)=>a.a-b.a);
 const worldInfo=()=>WORLDS.find(w=>w.id===view.body);
 const marks=()=>chart.marks.filter(m=>m.body===view.body);
-function orbitalFix(orbit){
-  if(orbit?.kind!=='station')return null;
-  const planet=getBody(orbit.parent);if(!planet)return null;
-  const array=planet.id==='meridian'&&/^comms array(?:\s*#?\s*(\d+))?$/i.exec(orbit.name.trim());
+function orbitNumber(name,prefix){
+  const text=name.trim().toLowerCase();
+  if(!text.startsWith(prefix))return 0;
+  const suffix=text.slice(prefix.length).trim().replace(/^[#-]/,'').trim();
+  if(!suffix)return prefix==='comms array'?1:0;
+  return /^\+?\d+(?:\.\d*)?$/.test(suffix)?parseInt(suffix,10):0;
+}
+function orbitalFix(orbit,planet=getBody(orbit?.parent)){
+  if(orbit?.kind!=='station'||!planet)return null;
+  const number=planet.id==='meridian'?orbitNumber(orbit.name,'comms array'):0;
   const om=isOrbitMark(orbit);
-  if(!array&&!om)return null;
-  const n=array?Number(array[1]||1):0,p=orbitalPosition(orbit),r=Math.hypot(p.x,p.y,p.z);
+  if(!number&&!om)return null;
+  const n=number&&orbit.id===commsOrbitId?1:number,p=orbitalPosition(orbit),r=Math.hypot(p.x,p.y,p.z);
   return {id:orbit.id===commsOrbitId&&n?commsBeaconId:'Orbit/'+orbit.id,
     name:n?'Q'+(n+2)+' / Meridian Comms Array '+String(n).padStart(2,'0'):planet.name+' / '+orbit.name,
-    kind:n?'station':'om',array:n,
-    lat:Math.asin(clamp(p.z/r,-1,1))/DEG,lon:Math.hypot(p.x,p.y)<r*1e-12?0:wrap(Math.atan2(p.y,p.x)/DEG),altKm:r-planet.radius};
+    kind:n?'station':'om',orbitId:orbit.id,array:n,
+    lat:Math.asin(clamp(p.z/r,-1,1))/DEG,lon:Math.hypot(p.x,p.y)<r*1e-12?0:Math.atan2(p.y,p.x)/DEG,altKm:r-planet.radius};
 }
-function isOrbitMark(b){return b.kind==='station'&&/^OM\s*-?\s*\d+$/i.test(b.name.trim());}
+function isOrbitMark(b){return b.kind==='station'&&orbitNumber(b.name,'om')>0;}
 function drawOrbitMark(x,y){
   ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);ctx.strokeStyle=colors.om;ctx.lineWidth=1.4;
   ctx.strokeRect(-4,-4,8,8);ctx.restore();
 }
 function commsEpochFix(){return orbitalFix(getBody(commsOrbitId));}
+function localBeacons(data,body){
+  const planet=data.bodies.find(b=>b.id===body);
+  if(!planet)return [];
+  const pins=body==='meridian'?GAME_BEACONS.filter(p=>!p.orbitId&&(p!==stationFix||data.bodies.some(b=>b.id==='q2'&&b.kind==='station'))):[];
+  return pins.concat(data.bodies.filter(b=>b.parent===body).map(b=>orbitalFix(b,planet)).filter(Boolean));
+}
+function gameDirectory(mode=view.mode,body=view.body,tab=view.tab){
+  return view.gamePins&&mode==='surface'&&body==='meridian'&&tab==='beacons';
+}
+function visibleBody(){
+  return getBody()||(gameDirectory()?GAME_NAVIGATION.bodies.find(b=>b.id==='meridian'):null);
+}
 function beacons(){
-  const pins=view.body==='meridian'?MERIDIAN_BEACONS.filter(p=>p!==stationFix||getBody('q2')?.kind==='station'):[];
-  return pins.concat(satellites().map(orbitalFix).filter(Boolean));
+  return view.gamePins&&view.body==='meridian'&&view.mode==='surface'?GAME_BEACONS:localBeacons(chart,view.body);
 }
 const artColor=id=>palette[id]||'#a8bdca';
 function persist(next) {
@@ -615,11 +673,15 @@ function persist(next) {
 }
 let toastTimer;
 function notice(message){clearTimeout(toastTimer);$('toast').textContent=message;toastTimer=setTimeout(()=>$('toast').textContent='',3800);}
-function save(next,message){const stored=persist(next);notice(stored?message:'更改仅保留在本页，请在「资料与存档」导出 JSON。');}
+function save(next,message){
+  const orbitsChanged=JSON.stringify(chart.bodies)!==JSON.stringify(next.bodies);
+  const stored=persist(next);if(orbitsChanged)view.gamePins=false;
+  notice(stored?message:'更改仅保留在本页，请在「资料与存档」导出 JSON。');
+}
 function setView(mode,body=view.body,tab='info',spatial=false,target=null){
   endMapDrag();
   closeSpatialEditor();
-  if(!getBody(body)){
+  if(!getBody(body)&&!gameDirectory(mode,body,tab)){
     body=planets()[0]?.id??null;
     mode='system';
     tab='info';
@@ -943,6 +1005,7 @@ function graticule(){
 function paintPin(x,y,kind,active){
   ctx.save();ctx.translate(x,y);ctx.fillStyle='#102022';ctx.strokeStyle=colors[kind]||colors.mark;ctx.lineWidth=active?2:1.3;
   if(kind==='station'){circle(ctx,0,0,6,ctx.strokeStyle,'#182524');circle(ctx,0,0,2.5,ctx.strokeStyle);}
+  else if(kind==='arrival'){circle(ctx,0,0,6,ctx.strokeStyle,'#102022');line(ctx,-3.5,0,3.5,0,colors.arrival);line(ctx,0,-3.5,0,3.5,colors.arrival);}
   else{
     const count=kind==='city'?5:['mark','survey','om'].includes(kind)?4:3,angle=count===3?Math.PI/2:-Math.PI/2;
     ctx.beginPath();for(let i=0;i<count;i++){const a=angle+i*2*Math.PI/count;const px=5.5*Math.cos(a),py=5.5*Math.sin(a);if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);}
@@ -955,7 +1018,7 @@ function surfaceScene(w,h){
   geom={r,cx:w*.49,cy:h*.49,mode:'surface'};
   const {cx,cy}=geom;
   globe(ctx,view.body,cx,cy,r,view.lon,view.lat);circle(ctx,cx,cy,r,'#b3cfc776');graticule();
-  niceScale(getBody().radius/r,w);
+  niceScale(visibleBody().radius/r,w);
   const groups=[];
   for(const p of [...beacons(),...marks()]){
     const q=project(p.lon,p.lat);if(q.z<0||q.x<-10||q.x>w+10||q.y<-10||q.y>h+10)continue;
@@ -991,7 +1054,7 @@ function drawPortrait(){
 
 function spatialTools(){
   $('spatialBar').hidden=!view.spatial;$('spatialDock').hidden=!spatialEdit;$('bodyFile').hidden=!!spatialEdit;
-  $('editBtn').hidden=!!spatialEdit;
+  $('editBtn').hidden=!!spatialEdit||(gameDirectory()&&!getBody());
   if(!view.spatial)return;
   const editing=!!spatialEdit,children=view.mode==='system'?planets():satellites(),selected=activeOrbit();
   $('spatialBrowse').hidden=editing;$('spatialModes').hidden=!editing;
@@ -1007,18 +1070,21 @@ function spatialTools(){
   $('frameSpatial').disabled=!selected;$('faceSpatial').disabled=!selected;
 }
 function render(){
-  const system=view.mode==='system',local=view.mode==='local',b=getBody(),info=worldInfo();
+  if(location.hash==='#meridian-beacons'&&!gameDirectory()){
+    try{history.replaceState(history.state,'',location.href.split('#')[0]);}catch{/* Some offline readers restrict URL changes. */}
+  }
+  const system=view.mode==='system',local=view.mode==='local',b=visibleBody(),info=worldInfo();
   $('title').textContent=view.spatial?(system?'恒星系':b.name)+' 三维轨道':system?'恒星系总览':b.name+(local?' 环行轨道':' 地表观测');
   $('sectionTag').textContent=system?'ORBITAL ATLAS':local?'PLANETARY ORBITS':'SURFACE SURVEY';
   const oms=chart.bodies.filter(isOrbitMark).length,stations=chart.bodies.filter(p=>p.kind==='station').length-oms,moons=chart.bodies.filter(p=>p.kind==='moon').length;
   $('summary').textContent=system?'1 颗恒星　/　'+planets().length+' 颗行星　/　'+stations+' 座轨道站'+(moons?'　/　'+moons+' 颗卫星':''):local?'以 '+b.name+' 为中心　/　'+satellites().length+' 个环行对象':'半径 '+num(b.radius)+' km　/　'+beacons().length+' 个量子航标　/　'+marks().length+' 个个人标记';
   $('systemNav').setAttribute('aria-pressed',system);$('planetNav').setAttribute('aria-pressed',!system);
   if(system&&oms)$('summary').textContent+='　/　'+oms+' 个 OM';
-  $('planetNav').disabled=!b;
-  $('surfaceAction').hidden=view.mode!=='surface';
+  $('planetNav').disabled=!getBody();
+  $('surfaceAction').hidden=view.mode!=='surface'||!getBody();
   for(const el of $('viewSwitch').querySelectorAll('button')){
     const name=el.dataset.view;
-    el.hidden=name==='system'?!system:system&&name!=='spatial';
+    el.hidden=(gameDirectory()&&!getBody())||(name==='system'?!system:system&&name!=='spatial');
     el.setAttribute('aria-pressed',name===(view.spatial?'spatial':view.mode));
   }
   $('projection').textContent=view.spatial?(system?'恒星系':'行星系')+' · 三维':system?'恒星系 · 俯视':local?'行星系 · 俯视':'球面 · 正射';
@@ -1034,7 +1100,7 @@ function render(){
     return;
   }
   const rank=planets().findIndex(p=>p.id===b.id)+1;
-  $('orbitIndex').textContent='行星  /  轨道 '+String(rank).padStart(2,'0');
+  $('orbitIndex').textContent=rank?'行星  /  轨道 '+String(rank).padStart(2,'0'):'行星  /  游戏登记';
   $('bodyName').textContent=b.name;$('geology').textContent=info?.geology||'自定义行星';
   planets().forEach(body=>{
     const el=document.createElement('button');el.className='planetCard';el.setAttribute('aria-pressed',body.id===view.body);el.dataset.body=body.id;
@@ -1042,7 +1108,7 @@ function render(){
     $('planetList').append(el);
   });
   const ts=[['info','设定'],['beacons','航标'],['marks','标记']];
-  $('tabs').innerHTML=ts.map(([key,title])=>'<button data-tab="'+key+'" aria-pressed="'+(view.tab===key)+'">'+title+'</button>').join('');
+  $('tabs').innerHTML=ts.filter(([key])=>getBody()||key==='beacons').map(([key,title])=>'<button data-tab="'+key+'" aria-pressed="'+(view.tab===key)+'">'+title+'</button>').join('');
   renderPanel();drawPortrait();requestMap();
 }
 function renderPanel(){
@@ -1065,7 +1131,7 @@ function renderPanel(){
     const selected=children.find(s=>s.id===view.localPick);
     if(selected){
       html+='<div class="pinDetails"><b>'+esc(selected.name)+'</b><p>近心高度 '+num(selected.a*(1-selected.e)-b.radius)+' km · 远心高度 '+num(selected.a*(1+selected.e)-b.radius)+' km</p><p>轨道相位 '+num(selected.phase)+'° · 倾角 '+num(selected.inclination??0)+'°</p>'+btn('调整轨道位置','position','quietLink');
-      if(selected.id==='q2' && selected.kind==='station')html+='<p>游戏中的 Q2 固定于市民广场上方，当地地表以上 220 km。星图圆环表示建造高度。</p>'+btn('查看 Q2 星下点','q2fix','quietLink');
+      if(selected.id==='q2' && selected.kind==='station')html+='<p>Q2 的历元星下点位于市民广场，距当地地表 220 km。游戏中航标随空间站运行。</p>'+btn('查看 Q2 历元星下点','q2fix','quietLink');
       const fix=orbitalFix(selected);
       if(fix?.array)html+='<img class="arrayPortrait" src="'+commsPortrait+'" alt="L-44 通讯阵列"><p>L-44 通讯阵列 · 高 1,860 m，宽、深各 1,125 m。Q'+(fix.array+2)+' 航标随阵列运行。</p>'+btn('查看 Q'+(fix.array+2)+' 初始星下点',selected.id===commsOrbitId?'q3fix':'orbitFix','quietLink');
       if(fix?.kind==='om')html+='<p>行星相对坐标固定的量子航标。</p>'+btn('查看 OM 星下点','orbitFix','quietLink');
@@ -1077,19 +1143,28 @@ function renderPanel(){
   panel.innerHTML=html;
 }
 function showPins(){
-  const isBeacon=view.tab==='beacons',list=isBeacon?beacons():marks();
+  const isBeacon=view.tab==='beacons',order={arrival:0,city:1,station:2,om:3,site:4,survey:5,freight:6};
+  const list=isBeacon?beacons().slice().sort((a,b)=>order[a.kind]-order[b.kind]):marks();
   const panel=$('panel');
-  panel.innerHTML=(isBeacon&&list.length?'<label>搜索量子航标<input id="findPin" type="search" autocomplete="off" placeholder="输入名称、编号或设施类型"></label>':'')+
+  const catalog=isBeacon&&view.body==='meridian'?'<label>航标来源<select id="beaconCatalog"><option value="game">游戏登记（历元）</option><option value="chart"'+(!getBody()?' disabled':'')+'>当前编辑星图</option></select></label>':'';
+  panel.innerHTML=catalog+(isBeacon&&list.length?'<label>搜索量子航标<input id="findPin" type="search" autocomplete="off" placeholder="输入名称、编号或设施类型"></label>':'')+
     '<div class="listHead"><span id="pinCount"></span>'+(!isBeacon?btn('＋ 添加标记','addMark','quietLink'):'')+'</div><div id="pinDetail"></div><div class="pinList" id="pinList"></div>';
+  if(catalog){
+    $('beaconCatalog').value=view.gamePins?'game':'chart';
+    $('beaconCatalog').onchange=e=>{view.gamePins=e.target.value==='game';view.point=null;clusterIds=null;render();};
+  }
   if($('findPin'))$('findPin').value=view.filter;
   function fill(){
     const filter=view.filter.trim().toLowerCase();
-    const rows=list.filter(p=>(!clusterIds||clusterIds.includes(p.id))&&(!isBeacon||!filter||[p.name,p.id,kindNames[p.kind]].join(' ').toLowerCase().includes(filter)));
+    const rows=list.filter(p=>(!clusterIds||clusterIds.includes(p.id))&&(!isBeacon||!filter||[p.name,p.id,kindNames[p.kind],p.kind==='arrival'?'主航标':p.kind==='station'&&p.orbitId?'通讯阵列':''].join(' ').toLowerCase().includes(filter)));
     $('pinCount').textContent=(isBeacon?'量子航标':'个人标记')+'  '+rows.length+(rows.length===list.length?'':' / '+list.length);
     const picked=list.find(p=>p.id===view.point);
     let detail=clusterIds?btn('显示全部点位','clearCluster','quietLink'):'';
     if(picked){detail+='<div class="pinDetails"><b>'+esc(picked.name)+'</b><p class="coords">'+coords(picked,6)+'</p>';
-      if(isBeacon)detail+='<p>'+(picked.array?'阵列初始星下点':kindNames[picked.kind]+(['station','om'].includes(picked.kind)?'星下点':''))+' · 基准海拔 '+num(picked.altKm)+' km</p>';
+      if(isBeacon){
+        const label=picked.kind==='arrival'?'行星抵达航标 · 历元星下点 · 距当地地表 300 km':picked.kind==='station'?(picked.orbitId?'通讯阵列':'轨道站')+' · 历元星下点':picked.kind==='om'?'轨道航标 · 行星固连星下点':kindNames[picked.kind];
+        detail+='<p>'+label+' · 基准海拔 '+num(picked.altKm)+' km</p><small>'+esc(picked.id)+'</small>';
+      }
       else detail+='<p>'+esc(picked.note)+'</p>'+btn('编辑标记','changeMark','quietLink')+btn('删除标记','removeMark','quietLink');
       detail+='</div>';
     }
@@ -1120,8 +1195,8 @@ function act(action){
   else if(action==='spatial'){if(!view.spatial)setView(view.mode==='system'?'system':'local',view.body,'info',true,view.localPick);}
   else if(action==='planet3d')setView('local',view.body,'info',true);
   else if(action==='surface'||action==='local'){clusterIds=null;setView(action);if(action==='local'&&view.body==='meridian'&&getBody('q2'))pickSatellite('q2');}
-  else if(action==='q2fix'){setView('surface','meridian','beacons');focusPoint(stationFix);}
-  else if(action==='orbitFix'||action==='q3fix'){const fix=orbitalFix(getBody(view.localPick));if(fix){clusterIds=null;focusPoint(fix);}}
+  else if(action==='q2fix'){view.gamePins=false;setView('surface','meridian','beacons');focusPoint(stationFix);}
+  else if(action==='orbitFix'||action==='q3fix'){const fix=orbitalFix(getBody(view.localPick));if(fix){view.gamePins=false;clusterIds=null;focusPoint(fix);}}
   else if(action==='edit')openEditor(view.body,view.localPick);
   else if(action==='position')openEditor(view.mode==='system'?'star':view.body,view.mode==='system'?view.body:view.localPick,true);
   else if(action==='addPlanet')openEditor('star','+');
@@ -1526,10 +1601,22 @@ $('markerForm').onsubmit=e=>{
   try{save(next,'已记录 '+getBody(markerBody).name+' 上的「'+name+'」。');}catch(err){$('markError').textContent=err.message;return;}
   $('markerDialog').close();clusterIds=null;view.body=markerBody;focusPoint(p);
 };
-$('beaconSource').innerHTML='Meridian 的 '+MERIDIAN_BEACONS.length+' 个既有航标取自主工程 <a href="../../Source/StarProject/SurveyQuantum.cpp">BuildQuantumBeacons</a> 的运行时坐标，含 162 个货运点。OM 与通讯阵列按当前星图计算，阵列航标在游戏中实时跟随模型。行星主航标引导飞船抵达约 300 km 高度。';
+$('beaconSource').innerHTML='Windows 试玩登记了 '+GAME_BEACONS.length+' 个 Meridian 量子航标，含 '+GAME_BEACONS.filter(p=>p.kind==='freight').length+' 个货运点。星图标出游戏历元（0 秒）的位置。飞行中，空间站与通讯阵列的航标随实体运行。<a id="gameBeaconLink" href="#meridian-beacons">查看游戏登记航标</a>。';
+function openGameBeacons(){
+  if($('sources').open)$('sources').close();
+  view.gamePins=true;clusterIds=null;setView('surface','meridian','beacons');
+}
+$('gameBeaconLink').onclick=e=>{if(location.hash==='#meridian-beacons'){e.preventDefault();openGameBeacons();}};
+window.addEventListener('hashchange',()=>{if(location.hash==='#meridian-beacons')openGameBeacons();else if(!location.hash)setView('system','meridian');});
 $('dataBtn').onclick=()=>{$('importError').textContent='';showDialog($('sources'));};
 $('exportBtn').onclick=()=>{
-  const url=URL.createObjectURL(new Blob([JSON.stringify(chart,null,2)],{type:'application/json'})),link=document.createElement('a');
+  const entries=localBeacons(chart,'meridian').map(p=>{
+    const row={id:p.id,name:p.name,kind:p.kind};
+    if(p.orbitId)row.orbitId=p.orbitId;
+    return {...row,lat:+p.lat.toFixed(8),lon:+p.lon.toFixed(8),altKm:+p.altKm.toFixed(6)};
+  });
+  const output={...chart,meridianBeacons:{epochSeconds:0,entries}};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)],{type:'application/json'})),link=document.createElement('a');
   link.href=url;link.download='farstar-atlas.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
 };
 $('importFile').onchange=async e=>{
@@ -1557,13 +1644,13 @@ window.addEventListener('storage',e=>{
   }
   if($('markerDialog').open&&!getBody(markerBody))$('markerDialog').close();
   if(!getBody(view.localPick))view.localPick=null;
-  if(view.point===stationFix.id && getBody('q2')?.kind!=='station')view.point=null;
+  if(!view.gamePins&&view.point===stationFix.id && getBody('q2')?.kind!=='station')view.point=null;
   if((view.point===commsBeaconId||view.point?.startsWith('Orbit/'))&&!beacons().some(p=>p.id===view.point))view.point=null;
-  if(!getBody())setView('system','meridian','info',view.spatial);else render();
+  if(!visibleBody())setView('system','meridian','info',view.spatial);else render();
   notice('已同步其他标签页保存的星图。');
 });
 new ResizeObserver(()=>{drawPortrait();requestMap();}).observe($('stage'));
-setView('system','meridian');
+if(location.hash==='#meridian-beacons')openGameBeacons();else setView('system','meridian');
 GlobeArt.ready.then(()=>{drawPortrait();requestMap();}).catch(()=>notice('球面纹理读取失败，请重新打开星图。'));
 if(loadWarning){$('storageState').textContent='请检查备份';$('storageState').classList.add('warning');notice(loadWarning);}
 

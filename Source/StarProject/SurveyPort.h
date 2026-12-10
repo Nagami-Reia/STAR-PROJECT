@@ -7,6 +7,7 @@ class UHierarchicalInstancedStaticMeshComponent;
 class UStaticMeshComponent;
 class UTextRenderComponent;
 class USpotLightComponent;
+class UProceduralMeshComponent;
 
 USTRUCT()
 struct FCivicLamp
@@ -19,12 +20,25 @@ struct FCivicLamp
 };
 
 USTRUCT()
+struct FCivicSign
+{
+    GENERATED_BODY()
+    UPROPERTY() FVector Local=FVector::ZeroVector;
+    UPROPERTY() FString Caption;
+    UPROPERTY() FColor Colour=FColor::White;
+    UPROPERTY() float Yaw=0.f;
+    UPROPERTY() float Size=0.f;
+    UPROPERTY() int32 Platform=INDEX_NONE;
+};
+
+USTRUCT()
 struct FInteriorStop
 {
     GENERATED_BODY()
     UPROPERTY() FString Label;
     UPROPERTY() FName Network;
     UPROPERTY() FVector Local=FVector::ZeroVector; // floor, metres in the port frame
+    UPROPERTY() float LandingYaw=0.f; // outward normal of a physical lift entrance
 };
 UCLASS()
 class ASurveyPort : public AActor
@@ -60,10 +74,12 @@ public:
     int RequestMetro(int Stop);
     static const TCHAR* LineTitle(int Index);
     static FString StopTitle(const FInteriorStop& Stop);
-    FString MetroBoard(int Stop,bool Passenger=false) const;
+    FString MetroBoard(int Stop,bool Passenger=false,bool StatusOnly=false) const;
     bool MetroAt(int Stop) const;
     bool MetroMoving(int Stop) const;
     FVector MetroPassengerEye(int Stop) const;
+    FTransform CoachFrame(int Stop=INDEX_NONE) const;
+    double BoardingSide(int Stop) const;
     void AdvanceMetroServices(double Dt);
     double NetHousingArea() const{return HousingArea;}
     FVector PassengerEye() const;
@@ -73,6 +89,33 @@ public:
     bool CityBound() const { return bCityBound; }
 private:
     friend class FCivicInteriorFinishes;
+    friend class ASurveyPawn;
+    friend class FAirportTransferTest;
+    friend class FCivicInterchangeTest;
+    friend class FIndoorCity;
+    friend class FDeveloperMenuActions;
+    enum class ETransferPhase { Open, Closing, Travel, Opening };
+    struct FTransferLift {
+        TArray<int> Stops;
+        int Here=INDEX_NONE,Target=INDEX_NONE;
+        ETransferPhase Phase=ETransferPhase::Open;
+        double Door=1.,Elapsed=0.,Duration=0.;
+        double TransferZ=0.,HallY=0.;
+        bool Vertical=false;
+        UProceduralMeshComponent* Cabin=nullptr;
+        TArray<UProceduralMeshComponent*> Leaves;
+        UTextRenderComponent* Display=nullptr;
+    };
+    FTransferLift TransferLifts[4]; // airport W/E, then Civic Central W/E
+    void BuildAirport(TMap<FName,TArray<FTransform>>& Batches);
+    void BuildCivicInterchange(TMap<FName,TArray<FTransform>>& Batches,double Main,double Pitch,double Street);
+    UPROPERTY() TArray<FCivicSign> CivicSigns;
+    void InstallTransferLifts();
+    void AdvanceTransferLifts(double Dt);
+    bool RequestTransferLift(int Stop);
+    FTransform LiftLanding(int Stop) const;
+    void PlaceTransferLift(FTransferLift& Lift);
+    double TransferHeight() const;
     struct FDoorPair {
         UStaticMeshComponent* Leaves[2]{};
         void Open(double Fraction) const;
@@ -116,7 +159,7 @@ private:
     static double MetroRoofLimit(double East,double North);
     void LabelInteriorStops();
     void RefreshPlatformBoards();
-    struct FBoardFace {int Stop;UTextRenderComponent* Text;};
+    struct FBoardFace {int Stop;UTextRenderComponent* Text;bool StatusOnly=false;};
     TArray<FBoardFace> PlatformBoards;
     double BoardClock=0.;
     UPROPERTY() TArray<FInteriorStop> InteriorStops;

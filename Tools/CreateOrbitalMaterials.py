@@ -9,8 +9,18 @@ edit = u.MaterialEditingLibrary
 prop = u.MaterialProperty
 textures = {}
 service_only = "-DockService" in u.SystemLibrary.get_command_line()
-textures_to_import = ("T_DockService", "T_DockServiceRough", "T_DockServiceNormal", "T_DockWaymarks") if service_only else (
-    "T_Plate", "T_PlateRough", "T_PlateNormal", "T_DockSigns")
+if "-HabitatFabric" in u.SystemLibrary.get_command_line():
+    textures_to_import = ()
+    materials = ("M_HabitatFabric",)
+elif "-ReceivingSigns" in u.SystemLibrary.get_command_line():
+    textures_to_import = ("T_ReceivingSigns",)
+    materials = ("M_ReceivingSigns",)
+elif service_only:
+    textures_to_import = ("T_DockService", "T_DockServiceRough", "T_DockServiceNormal", "T_DockWaymarks")
+    materials = ("M_DockService", "M_DockWayfinding")
+else:
+    textures_to_import = ("T_Plate", "T_PlateRough", "T_PlateNormal", "T_DockSigns")
+    materials = ("M_StationPlate", "M_DockSign")
 for name in textures_to_import:
     task = u.AssetImportTask()
     for key,value in dict(filename=str(source/(name+".png")), destination_path=folder, automated=True,
@@ -26,7 +36,7 @@ for name in textures_to_import:
     u.EditorAssetLibrary.save_loaded_asset(t,False)
     textures[name]=t
 
-for name in (("M_DockService","M_DockWayfinding") if service_only else ("M_StationPlate","M_DockSign")):
+for name in materials:
     path=folder+"/"+name
     m=u.load_asset(path) if u.EditorAssetLibrary.does_asset_exist(path) else tools.create_asset(name,folder,u.Material,u.MaterialFactoryNew())
     existing=edit.get_material_property_input_node(m,prop.MP_BASE_COLOR)
@@ -42,15 +52,35 @@ for name in (("M_DockService","M_DockWayfinding") if service_only else ("M_Stati
         continue
     def node(cls,x,y):
         return edit.create_material_expression(m,cls,x,y)
+    if name=="M_HabitatFabric":
+        # Share a matte woven finish across mattresses, pillows, covers and seats.
+        weave=node(u.MaterialExpressionCustom,-410,0)
+        pin=u.CustomInput()
+        pin.set_editor_property("input_name","UV")
+        weave.set_editor_property("inputs",[pin])
+        weave.set_editor_property("output_type",u.CustomMaterialOutputType.CMOT_FLOAT1)
+        weave.set_editor_property("code","float2 f=UV*float2(440,638); float2 a=saturate(1-2*fwidth(f)); return .92+.04*a.x*cos(6.283*f.x)+.04*a.y*cos(6.283*f.y);")
+        assert edit.connect_material_expressions(node(u.MaterialExpressionTextureCoordinate,-680,10),"",weave,"UV")
+        tint=node(u.MaterialExpressionMultiply,-160,20)
+        assert edit.connect_material_expressions(node(u.MaterialExpressionVertexColor,-425,-180),"",tint,"A")
+        assert edit.connect_material_expressions(weave,"",tint,"B")
+        assert edit.connect_material_property(tint,"",prop.MP_BASE_COLOR)
+        for y,value,output in ((210,.86,prop.MP_ROUGHNESS),(350,.18,prop.MP_SPECULAR)):
+            scalar=node(u.MaterialExpressionConstant,-160,y)
+            scalar.set_editor_property("r",value)
+            assert edit.connect_material_property(scalar,"",output)
+        edit.recompile_material(m)
+        assert u.EditorAssetLibrary.save_loaded_asset(m,False)
+        continue
     def sample(tex,y,kind):
         n=node(u.MaterialExpressionTextureSample,-520,y)
         n.set_editor_property("texture",textures[tex])
         n.set_editor_property("sampler_type",kind)
         return n
     st=u.MaterialSamplerType
-    sign=name in ("M_DockSign","M_DockWayfinding")
+    sign=name in ("M_DockSign","M_DockWayfinding","M_ReceivingSigns")
     plate="T_DockService" if name=="M_DockService" else "T_Plate"
-    artwork="T_DockWaymarks" if name=="M_DockWayfinding" else "T_DockSigns"
+    artwork={"M_DockWayfinding":"T_DockWaymarks", "M_ReceivingSigns":"T_ReceivingSigns"}.get(name,"T_DockSigns")
     base=sample(artwork if sign else plate,0,st.SAMPLERTYPE_COLOR)
     color=base
     if not sign:

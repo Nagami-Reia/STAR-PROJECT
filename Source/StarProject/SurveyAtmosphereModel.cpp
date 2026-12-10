@@ -115,7 +115,7 @@ namespace SurveyAtmosphere
         Optics.GasHeightKm = Surface.ScaleHeightM / 1000.;
         Optics.DustHeightKm = .12 * Optics.GasHeightKm;
         const double HeightKm = std::max(-.01 * Planet.RadiusKm, AltitudeM / 1000.);
-        if (HeightKm >= 8. * Optics.GasHeightKm) return Optics;
+        if (HeightKm >= Optics.TopKm()) return Optics;
         const FGasMix& Gas = Planet.Gas;
         // Molecular cross sections at 525.07 nm, Jordan et al. (2019), Table 1.
         const double Sigma = 1.e-31 * (5.60 * Gas.Nitrogen + 4.93 * Gas.Oxygen

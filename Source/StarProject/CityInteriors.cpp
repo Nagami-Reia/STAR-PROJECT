@@ -1,5 +1,6 @@
 #include "SurveyPort.h"
 #include "CivicJoinery.h"
+#include "CivicInterchange.h"
 #include "SurveyTerrain.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PointLightComponent.h"
@@ -245,13 +246,9 @@ struct FArrivalPanel
 TArray<FArrivalPanel> ArrivalPanels(const ASurveyPort& Port)
 {
     const FVector Platform=Port.RailPoint(Port.Spans)-FVector(0,0,.30);
-    const FVector Lobby(Platform.X+7.,81.,Platform.Z);
     const FVector Hall=Port.TradeHallLocal(),Lift=Hall-FVector(0,580.,0);
     return {
         {Platform+FVector(9.,5.4,0),180.,3.25,5.8,.40,TEXT("Central Hub  >"),TEXT("Civic station / lobby lift"),TEXT("<  Central Hub"),TEXT("Civic station / lobby lift")},
-        {Platform+FVector(0,28.40,0),-90.,4.32,8.4,.48,TEXT("Central Hub"),TEXT("Ahead   /   Civic station / lobby"),TEXT("Meridian Express"),TEXT("Platform ahead")},
-        {{Platform.X,68.50,Platform.Z},-90.,4.02,8.8,.53,TEXT("<  Civic station / lobby"),TEXT("Lift to Trade skywalk"),TEXT("Meridian Express"),TEXT("Straight ahead to platform")},
-        {Lobby+FVector(-.9,-.8,0),-90.,2.85,5.8,.38,TEXT("Civic station / lobby"),TEXT("F   LIFT   /   Trade skywalk"),TEXT("Civic station / lobby"),TEXT("F   LIFT   /   Trade skywalk")},
         {Lift+FVector(0,-12.,0),90.,3.12,6.6,.42,TEXT("Trade skywalk"),TEXT("Turn around   /   Geological Exchange"),TEXT("Trade skywalk"),TEXT("Ahead   /   Geological Exchange")},
         {Lift+FVector(0,18.,0),-90.,3.65,7.4,.46,TEXT("Trade skywalk"),TEXT("Ahead   /   Geological Exchange"),TEXT("Civic station / lobby"),TEXT("Lift straight ahead")},
         {Hall+FVector(0,-216.,0),-90.,3.86,6.5,.42,TEXT("Geological Exchange"),TEXT("Market Hall   /   follow the brass inlay"),TEXT("Trade skywalk"),TEXT("Civic station / lobby   via lift")}
@@ -288,23 +285,21 @@ void ASurveyPort::LabelInteriorStops()
                 ->SetVerticalAlignment(EVRTA_TextCenter);
         }
     }
+    for(const auto& Panel:CivicSigns){
+        auto* Face=Sign(Panel.Caption,Panel.Local,Panel.Size,Panel.Yaw,Panel.Colour);
+        Face->SetVerticalAlignment(EVRTA_TextCenter);
+        Face->SetCastShadow(false);
+        if(Panel.Size>=150.f)Face->SetCullDistance(72000.f);
+        if(Panel.Platform!=INDEX_NONE)PlatformBoards.Add({Panel.Platform,Face,true});
+    }
     const FColor Colors[]={FColor(93,247,186),FColor(255,186,86),FColor(255,151,129),FColor(130,207,255),FColor(210,174,255)};
     for(auto& S:InteriorStops){
-        const bool Fixed=S.Network=="AirLift" || S.Label==TEXT("Civic station / lobby");
+        if(S.Network=="AirWest" || S.Network=="AirEast" || MeridianCivic::IsBank(S.Network))continue;
         if(S.Network.ToString().StartsWith(TEXT("Metro")))continue;
         if(S.Label==TEXT("Civic station / lobby") || S.Label==TEXT("Trade skywalk"))continue;
-        Sign(StopTitle(S),S.Local+(Fixed?FVector(-1.65,-2.6,2.15):FVector(-2.6,-1.65,2.15)),30.,Fixed?0.:90.);
+        Sign(StopTitle(S),S.Local+FVector(-2.6,-1.65,2.15),30.,90.);
     }
     for(auto& S:InteriorStops){
-        if(S.Label==TEXT("Civic station / lobby")){
-            const FVector Map=S.Local+FVector(-14.,3.,0);
-            EntranceLamp(S.Local+FVector(-1.85,-2.85,1.75),FLinearColor(.72,.86,1.),95.f);
-            EntranceLamp(Map+FVector(4.9,-1.2,3.8),FLinearColor(1.,.84,.68));
-            Sign(TEXT("CIVIC CENTRAL  /  INTERCHANGE"),Map+FVector(0,-.14,4.25),43.,-90.);
-            for(int L=0;L<5;++L)
-                Sign(FString::Printf(TEXT("L%02d    %s"),L+2,LineTitle(L)),Map+FVector(-1.,-.14,3.50-.52*L),30.,-90.,Colors[L]);
-            Sign(TEXT("<   LIFT   /   TRADE SKYWALK"),Map+FVector(0,-.14,.72),24.,-90.);
-        }
         if(S.Label==TEXT("Trade skywalk")){
             const FVector E=S.Local+FVector(0,580.,0);
             auto PanelText=[&](const TCHAR* Title,FVector Position,double Size,double Yaw){
@@ -366,12 +361,11 @@ void ASurveyPort::LabelInteriorStops()
         FVector P=GetActorTransform().InverseTransformPosition(PadPosition(I))/100.;
         const int Side=(I%6)<3?-1:1;
         Sign(FString::Printf(TEXT("HANGAR %02d"),I+1),{P.X,196.+Side*11.55,P.Z+6.5},120.,-90.*Side);
-        if(I==0){
-            Sign(TEXT("01"),P+FVector(0,-47.9,108.),940.,90.);
-            Sign(TEXT("01"),P+FVector(0,47.9,108.),940.,-90.);
-            Sign(TEXT("PASSENGER HALL   /   ENTER"),P+FVector(0,48.55,4.25),46.,-90.);
-        }
-        Sign(TEXT("PASSENGER HALL"),{P.X,196.+Side*12.45,P.Z+6.5},120.,90.*Side);
+        const FString Number=FString::Printf(TEXT("%02d"),I+1);
+        for(int Direction:{-1,1})
+            Sign(Number,P+FVector(0,Direction*47.82,107.),940.,-90.*Direction)->SetCullDistance(80000.);
+        Sign(TEXT("PASSENGER HALL"),{P.X,196.+Side*12.55,P.Z+8.45},106.,90.*Side);
+        Sign(Number,P+FVector(0,Side*50.62,77.),1150.,90.*Side)->SetCullDistance(100000.);
     }
 }
 void ASurveyPort::BuildInteriors()
@@ -433,6 +427,7 @@ void ASurveyPort::BuildInteriors()
     auto Stop=[&](FString Name,FName Net,FVector P){
         FInteriorStop S;S.Label=MoveTemp(Name);S.Network=Net;S.Local=Position(P);
         const int I=InteriorStops.Add(S);
+        if(S.Label==TEXT("Civic station / lobby"))return I;
         const double Kiosk=Net.ToString().StartsWith(TEXT("Metro"))?3.2:-2.6;
         Box("AmberLight",P+FVector(-1.3,Kiosk,.02),{.16,2.6,.035});
         Box("Steel",P+FVector(-1.55,Kiosk,.70),{.25,.75,1.4});
@@ -470,14 +465,14 @@ void ASurveyPort::BuildInteriors()
         Girder("Steel",A+Up*(H-.12),B+Up*(H-.12),.24,.24);
     };
     // Door mask is west/east/south/north.
-    auto Shell=[&](FVector P,double W,double D,double H,int Mask,bool Roof){
+    auto Shell=[&](FVector P,double W,double D,double H,int Mask,bool Roof,bool Slab=true){
         const FVector X(W*.5,0,0),Y(0,D*.5,0);
         Wall(P-X-Y,P-X+Y,H,(Mask&1)?10.:0.);Wall(P+X-Y,P+X+Y,H,(Mask&2)?10.:0.);
         if(Mask&16){
             Wall(P-X-Y,P-Y,H,10.);Wall(P-Y,P+X-Y,H,10.);
         }else Wall(P-X-Y,P+X-Y,H,(Mask&4)?10.:0.);
         Wall(P-X+Y,P+X+Y,H,(Mask&8)?10.:0.);
-        Box("Terrazzo",P-FVector(0,0,.25),{W,D,.5});
+        if(Slab)Box("Terrazzo",P-FVector(0,0,.25),{W,D,.5});
         // Extend exterior skirts into the terrain beneath elevated pedestrian decks.
         const double Base=Ground(P.X,P.Y);
         if(H>90. && P.Z>Base+2. && P.X!=CityStationEast){
@@ -650,10 +645,22 @@ void ASurveyPort::BuildInteriors()
     const FVector East(1,0,0),North(0,1,0);
     // The observation roof supports the beacon above all occupied floors.
     const double HubHeight=G+HubRoof-Main;
-    // Lift transfer from the retained lower lobby to the observation and train floors.
-    const FVector Low(CityStationEast,78.,City.Z+17.);
-    Shell(Low,140.,116.,Main-Low.Z,0,false);
-    for(int S:{-1,1})Fixture(Low+North*(S*12.),-North*S,0.,true,false,false);
+    // Five rectangles tile a full storey around the two vertical car envelopes.
+    // Work in port coordinates here. The tower's plan swaps its horizontal axes.
+    auto StationSlab=[&](double Z){
+        using namespace MeridianCivic;
+        auto Tile=[&](double X0,double X1,double Y0,double Y1){
+            Batches.FindOrAdd("CivicDeck").Emplace(FQuat::Identity,
+                FVector(CityStationEast+(X0+X1)*.5,(Y0+Y1)*.5,Z-.25)*100.,FVector(X1-X0,Y1-Y0,.5));
+        };
+        Tile(-58.,58.,8.,WellFront);Tile(-58.,58.,WellBack,148.);
+        Tile(-58.,-CoreX-HalfWell,WellFront,WellBack);
+        Tile(-CoreX+HalfWell,CoreX-HalfWell,WellFront,WellBack);
+        Tile(CoreX+HalfWell,58.,WellFront,WellBack);
+    };
+    const FVector Low(CityStationEast,78.,City.Z+23.);
+    Shell(Low,140.,116.,Main-Low.Z,0,false,false);
+    StationSlab(Low.Z);
     const FVector HX(70,0,0),HY(0,58,0);
     for(int SX:{-1,1})for(int SY:{-1,1}){
         FVector Toe=Low+SX*HX*.88+SY*HY*.88;
@@ -678,7 +685,7 @@ void ASurveyPort::BuildInteriors()
     Box("Alloy",Roof+FVector(0,0,24.),{58.,44.,15.});
     Box("Glass",Roof+FVector(0,0,37.),{23.,18.,12.});
     Box("IceLight",Roof+FVector(0,0,43.2),{24.,19.,.4});
-    Box("Terrazzo",Hub-FVector(0,0,.25),{140.,116.,.5});
+    StationSlab(Main);
     Box("Shell",Hub+FVector(0,0,HubHeight+.12),{140.,116.,.24});
     Wall(Hub-HX-HY,Hub+HX-HY,HubHeight,0);Wall(Hub-HX+HY,Hub+HX+HY,HubHeight,0);
     for(double Z=12.;Z<HubHeight;Z+=12.){
@@ -713,53 +720,28 @@ void ASurveyPort::BuildInteriors()
             Wall(A+FVector(0,0,F*LobbyPitch),B+FVector(0,0,F*LobbyPitch),LobbyPitch,Track || (S>0 && F==0)?10.:0.);
         }
     }
-    // Suspended arrivals concourse joins the station rear portal to the central lift.
+    // Street portal below the express mezzanine. Its public lift remains
+    // accessible independently of the two district passenger banks.
     CityMode(false);
     const double Arrival=City.Z-.30;
-    Bridge({CityStationEast,City.Y+72.,Arrival},{CityStationEast,48.,Arrival},10.);
-    Shell({CityStationEast,70.,Arrival},32.,44.,13.,4|8,true);
-    Walkway({CityStationEast,48.,Arrival},{CityStationEast,92.,Arrival},4.8,"CivicLine");
-    for(int Side:{-1,1})for(double Y:{57.,77.})
-        Fixture({CityStationEast+Side*10.,Y,Arrival},-East*Side,0.,true,false,false);
-    const FVector Map(CityStationEast-7.,84.,Arrival);
-    Box("Asphalt",Map+FVector(0,0,2.5),{12.,.22,4.7});
-    for(int S:{-1,1})Box("Steel",Map+FVector(S*5.95,-.04,2.5),{.12,.26,4.85});
-    Box("IceLight",Map+FVector(0,-.13,4.81),{11.8,.05,.07});
-    Box("Enamel",Map+FVector(4.7,-.13,2.6),{.08,.04,2.35});
-    for(int L=0;L<5;++L){
-        const double Z=3.52-.52*L;
-        Box(L==0?"Enamel":"Steel",Map+FVector(4.0,-.13,Z),{1.4,.045,.085});
-        Box("IceLight",Map+FVector(3.25,-.15,Z),{.15,.055,.15});
-    }
-    for(int S:{-1,1})for(int K=-4;K<=4;++K){
-        Box("Steel",{CityStationEast+S*15.84,70.+K*4.,Arrival+5.8},{.25,.13,11.6});
-        Box("Enamel",{CityStationEast+S*15.80,70.+K*4.,Arrival+.86},{.32,3.88,.16});
-    }
-    Bridge({CityStationEast,92.,Arrival},{CityStationEast,110.,Arrival},10.);
-    Shell({CityStationEast,117.,Arrival},18.,14.,9.,4,true);
     const double Street=Grade(CityStationEast,117.)+.6;
     Shell({CityStationEast,117.,Street},18.,14.,9.,8,true);
-    for(double Floor:{Arrival,Street})Fixture({CityStationEast-5.,117.,Floor},East,0.,true,false,false);
+    Fixture({CityStationEast-5.,117.,Street},East,0.,true,false,false);
     Bridge({CityStationEast,124.,Street},{CityStationEast,133.,Grade(CityStationEast,133.)+.05},6.);
     Stop(TEXT("Civic street entrance"),"HubLift",{CityStationEast,117.,Street});
-    for(int Side:{-1,1}){
-        const double E=CityStationEast+Side*14.5;
-        const double Base=Grade(E,70.)-1.;
-        Box("Concrete",{E,70.,(Base+Arrival)*.5},{3.,25.,Arrival-Base});
-        Box("Alloy",{E,70.,Arrival-.85},{4.,47.,1.5});
-    }
     CityMode(true);
     // Mullions establish floor scale without placing opaque exterior panels on the tower.
     for(int Side:{-1,1}){
         for(int I=-3;I<=3;++I)Box("Steel",Hub+FVector(I*20.,Side*58.12,HubHeight*.5),{.29,.26,HubHeight});
         for(int I=-2;I<=2;++I)Box("Steel",Hub+FVector(Side*70.12,I*22.+11.,HubHeight*.5),{.27,.30,HubHeight});
     }
-    const FVector HubGround(CityStationEast+7.,81.,City.Z-.30);
+    const FVector HubGround(CityStationEast,MeridianCivic::DoorY,Arrival);
     CityMode(false);
     Stop(TEXT("Civic station / lobby"),"HubLift",HubGround);
     CityMode(true);
     Stop(TEXT("Trade skywalk"),"HubLift",Hub+FVector(0,0,0));
     for(int F=0;F<=8;++F){
+        if(F>=1 && F<=MeridianCivic::RailFloors)continue; // furnished by the line-specific transfer courts
         const FVector Level=Hub+FVector::UpVector*(F*LobbyPitch);
         // The centre remains free for the lift and the transverse rail path. Raised
         // station-side courts have their own flooring inside the boarding gates.
@@ -774,25 +756,11 @@ void ASurveyPort::BuildInteriors()
     }
     for(int F=1;F<=8;++F){
         double H=F*LobbyPitch;
-        Box("Terrazzo",Hub+FVector(0,0,H-.25),{139.7,115.7,.5});
+        if(F<=MeridianCivic::RailFloors)StationSlab(Main+H);
+        else Box("Terrazzo",Hub+FVector(0,0,H-.25),{139.7,115.7,.5});
         Stop(FString::Printf(TEXT("Central hub / level %02d"),F+1),"HubLift",Hub+FVector(0,0,H));
     }
-    CityMode(false);
-    Refit=false;
-    const double AirFloor=Airport.Z-.30;
-    const FVector Air(Airport.X,196.,AirFloor);
-    Shell(Air,50.,100.,122.,7,true);
-    Bridge({Air.X,98.,AirFloor},Air-FVector(0,50.,0));
-    Stop(TEXT("Airport / arrivals"),"AirLift",Air);
-    for(int Wing=0;Wing<2;++Wing){
-        const FVector Pad=GetActorTransform().InverseTransformPosition(PadPosition(Wing*6+1))/100.;
-        const FVector Hall(Pad.X,196.,Pad.Z);
-        const int Side=Wing==0?-1:1;
-        Stop(Wing==0?TEXT("West hangars / 01-06"):TEXT("East hangars / 07-12"),"AirLift",Hall);
-        Bridge(Air+FVector(Side*25.,0,0),Hall-FVector(Side*183.,0,0));
-    }
-    CityMode(true);
-    Refit=true;
+    BuildAirport(Batches);
     // West station and its two glass pedestrian links.
     const double WestDeck=Main-24.;
     const FVector West(CityStationEast-1500.,260.,WestDeck);
@@ -1272,6 +1240,7 @@ void ASurveyPort::BuildInteriors()
         }
     }
     CityMode(false);
+    BuildCivicInterchange(Batches,Main,LobbyPitch,Street);
     for(const FArrivalPanel& Panel:ArrivalPanels(*this)){
         const FVector Normal=FRotator(0,Panel.Yaw,0).Vector();
         const FVector Side=FVector::CrossProduct(FVector::UpVector,Normal);
@@ -1286,26 +1255,9 @@ void ASurveyPort::BuildInteriors()
         }
         Girder("Bronze",Mid-Edge-FVector(0,0,.57),Mid+Edge-FVector(0,0,.57),.34,.08);
     }
-    // Kerb-level brass leads the eye through the platform portal, toward the lift, then onto the bridge.
-    const FVector Threshold=RailPoint(Spans)-FVector(0,0,.30);
-    auto Inlay=[&](FVector A,FVector B){
-        A.Z+=.011;B.Z+=.011;
-        Girder("Bronze",A,B,.24,.020);
-    };
-    Inlay(Threshold+FVector(1.45,5.8,0),Threshold+FVector(1.45,72.,0));
-    Inlay(Threshold+FVector(1.45,72.,0),HubGround+FVector(-5.55,-12.,0));
-    Inlay(HubGround+FVector(-5.55,-12.,0),HubGround+FVector(-1.55,-4.,0));
+    // Gold continues from the trade landing into the market skywalk.
     const FVector Upper=TradeHallLocal()-FVector(0,580.,0);
-    Inlay(Upper+FVector(1.45,3.,0),Upper+FVector(1.45,69.,0));
-    for(double Y:{49.,69.}){
-        const FVector Jamb(Threshold.X,Y,Threshold.Z);
-        for(int S:{-1,1}){
-            Box("Ceramic",Jamb+FVector(S*4.45,0,2.3),{.58,.74,4.6});
-            Box("Steel",Jamb+FVector(S*4.45,-.40,2.3),{.30,.10,4.2});
-            Box("IceLight",Jamb+FVector(S*4.45,-.46,2.55),{.07,.04,1.15});
-        }
-        Box("Ceramic",Jamb+FVector(0,0,4.66),{9.46,.74,.20});
-    }
+    Girder("Bronze",Upper+FVector(1.45,3.,.011),Upper+FVector(1.45,69.,.011),.24,.020);
     for(const auto& Spec:CivicJoinery::Layers){
         auto* Layer=CastChecked<UHierarchicalInstancedStaticMeshComponent>(GetDefaultSubobjectByName(Spec.Name));
         Layer->ClearInstances();

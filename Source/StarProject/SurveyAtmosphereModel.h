@@ -46,6 +46,7 @@ namespace SurveyAtmosphere
         double Red, Green, Blue; // Molecular scattering in inverse km at 680, 550 and 440 nm.
         double DustExtinction; // Aerosol extinction amplitude in inverse km.
         double GasHeightKm, DustHeightKm;
+        double TopKm() const { return 8. * GasHeightKm; }
         double GreenTransmission(double DistanceKm) const;
     };
     FOptics SampleOptics(const FPlanet& Planet, double AltitudeM, double DustOpticalDepth);

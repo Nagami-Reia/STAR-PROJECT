@@ -1,6 +1,9 @@
 #include "SurveyMode.h"
+#include "MeridianBerth.h"
+#include "StationCity.h"
 #include "SurveyFreight.h"
 #include "SurveyOrbitalStation.h"
+#include "StationResidence.h"
 #include "MeridianCommsArray.h"
 #include "SurveyVessel.h"
 #include "SurveyPort.h"
@@ -202,23 +205,39 @@ bool ASurveyPawn::WriteCheckpoint()
 {
     if(!bCheckpointEnabled || bFirstTick || !IsValid(Ship) || bDrivingRover) return false;
     auto* S=NewObject<USurveyJournal>();
-    const FVector P=TravelTarget!=INDEX_NONE && Port?Port->StopEye(TravelTarget):bRiding && Port?Port->StationExit(Port->CityBound()):GetActorLocation();
+    const FVector P=TransitSavePosition();
     S->Version=2;
-    S->FreightLayout=1;
+    S->AxialPort=ClampedPort;
+    if(OrbitalStation){S->AirlockPressurePa=OrbitalStation->LockPressure();S->AirlockToInterior=OrbitalStation->LockInteriorTarget();}
+    S->FreightLayout=1;S->AirportLayout=1;S->CivicLayout=1;
     if(CommsArray) S->CommsOrbitSeconds=CommsArray->OrbitSeconds();
     S->Pilot=FSurveyFix::At(P);S->Vessel=FSurveyFix::At(ShipPosition());
     S->ShipForward=ShipLevelHeading();
     S->Forward=bFlying?S->ShipForward:Heading;
     S->Pitch=Pitch;
+    if(OrbitalStation && OrbitalStation->Residence->Ready())S->Residence=OrbitalStation->Residence->SavedState();
+    if(WheelRegion!=INDEX_NONE && OrbitalStation) {
+        S->WheelRegion=WheelRegion; S->WheelEye=WheelEye; S->WheelHeading=WheelHeading;
+        S->StationLanding=OrbitalStation->LiftDestination();
+        if(WheelRegion==MeridianCity::PassengerRegion)S->CrosslineStop=MeridianCity::StopId(OrbitalStation->City->Destination());
+    }
     const FQuat Level=FRotationMatrix::MakeFromZX((ShipPosition()-PlanetCenterAt(ShipPosition())).GetSafeNormal(),S->ShipForward).ToQuat();
     S->VesselTilt=(Level.Inverse()*Ship->GetActorQuat()).Rotator();
     S->MouseBank=MouseBank;
-    S->HullVelocity=HullVelocity; S->RollRate=RollRate;
-    S->ExteriorSuit=bExteriorSuit; S->SuitDrift=bExteriorSuit?SuitDrift:FVector::ZeroVector;
-    if(bExteriorSuit) S->CabinYaw=CabinYaw;
+    S->HullVelocity=QuantumHasControl()?FVector::ZeroVector:HullVelocity; S->RollRate=RollRate;
+    S->ExteriorSuit=!bFlying && !bInCabin && WheelRegion==INDEX_NONE && GravityAt(P).Zone==ESurveyGravity::Space;
+    S->SuitDrift=PersonVelocity;
+    S->PersonalUp=GetActorUpVector();
+    S->InteriorVerticalSpeed=JumpSpeed;
+    if(TravelTarget!=INDEX_NONE || bRiding || LiftBank!=INDEX_NONE){
+        // A platform checkpoint has no velocity inherited from a jump, the
+        // moving deck or a pitched section of guideway.
+        S->SuitDrift=FVector::ZeroVector;S->InteriorVerticalSpeed=0.;
+        S->PersonalUp=P.GetSafeNormal();
+    }
     S->Flying=bFlying;
-    S->PilotLanded=TravelTarget!=INDEX_NONE || bRiding ||
-        (bFlying ? DeckStatus==EDeckStatus::Landed : !bExteriorSuit && SurfaceClearance()<=176.);
+    S->PilotLanded=TravelTarget!=INDEX_NONE || bRiding || LiftBank!=INDEX_NONE ||
+        (bFlying ? DeckStatus==EDeckStatus::Landed : !S->ExteriorSuit && SurfaceClearance()<=176.);
     S->PortHatchOpen=bHatchOpen; S->HatchTravel=AccessPose;
     S->WingsExtended=bWingsExtended; S->WingDeployment=WingDeployment;
     S->VesselLanded=DeckStatus==EDeckStatus::Landed;
@@ -226,6 +245,7 @@ bool ASurveyPawn::WriteCheckpoint()
         S->InCabin=true;S->CabinEye=Ship->GetActorTransform().InverseTransformPosition(P);S->CabinYaw=CabinYaw;
         S->PilotLanded=false;
     }
+    if(WheelRegion!=INDEX_NONE) S->PilotLanded=false;
     S->Marks=Marks;S->Destination=Destination;S->Generation=SaveGeneration+1;
     if(OrbitSystem)S->SystemSeconds=OrbitSystem->Seconds();
     if(const auto* B=FindQuantumBeacon(Destination);B&&Destination<0){S->AtlasDestination=B->Source;S->Destination=0;}
@@ -301,6 +321,30 @@ bool ASurveyPawn::ContinueCheckpoint(bool Previous)
     };
     FSurveyFix PilotFix=MigrateLanded(Best->Pilot,Best->PilotLanded,bFlying);
     FSurveyFix VesselFix=MigrateLanded(Best->Vessel,Best->VesselLanded,true);
+    if(Port && (!Best->AirportLayout || !Best->CivicLayout) && !bFlying && Best->PilotLanded && !Best->InCabin && Best->WheelRegion==INDEX_NONE){
+        // Older saves may be on the dismantled arrivals gallery or an old
+        // wing kiosk now occupied by the back-to-back lift shafts.
+        const FVector Local=Port->GetActorTransform().InverseTransformPosition(PilotFix.Resolve())*.01;
+        const bool Gallery=Local.Y>108. && Local.Y<248. && FMath::Abs(Local.X-Port->AirportStation)<26.;
+        const bool Link=FMath::Abs(Local.Y-196.)<5. && Local.X>-142. && Local.X<227.;
+        if(!Best->AirportLayout && (Gallery || Link) && FMath::Abs(Local.Z-Port->RailPoint(0).Z)<6.)
+            PilotFix=FSurveyFix::At(Port->StationExit(false));
+        // The old upper street vestibule ended beyond the new rear wall.
+        // Return only the affected pedestrians to the new public directory.
+        if(!Best->CivicLayout && FMath::Abs(Local.X-Port->CityStation)<16.5 && Local.Y>83. && Local.Y<125. &&
+            FMath::Abs(Local.Z-Port->RailPoint(Port->Spans).Z-1.45)<2.){
+            const int Lobby=Port->Stops().IndexOfByPredicate([](const auto& S){return S.Label==TEXT("Civic station / lobby");});
+            if(Lobby!=INDEX_NONE)PilotFix=FSurveyFix::At(Port->StopEye(Lobby));
+        }
+        for(const auto& Lift:Port->TransferLifts){
+            if(Lift.Vertical?Best->CivicLayout:Best->AirportLayout)continue;
+            for(int Stop:Lift.Stops){
+                const FVector P=Port->LiftLanding(Stop).InverseTransformPosition(Local*100.);
+                if(P.X> -340. && P.X<262. && FMath::Abs(P.Y)<342. && FMath::Abs(P.Z-175.)<90.)
+                    PilotFix=FSurveyFix::At(Port->StopEye(Stop));
+            }
+        }
+    }
     FVector PilotForward=Best->Forward,VesselForward=Best->ShipForward;
     if(Freight && Best->FreightLayout==0)
     {
@@ -313,7 +357,11 @@ bool ASurveyPawn::ContinueCheckpoint(bool Previous)
         if(Center.IsZero())return RestoreFix(GetWorld(),Fix,Landed,Flight);
         return Point+(Point-Center).GetSafeNormal()*FMath::Max(0.,(Flight?220.:175.)-GroundClearanceAt(Point));
     };
-    const FVector P=Restore(PilotFix,Best->PilotLanded,bFlying);
+    ClearBerth();
+    if(OrbitalStation)OrbitalStation->RestoreAirlock(Best->AirlockPressurePa,Best->AirlockToInterior);
+    const bool FixedInterior=OrbitalStation && !bFlying && !Best->InCabin && Best->WheelRegion==INDEX_NONE &&
+        OrbitalStation->GravityAt(PilotFix.Resolve()).Zone==ESurveyGravity::Dock;
+    const FVector P=FixedInterior?PilotFix.Resolve():Restore(PilotFix,Best->PilotLanded,bFlying);
     const FVector V=bFlying?P:Restore(VesselFix,Best->VesselLanded,true);
     const FVector Up=(P-PlanetCenterAt(P)).GetSafeNormal(),ShipUp=(V-PlanetCenterAt(V)).GetSafeNormal();
     Heading=Tangent(PilotForward,Up); Pitch=FMath::Clamp(Best->Pitch,-85.,85.);
@@ -321,21 +369,44 @@ bool ASurveyPawn::ContinueCheckpoint(bool Previous)
     MouseBank=FMath::Clamp(Best->MouseBank,-12.,12.);
     const FQuat Level=FRotationMatrix::MakeFromZX(ShipUp,Tangent(VesselForward,ShipUp)).ToQuat();
     Ship->SetActorLocationAndRotation(V,Level*Best->VesselTilt.Quaternion());
+    if(OrbitalStation && MeridianBerth::ValidPort(Best->AxialPort)) {
+        ClampedPort=Best->AxialPort;PositionDockPilot(FTransform(MeridianBerth::ShipCentre(ClampedPort))*OrbitalStation->GetActorTransform());
+    }
     if(bFlying) SetActorRotation(Ship->GetActorQuat());
     HullVelocity=Best->HullVelocity; RollRate=Best->RollRate;
-    bExteriorSuit=Best->ExteriorSuit; SuitDrift=Best->SuitDrift;
-    if(bExteriorSuit) CabinYaw=Best->CabinYaw;
+    PersonVelocity=Best->SuitDrift;
+    if(!bFlying && Best->PersonalUp.IsNormalized()) {
+        SetActorRotation(FRotationMatrix::MakeFromZX(Best->PersonalUp,PilotForward).ToQuat());
+        Heading=GetActorForwardVector();
+    } else if(Best->ExteriorSuit) {
+        SetActorRotation(Ship->GetActorQuat()*FRotator(0,Best->CabinYaw,0).Quaternion());
+        Heading=GetActorForwardVector();
+    }
     bInCabin=Best->InCabin;
     if(bInCabin){
         EnterCabin(Best->CabinEye);CabinYaw=Best->CabinYaw;Pitch=Best->Pitch;
         SetActorRotation(Ship->GetActorQuat()*FRotator(0,CabinYaw,0).Quaternion());Heading=GetActorForwardVector();
     }
     UpdateViewMount();
+    if(OrbitalStation && OrbitalStation->Residence->Ready()) {
+        OrbitalStation->Residence->Restore(Best->Residence);
+        const auto* Seat=OrbitalStation->Residence->Layout().Find(Best->Residence.Seat);
+        if(Seat && Seat->Zone!=Best->WheelRegion)OrbitalStation->Residence->Stand();
+    }
+    if(Best->WheelRegion!=INDEX_NONE && OrbitalStation) {
+        OrbitalStation->RestoreLanding(Best->StationLanding);
+        if(Best->WheelRegion==MeridianCity::PassengerRegion)OrbitalStation->City->RestoreTrain(Best->CrosslineStop);
+        WheelRegion=Best->WheelRegion; WheelEye=Best->WheelEye; WheelHeading=Best->WheelHeading;
+        PublishStationEye();
+    }
+    JumpSpeed=Best->InteriorVerticalSpeed;
+    if(bInCabin)PersonVelocity=Best->SuitDrift;
     RefreshSkidContact(Best->VesselLanded);
     bHatchOpen=Best->PortHatchOpen || Best->StarboardHatchOpen;
     AccessPose=Best->HatchTravel<0.f ? (bHatchOpen?FullTravel:0.f) : FMath::Clamp(Best->HatchTravel,0.f,FullTravel);
     bWingsExtended=Best->WingsExtended; WingDeployment=FMath::Clamp(Best->WingDeployment,0.f,1.f);
     UpdateVesselMechanisms(0.f);
+    if(OrbitalStation)OrbitalStation->RestoreBerth(ClampedPort,bHatchOpen && AccessPose>=FullTravel-.01f);
     Marks=Best->Marks;Destination=Best->Destination;
     if(const int* Id=BeaconIdsBySource.Find(Best->AtlasDestination))Destination=*Id;
     for(auto& Mark:Marks)

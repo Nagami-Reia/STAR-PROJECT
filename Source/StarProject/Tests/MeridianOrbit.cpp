@@ -5,6 +5,7 @@
 #include "SurveyFlightFixture.h"
 #include "InputKeyEventArgs.h"
 #include "../MeridianStationMesh.h"
+#include "../MeridianBerth.h"
 #include "ProceduralMeshComponent.h"
 #include "../SurveyTerrain.h"
 #include "Camera/CameraActor.h"
@@ -45,18 +46,22 @@ bool FMeridianOrbitTest::RunTest(const FString&)
     };
     auto* Hull=CastChecked<UProceduralMeshComponent>(Station->GetRootComponent());
     double MinX=0.,MaxX=0.,MaxRadius=0.;
-    for(int I=0;I<Hull->GetNumSections();++I)
-        for(const auto& Vertex:Hull->GetProcMeshSection(I)->ProcVertexBuffer) {
+    for(auto* Part : {Hull,Station->RotorMesh()}) for(int I=0;I<Part->GetNumSections();++I)
+        for(const auto& Vertex:Part->GetProcMeshSection(I)->ProcVertexBuffer) {
             const FVector P=Vertex.Position*.01;
             MinX=FMath::Min(MinX,P.X); MaxX=FMath::Max(MaxX,P.X);
             MaxRadius=FMath::Max(MaxRadius,FMath::Sqrt(P.Y*P.Y+P.Z*P.Z));
         }
     TestEqual(TEXT("Actual rendered axial span in metres"),MaxX-MinX,11000.,.02);
     TestEqual(TEXT("Actual maximum disc radius in metres"),MaxRadius,2000.,.02);
+    auto WheelTrace=[&](FVector A,FVector B) {
+        const FTransform Relative=Station->WheelFrame().GetRelativeTransform(Frame);
+        return Trace(Relative.TransformPosition(A*100.)*.01,Relative.TransformPosition(B*100.)*.01);
+    };
     for(double Side : {-1.,1.}) {
-        TestFalse(TEXT("Unbridged gravity disc gap"),Trace({-400,0,Side*1600},{400,0,Side*1600}));
-        TestTrue(TEXT("Sector pressure wall"),Trace({-300,Side*1660,0},{0,Side*1660,0}));
-        TestFalse(TEXT("Living volume inside sector"),Trace({-60,Side*1660,0},{60,Side*1660,0}));
+        TestFalse(TEXT("Unbridged gravity disc gap"),WheelTrace({-400,0,Side*1600},{400,0,Side*1600}));
+        TestTrue(TEXT("Sector pressure wall"),WheelTrace({-300,Side*1660,0},{0,Side*1660,0}));
+        TestFalse(TEXT("Living volume inside sector"),WheelTrace({-60,Side*1660,0},{60,Side*1660,0}));
     }
     TestFalse(TEXT("Open bearing bore"),Trace({-450,2,1},{1400,2,1}));
     TestFalse(TEXT("Daylight between long forward blades"),Trace({-4200,0,0},{-1100,0,0}));
@@ -65,9 +70,37 @@ bool FMeridianOrbitTest::RunTest(const FString&)
         TestTrue(TEXT("Landing deck supports the skids"),Trace({X,Y,92},{X,Y,88}));
     }
     TestFalse(TEXT("Unobstructed side approach to apron"),Trace({410,1600,110},{410,270,110}));
-    TestFalse(TEXT("Open connection to future interior"),Trace({410,230,95},{410,58,95}));
-    TestTrue(TEXT("Recessed inner pressure bulkhead"),Trace({410,60,95},{410,52,95}));
     const auto WorldPoint=[&](FVector M){return Frame.TransformPosition(M*100.);};
+    using namespace MeridianStation;
+    for(double Offset : {-1.25,0.,1.25}) {
+        FHitResult Body;
+        const double X=PadCenterX+Offset;
+        auto Blocked=[&](double From,double To) {return World->SweepSingleByChannel(Body,WorldPoint({X,From,DeckZ+1.09}),
+            WorldPoint({X,To,DeckZ+1.09}),Frame.GetRotation(),ECC_GameTraceChannel1,FCollisionShape::MakeCapsule(32.f,75.f));};
+        Station->RestoreAirlock(0.,false);
+        TestFalse(TEXT("Suited walker clears open apron portal"),Blocked(180,148.));
+        TestTrue(TEXT("Pressure door seals receiving from vacuum"),Blocked(148.,140.));
+        Station->RestoreAirlock(MeridianBerth::CabinPa,true);
+        TestTrue(TEXT("Apron door seals the pressurized chamber"),Blocked(159.,150.));
+        TestFalse(TEXT("Suited walker clears pressurized gallery and first room"),Blocked(150.,40.6));
+        for(double Y : {156.,148.,103.,55.02,54.98,52.02,51.98,40.6}) {
+            FHitResult Floor;
+            const bool Hit=World->LineTraceSingleByChannel(Floor,WorldPoint({X,Y,DeckZ+.4}),
+                WorldPoint({X,Y,DeckZ-.9}),ECC_GameTraceChannel1);
+            TestTrue(TEXT("Finished floor continuously carries the boots across the apron seam"),
+                Hit && Floor.GetActor()==Station && FMath::IsNearlyEqual(Frame.InverseTransformPosition(Floor.ImpactPoint).Z,
+                DeckZ*100.+2.5,.5) && Floor.ImpactNormal.Dot(Frame.GetUnitAxis(EAxis::Z))>.99);
+        }
+    }
+    Station->RestoreAirlock(0.,false);
+    TestTrue(TEXT("Gallery has a ceiling"),Trace({410,105,92},{410,105,95}));
+    TestTrue(TEXT("Receiving room has a ceiling"),Trace({410,45,92},{410,45,96}));
+    for(double Side : {-1.,1.}) {
+        TestTrue(TEXT("Gallery side wall blocks at shoulder height"),Trace({410,103,91.5},{410+Side*4.2,103,91.5}));
+        TestTrue(TEXT("Receiving room side wall blocks at shoulder height"),Trace({410,50.5,91.5},{410+Side*8.,50.5,91.5}));
+    }
+    TestTrue(TEXT("Room rear wall closes the station interior"),Trace({416,37,92},{416,33,92}));
+    TestTrue(TEXT("Manifest desk blocks the walker's body"),Trace({410,41,91.1},{410,38,91.1}));
     TestTrue(TEXT("Q2 points to the outboard side before crossing the ring"),
         Station->DockCue(WorldPoint({-730,8,-14982})).Leg==EMeridianDockLeg::ClearRing);
     TestTrue(TEXT("Outboard gate leads to the elevated apron entry"),

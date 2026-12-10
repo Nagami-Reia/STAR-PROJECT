@@ -10,7 +10,6 @@
 #include "Fonts/FontMeasure.h"
 #include "Materials/MaterialInterface.h"
 #include "Styling/CoreStyle.h"
-#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Widgets/SLeafWidget.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Text/STextBlock.h"
@@ -129,7 +128,9 @@ public:
         };
         auto Text=[&](float X,float Y,const FString& Value,int Size,FLinearColor Ink)
         {
-            const FSlateFontInfo Font=FCoreStyle::GetDefaultFontStyle("Bold",Size);
+            FSlateFontInfo Font=FCoreStyle::GetDefaultFontStyle("Bold",Size);
+            Font.OutlineSettings.OutlineSize=1;
+            Font.OutlineSettings.OutlineColor=FLinearColor(0.f,0.f,0.f,.8f*Ink.A);
             FSlateDrawElement::MakeText(Out,Layer+2,G.ToPaintGeometry(FVector2f(Width-X,40),FSlateLayoutTransform(FVector2f(X,Y))),
                 Value,Font,ESlateDrawEffect::None,Ink);
         };
@@ -138,19 +139,12 @@ public:
             const TArray<FVector2f> Corners={{X,Y+8},{X+8,Y},{X+W,Y},{X+W,Y+H},{X,Y+H},{X,Y+8}};
             FSlateDrawElement::MakeLines(Out,Layer+1,G.ToPaintGeometry(),Corners,ESlateDrawEffect::None,Ice,true,1.5f);
         };
-        auto Panel=[&](float X,float Y,float W,float H,float Opacity=.54f)
-        {
-            FSlateDrawElement::MakeBox(Out,Layer,G.ToPaintGeometry(FVector2f(W,H),FSlateLayoutTransform(FVector2f(X,Y))),
-                FCoreStyle::Get().GetBrush("WhiteBrush"),ESlateDrawEffect::None,FLinearColor(.01f,.065f,.10f,Opacity));
-            Line({X,Y+H},{X,Y+8},Trace);
-            Line({X,Y+8},{X+8,Y},Cyan);
-            Line({X+8,Y},{X+W,Y},Trace);
-        };
         const FVector Pos=P->ShipPosition(),Up=(Pos-P->PlanetCenterAt(Pos)).GetSafeNormal();
         const double Alt=P->GroundClearanceAt(Pos)*.01;
         const bool Air=P->ExteriorSample(Pos).PressurePa>0.;
         const double StationD2=IsValid(P->OrbitalStation)?FVector::DistSquared(Pos,P->OrbitalStation->GetActorLocation()):DBL_MAX;
         const bool Docking=P->DrivePhase==EQuantumPhase::Idle && StationD2<FMath::Square(18000.*100.) &&
+            P->AutoPort==INDEX_NONE && P->ClampedPort==INDEX_NONE && P->ApproachPort()==INDEX_NONE &&
             (P->Destination==ASurveyPawn::StationBeacon || P->Destination==ASurveyOrbitalStation::StationDestination ||
              P->Destination==ASurveyOrbitalStation::DatumDestination || StationD2<FMath::Square(1250.*100.));
         auto Arc=[&](FVector2D Origin,double Rx,double Ry,int First,int Last,FLinearColor Ink)
@@ -303,7 +297,6 @@ public:
                         const auto Font=FCoreStyle::GetDefaultFontStyle("Bold",Size);
                         const double W=Measure->Measure(Value,Font).X;
                         const double X=FMath::Clamp(Sight.X-W*.5,4.,Width-W-4.), Y=Sight.Y+Below;
-                        Text(X+1.5,Y+1.5,Value,Size,FLinearColor(.008f,.018f,.028f,.95f));
                         Text(X,Y,Value,Size,Color);
                     };
                     Caption(P->TargetLabel(Focus),15,29.,Ink);
@@ -321,8 +314,7 @@ public:
                     }
                 }
             }
-            if(HasControl) Outline(397,2,230,34);
-            else Panel(397,2,230,34);
+            Outline(397,2,230,34);
             Text(413,4,Status,15,State);
             Line({400,32},{624,32},Trace,3);
             if(Fraction>0.) Line({400,32},{400+224*FMath::Clamp(Fraction,0.,1.),32},State,3);
@@ -346,7 +338,7 @@ public:
             const auto Cue=P->OrbitalStation->DockCue(Pos);
             const bool Landed=P->IsShipLanded() && Cue.RangeM<60.;
             const FLinearColor Amber(1.f,.72f,.29f);
-            Panel(12,3,345,74,.96f);
+            Outline(12,3,345,74);
             const FString Range=Cue.RangeM>999.?FString::Printf(TEXT("%.1f km"),Cue.RangeM*.001):
                 FString::Printf(TEXT("%.0f m"),Cue.RangeM);
             Text(24,6,TEXT("DOCK 01     ")+Range,18,Ice);
@@ -380,7 +372,7 @@ public:
                 const double AGL=Frame.InverseTransformVectorNoScale(Pos-Deck).Z*.01-2.2;
                 const bool Landed=Offset<50. && P->IsShipLanded();
                 // Keep approach guidance above the speed tape, clear of both physical consoles.
-                Panel(12,3,355,77);
+                Outline(12,3,355,77);
                 Text(24,7,FString::Printf(TEXT("HANGAR %02d    %.1f m"),Pad,Offset),18,Ice);
                 Text(24,44,Landed?TEXT("Touchdown / F to leave seat"):Offset>48.?TEXT("Approach above roof / 150 m min"):
                     Offset>10.?TEXT("Centre over flight well"):P->VerticalSpeed< -5.?TEXT("Hold Alt / precision descent"):TEXT("Aligned / Alt + Ctrl to descend"),14,Cyan);
@@ -426,11 +418,6 @@ public:
         const auto* P=Pilot.Get();
         if(!P || !P->Ship) return Layer;
         const FLinearColor Pale(.78f,.90f,1.f), Blue(.19f,.43f,.70f), Gold(1.f,.64f,.13f);
-        auto Box=[&](float X,float Y,float W,float H,FLinearColor Ink)
-        {
-            FSlateDrawElement::MakeBox(Out,Layer,G.ToPaintGeometry(FVector2f(W,H),FSlateLayoutTransform(FVector2f(X,Y))),
-                FCoreStyle::Get().GetBrush("WhiteBrush"),ESlateDrawEffect::None,Ink);
-        };
         auto Text=[&](float X,float Y,const FString& Value,int Size,FLinearColor Ink)
         {
             FSlateDrawElement::MakeText(Out,Layer+2,G.ToPaintGeometry(FVector2f(600-X,56),FSlateLayoutTransform(FVector2f(X,Y))),
@@ -443,9 +430,6 @@ public:
         if(Page==EConsolePage::Bearing)
         {
             const FVector2D C(128,128);
-            static const FSlateRoundedBoxBrush Glass(FLinearColor::White,128.f);
-            FSlateDrawElement::MakeBox(Out,Layer,G.ToPaintGeometry(),&Glass,ESlateDrawEffect::None,
-                FLinearColor(.009f,.012f,.022f));
             for(int Ring=1;Ring<=3;++Ring)
             {
                 TArray<FVector2f> Points;
@@ -477,10 +461,8 @@ public:
             return Layer+2;
         }
         const bool bNavigation=Page==EConsolePage::Navigation;
-        Box(0,0,600,350,FLinearColor(.009f,.012f,.022f));
-        Box(0,0,600,51,FLinearColor(.019f,.029f,.049f));
-        Box(0,51,600,1.5,Blue);
-        Box(12,15,6,21,Gold);
+        Line({0,51},{600,51},Blue,1.5f);
+        Line({15,15},{15,36},Gold,6.f);
         Text(29,5,bNavigation?TEXT("NAVIGATION"):TEXT("FLIGHT SYSTEMS"),26,Pale);
         Text(478,14,bNavigation?TEXT("MFD  02"):TEXT("MFD  01"),16,Cyan);
         if(!bNavigation)
@@ -551,8 +533,9 @@ public:
             Fraction=FMath::Clamp(Fraction,0.,1.);
             Text(22,204,State,24,Gold);
             Text(463,204,FString::Printf(TEXT("%.0f%%"),100.*Fraction),24,Pale);
-            Box(23,259,554,15,Blue);
-            if(Fraction>0) Box(23,259,554*Fraction,15,Cyan);
+            const TArray<FVector2f> Track={{23,259},{577,259},{577,274},{23,274},{23,259}};
+            FSlateDrawElement::MakeLines(Out,Layer+1,G.ToPaintGeometry(),Track,ESlateDrawEffect::None,Blue,true,1.5f);
+            if(Fraction>0.) Line({23,266.5},{23+554*Fraction,266.5},Cyan,3.f);
             Text(22,294,TEXT("QUANTUM DRIVE"),17,Pale);
             Text(403,294,Active?TEXT("B / CANCEL"):TEXT("B / PREP"),17,Cyan);
         }

@@ -9,7 +9,9 @@ struct FSurveyFlightFixture
 {
     static void AtSeat(ASurveyPawn* Pilot) { Pilot->EnterCabin(SurveyVessel::AisleEye); }
     static FVector Velocity(const ASurveyPawn& Pilot) { return Pilot.HullVelocity; }
+    static FVector PersonVelocity(const ASurveyPawn& Pilot) { return Pilot.PersonVelocity; }
     static double RollRate(const ASurveyPawn& Pilot) { return Pilot.RollRate; }
+    static void SetGearClearance(ASurveyPawn& Pilot,double ClearanceCm) { Pilot.PositionLandingGear(ClearanceCm); }
 
     static bool AimAtEmptySky(ASurveyPawn* Pilot)
     {
@@ -69,6 +71,20 @@ struct FSurveyFlightFixture
         Pilot->Ship->AddActorWorldOffset(Pilot->ShipPosition().GetSafeNormal() * 3000.);
         Pilot->HullVelocity = Pilot->Ship->GetActorForwardVector() * 3000.;
         return Pilot->ShipPosition();
+    }
+
+    // Real-time delays run for a different number of physics ticks under -benchmark.
+    // Start the timer when the preceding input has completed, not when enqueuing.
+    static void AfterSimulation(UWorld* World,double Seconds,TFunction<void()> Inspect)
+    {
+        FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FFunctionLatentCommand>(
+            [World,Seconds,Inspect=MoveTemp(Inspect),Start=-1.]() mutable {
+                const double Now=World->GetTimeSeconds();
+                if(Start<0.)Start=Now;
+                if(Now-Start+1.e-5<Seconds)return false;
+                Inspect();
+                return true;
+            }));
     }
 
     static void When(UWorld* World,TFunction<bool()> Reached,TFunction<void()> Inspect,float Timeout=5.f)

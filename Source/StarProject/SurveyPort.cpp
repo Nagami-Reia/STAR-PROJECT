@@ -154,7 +154,8 @@ void ASurveyPort::BeginPlay()
 {
     Super::BeginPlay();
     auto Count=[&](FName Name){return CastChecked<UHierarchicalInstancedStaticMeshComponent>(GetDefaultSubobjectByName(Name))->GetInstanceCount();};
-    if(InteriorStops.IsEmpty() || CivicLamps.IsEmpty() || Count("CivicGalleryRibs")==0 ||
+    if(InteriorStops.FilterByPredicate([](const auto& S){return S.Network=="AirWest" || S.Network=="AirEast";}).Num()!=HangarCount+2 ||
+        CivicSigns.IsEmpty() || CivicLamps.IsEmpty() || Count("CivicGalleryRibs")==0 ||
         Count("CivicCassettes")+Count("CivicSeatBays")!=CivicLamps.Num())
         BuildDistricts();
     IndexCivicLights();
@@ -165,6 +166,7 @@ void ASurveyPort::BeginPlay()
     InstallPlatform(CivicPlatform,true,TEXT("CIVIC COMMONS"),TEXT("MX  /  MERIDIAN TERMINAL"));
     ExpressDoors=FitCoach(Car,true,TEXT("MX   /   MERIDIAN EXPRESS"));
     CreateMetroServices();
+    InstallTransferLifts();
     LabelInteriorStops();
     RefreshPlatformBoards();
     PositionCar();
@@ -173,6 +175,7 @@ void ASurveyPort::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     AdvanceMetroServices(DeltaSeconds);
+    AdvanceTransferLifts(DeltaSeconds);
     BoardClock+=DeltaSeconds;
     if(BoardClock>=.25){BoardClock=0.;RefreshPlatformBoards();RefreshCivicLights();}
     if(IsMoving()){ Progress=FMath::Min(1.,Progress+DeltaSeconds/100.); PositionCar(); }
@@ -187,7 +190,12 @@ void ASurveyPort::PositionCar()
     const double Index=(bCityBound?S:1.-S)*Spans;
     const int I=FMath::Min(Spans-1,FMath::FloorToInt(Index));
     const FVector A=RailPoint(I),B=RailPoint(I+1);
-    Car->SetRelativeLocationAndRotation(FMath::Lerp(A,B,Index-I)*100.,(B-A).Rotation());
+    const double T=Index-I;
+    const FVector Axis=(B-A).GetSafeNormal();
+    const FVector In=I>0?(A-RailPoint(I-1)).GetSafeNormal():Axis;
+    const FVector Out=I+1<Spans?(RailPoint(I+2)-B).GetSafeNormal():Axis;
+    const FVector Direction=MeridianTransit::Tangent(In,Axis,Out,T);
+    Car->SetRelativeLocationAndRotation(FMath::Lerp(A,B,T)*100.,Direction.Rotation());
     if(!PlatformDoors.IsEmpty())
         SetTransitDoors(ExpressDoors,bCityBound?AirportPlatform:CivicPlatform,bCityBound?CivicPlatform:AirportPlatform,
             1.,Progress*100.,100.);
@@ -197,7 +205,7 @@ FVector ASurveyPort::StationExit(bool City) const
     FVector P=RailPoint(City?Spans:0); P.Y+=5.2; P.Z+=1.45; // deck top is 30 cm below the guideway
     return GetActorTransform().TransformPosition(P*100.);
 }
-FVector ASurveyPort::PassengerEye() const {return Car->GetComponentTransform().TransformPosition(FVector(180.,0.,187.));}
+FVector ASurveyPort::PassengerEye() const {return CoachFrame().TransformPosition(FVector(180.,0.,191.));}
 int ASurveyPort::NearbyStation(const FVector& P) const
 {
     for(int I=0;I<2;++I) if(FVector::DistSquared(P,StationExit(I!=0))<FMath::Square(1400.)) return I;
@@ -252,13 +260,15 @@ void ASurveyPort::BuildDistricts()
         Block(Shell,X,Y,Z+119.4,366,24,.6);
         for(int S:{-1,1}){
             if((Wing==0 && S==1) || (Wing==1 && S==-1)){
-                for(int Edge:{-1,1})Block(Enamel,X+S*182.6,Y+Edge*8.5,Z,.8,7.,120.);
-                Block(Enamel,X+S*182.6,Y,Z+5.,.8,10.,115.);
+                const double Base=TransferHeight()-Z-.6;
+                Block(Enamel,X+S*182.6,Y,Z,.8,24,Base);
+                for(int Edge:{-1,1})Block(Enamel,X+S*182.6,Y+Edge*9.5,Z+Base,.8,5.,5.);
+                Block(Enamel,X+S*182.6,Y,Z+Base+5.,.8,24,115.-Base);
             }else Block(Enamel,X+S*182.6,Y,Z,.8,24,120.);
             for(int Col=0;Col<3;++Col){
                 const double E=X+(Col-1)*122.,N=Y+S*61.;
                 Pad(E,N,122.,98.,Z);
-                if(Wing==0 && Col==0 && S<0){
+                {
                     // Outline the open well at roof height. Keep the descent column free.
                     for(int Side:{-1,1}){
                         Block(AmberLight,E+Side*59.2,N,Z+120.1,.65,93.,.22);
@@ -266,16 +276,51 @@ void ASurveyPort::BuildDistricts()
                         for(int Step=-2;Step<=2;++Step)
                             Block(IceLight,E+Side*57.5,N+Step*19.,Z+120.3,1.8,4.,.30);
                     }
-                    // Paint a 22 m-high 01 on the pad, readable from final approach.
-                    for(int Side:{-1,1}){
-                        Block(Paint,E-32.+Side*5.5,N-16.,Z+.035,1.6,22.,.05);
-                        Block(Paint,E-32.,N-16.+Side*10.3,Z+.035,11.,1.6,.05);
+                    // Seven-segment markings stay readable on unlit pads at approach altitude.
+                    constexpr int Digits[]={0x3f,0x06,0x5b,0x4f,0x66,0x6d,0x7d,0x07,0x7f,0x6f};
+                    const int Number=1+Wing*6+Col+(S>0?3:0);
+                    for(int D=0;D<2;++D){
+                        const int Mask=Digits[D?Number%10:Number/10];
+                        const double CX=E-32.+16.*D;
+                        for(int Bit=0;Bit<7;++Bit){
+                            if(!(Mask&(1<<Bit)))continue;
+                            const bool Horizontal=Bit==0 || Bit==3 || Bit==6;
+                            const double DX=Horizontal?0.:Bit<3?5.3:-5.3;
+                            const double DY=Horizontal?(Bit==0?10.3:Bit==3?-10.3:0.):(Bit==1 || Bit==5?5.16:-5.16);
+                            Block(Paint,CX+DX,N-16.+DY,Z+.035,Horizontal?12.1:1.6,Horizontal?1.6:10.15,.05);
+                        }
                     }
-                    Block(Paint,E-16.,N-16.,Z+.035,2.,22.,.05);
-                    Block(Paint,E-17.8,N-6.,Z+.035,5.4,1.7,.05);
                     for(int Step=0;Step<6;++Step){
                         for(int Side:{-1,1})
-                            Block(IceLight,E+Side*2.,N+10.+Step*6.,Z+.025,.13,3.2,.04);
+                            Block(IceLight,E+Side*2.,N-S*(10.+Step*6.),Z+.025,.13,3.2,.04);
+                    }
+                }
+                // External frames, recessed equipment courses and approach identifiers
+                // are outboard of the descent rectangle, including the high corners.
+                Block(Solar,E,N+S*49.5,Z+3.,119.,1.,111.);
+                Block(Shell,E,N+S*50.16,Z+65.,29.,.72,32.);
+                for(double H:{9.,36.,61.,99.,114.}){
+                    Block(Ceramic,E,N+S*50.5,Z+H,122.,3.,2.7);
+                    Block(Steel,E,N+S*52.,Z+H-.7,120.,.52,.65);
+                }
+                for(int J:{-2,-1,1,2}){
+                    const double Rib=E+J*28.4;
+                    Block(Shell,Rib,N+S*51.,Z,7.,3.8,119.);
+                    Block(Ceramic,Rib,N+S*53.,Z+10.,5.,1.3,92.);
+                    Block(IceLight,Rib,N+S*53.74,Z+22.,.37,.22,65.);
+                    Beam(Steel,{Rib,N+S*51.,Z+102.},{Rib-FMath::Sign(J)*11.,N+S*51.,Z+116.},2.5,3.);
+                }
+                if(Col!=1){
+                    const int Out=Col-1;
+                    Block(Solar,E+Out*61.42,N,Z+2.,.73,96.,114.);
+                    for(double H:{9.,36.,61.,99.,114.}){
+                        Block(Ceramic,E+Out*62.2,N,Z+H,2.6,98.,2.7);
+                        Block(Steel,E+Out*63.5,N,Z+H-.7,.5,96.,.7);
+                    }
+                    for(int J=-2;J<=2;++J){
+                        Block(Shell,E+Out*62.7,N+J*21.,Z,3.7,5.,119.);
+                        Block(Ceramic,E+Out*64.6,N+J*21.,Z+10.,1.4,3.,92.);
+                        Block(IceLight,E+Out*65.36,N+J*21.,Z+35.,.18,.35,43.);
                     }
                 }
                 Block(Concrete,E,N+S*48.6,Z,122,.8,120.);
@@ -290,7 +335,6 @@ void ASurveyPort::BuildDistricts()
             }
         }
     }
-    Block(Shell,42,62,26.,29,84,1.2);
     Block(Mast,-65,78,0,14,14,65);Block(Drum,-65,78,64,31,31,9);
     Block(Shell,-65,78,73,30,29,1.6,22);Block(Mast,-65,78,74,1.4,1.4,17);
     // Mixed-use blocks are distinct, non-overlapping 190 m parcels on a 200 m
@@ -399,7 +443,6 @@ void ASurveyPort::BuildDistricts()
         const bool City=I!=0;
         const FVector Rail=RailPoint(I);
         const double X=Rail.X, Y=Rail.Y, Floor=Rail.Z-.30;
-        const double HallEnd=City?72.:93.; // measured north from platform centreline
         auto Piece=[&](ELayer Mat,double E,double N,double Z,double W,double D,double H){
             Block(Mat,X+E,Y+N,Floor+Z,W,D,H);
         };
@@ -409,7 +452,6 @@ void ASurveyPort::BuildDistricts()
         };
         const ELayer WallFinish=City?Ceramic:Enamel;
         Piece(Terrazzo,0,8,-.65,48,11,.65);
-        Piece(Terrazzo,0,(13.5+HallEnd)*.5,-.65,20,HallEnd-13.5,.65);
         Piece(WallFinish,0,6,6.7,50,18,.36);
         Piece(Steel,0,-2.8,6.59,50,.30,.48);
         Piece(AmberLight,0,2.9,.014,47,.13,.018);
@@ -444,74 +486,7 @@ void ASurveyPort::BuildDistricts()
         for(int K=-45;K<=45;++K){
             for(int Row=0;Row<2;++Row)Piece(Rubber,K*.5,3.31+Row*.21,.004,.27,.095,.022);
         }
-        // A glazed gallery crosses the seam between station and building. Its central
-        // six-metre aisle runs all the way through the lobby to an open expansion portal.
-        const double Lobby=City?29.:18.5;
-        Piece(WallFinish,0,(13.5+Lobby)*.5,6.22,20.8,Lobby-13.5,.32);
-        for(int Side:{-1,1}){
-            Piece(Pane,Side*9.85,(13.5+Lobby)*.5,.32,.10,Lobby-13.5,5.85);
-            Piece(Steel,Side*9.85,(13.5+Lobby)*.5,0,.32,Lobby-13.5,.32);
-            Piece(WallFinish,Side*9.9,(Lobby+HallEnd)*.5,0,.35,HallEnd-Lobby,1.);
-            Piece(Pane,Side*9.9,(Lobby+HallEnd)*.5,1.,.12,HallEnd-Lobby,7.1);
-            for(double N=14.;N<HallEnd;N+=4.){
-                Piece(Steel,Side*9.87,N,.12,.28,.24,N<Lobby?6.12:8.);
-                if(N>=Lobby)Piece(Steel,Side*9.4,N,7.5,1.25,.25,.3);
-            }
-            for(double N:{Lobby,HallEnd}){
-                Piece(WallFinish,Side*6.65,N,0,6.65,.52,2.1);
-                Piece(Pane,Side*6.65,N,2.1,6.65,.13,3.);
-                Piece(Steel,Side*3.25,N,0,.22,.54,5.1);
-                Piece(Steel,Side*6.65,N,5.1,6.65,.52,.25);
-            }
-            Piece(Steel,Side*9.6,(Lobby+HallEnd)*.5,8.14,.58,HallEnd-Lobby,.42);
-            Piece(IceLight,Side*3.8,(Lobby+HallEnd)*.5,8.12,.18,HallEnd-Lobby,.06);
-            // Twin colours provide a continuous wayfinding band at each entrance.
-            Piece(City?IceLight:AmberLight,Side*3.5,(13.5+HallEnd)*.5,.004,.075,HallEnd-13.5,.01);
-        }
-        Piece(WallFinish,0,(Lobby+HallEnd)*.5,8.57,20.6,HallEnd-Lobby+.6,.38);
-        Piece(WallFinish,0,Lobby,5.35,20.,.55,3.21);
-        Piece(WallFinish,0,HallEnd,5.35,20.,.55,3.21);
-        // The city uses a ceramic civic arcade. The airport has passenger service desks,
-        // flight information displays and access panels along the outer edges of the hall.
-        for(int Side:{-1,1}){
-            for(double N=Lobby+5.;N<HallEnd-2.;N+=City?8.:12.){
-                if(City){
-                    Piece(Ceramic,Side*8.96,N,.12,.62,.86,5.62);
-                    // The arch widens above eye level. Silver reveals and short blue lenses
-                    // pick out its shoulders while leaving the glazing open between bays.
-                    const FVector Foot(Side*8.96,N,5.71),Knee(Side*8.38,N,6.94);
-                    const FVector Shoulder(Side*6.56,N,8.02),Crown(Side*4.15,N,8.34);
-                    Rod(Ceramic,Foot,Knee,.86,.54);
-                    Rod(Ceramic,Knee,Shoulder,.86,.54);
-                    Rod(Ceramic,Shoulder,Crown,.86,.54);
-                    Rod(IceLight,Knee-FVector(0,.445,0),Shoulder-FVector(0,.445,0),.055,.085);
-                    Piece(Solar,Side*8.96,N-.45,.55,.36,.075,4.5);
-                    Piece(Steel,Side*8.95,N,0,.85,.80,.17);
-                    Piece(Ceramic,Side*8.25,N+2.4,.12,1.75,3.1,.43);
-                    Piece(Steel,Side*8.25,N+2.4,.55,1.81,3.16,.075);
-                }else{
-                    Piece(Enamel,Side*7.6,N,.08,2.2,4.15,.94);
-                    Piece(Steel,Side*7.6,N,1.02,2.34,4.28,.085);
-                    Piece(Alloy,Side*7.6,N+.60,1.10,.25,.24,.39);
-                    Piece(Glass,Side*7.6,N+.60,1.46,.09,1.2,.66);
-                    Piece(AmberLight,Side*6.49,N,.76,.045,3.8,.075);
-                }
-            }
-            for(double N=Lobby+4.;N<HallEnd-1.;N+=6.){
-                Piece(Steel,Side*6.65,N,8.43,3.0,.62,.12);
-                for(int Slat=0;Slat<6;Slat++)
-                    Piece(Enamel,Side*6.65-1.12+Slat*.43,N,8.37,.19,.52,.06);
-            }
-        }
-        // Lobby-level structure under the existing tower or terminal roof.
-        for(int Side:{-1,1}){
-            if(City){
-                for(double N:{34.,55.,70.})Piece(Concrete,Side*18.,N,-1.,2.,2.,13.);
-                Piece(Shell,Side*23.,52.,2.3,1.,37.,6.);
-            }else{
-                for(double N:{22.,52.,86.})Piece(Steel,Side*10.5,N,0,.65,.65,13.);
-            }
-        }
+        // The two station halls start at the back edge of this shared platform.
     }
     for(int I=0;I<LayerCount;++I){
         auto* L=DistrictGeometry[I].Get();

@@ -172,6 +172,19 @@ struct FBuilder
         return Mesh;
     }
 };
+
+struct FSkidBrace
+{
+    Finish Surface;
+    FVector Mount,Joint;
+    double Width,Height;
+};
+// Deployed mounting points relative to the skid station, mirrored across the keel.
+const FSkidBrace SkidBraces[]={
+    {Alloy,{0,80,-99},{-42,119,-211},18,19},
+    {Composite,{46,67,-86},{-30,115,-196},15,16},
+    {Alloy,{-80,75,-101},{-46,118,-201},7,9}
+};
 }
 
 FTransform SurveyVessel::WingPose(int Index,double Deployment)
@@ -186,9 +199,43 @@ FTransform SurveyVessel::WingPose(int Index,double Deployment)
     return FTransform(Rotation,Pivot-Rotation.RotateVector(Pivot));
 }
 
+void SurveyVessel::SetLandingGearPose(const TArray<TObjectPtr<UProceduralMeshComponent>>& Skids,
+    const TArray<TObjectPtr<UProceduralMeshComponent>>& ForwardBraces,double Stow)
+{
+    const FQuat AftFold(FVector::RightVector,FMath::DegreesToRadians(63.*Stow));
+    for(int I=0;I<Skids.Num();++I)
+    {
+        const double Side=I<2?-1.:1.;
+        if(I%2==0)
+        {
+            const FVector Hinge(-540.,Side*80.,-99.);
+            Skids[I]->SetRelativeTransform(FTransform(AftFold,Hinge-AftFold.RotateVector(Hinge)+FVector(0,0,21.*Stow)));
+            continue;
+        }
+        // The forward shoe and ankle stay level as they retract into the belly.
+        // Each telescoping brace keeps its upper mount and follows its own shoe joint.
+        const FVector Travel=FVector(45.,-Side*40.,80.)*Stow;
+        Skids[I]->SetRelativeLocation(Travel);
+        const FVector Mirror(1.,Side,1.);
+        for(int J=0;J<UE_ARRAY_COUNT(SkidBraces);++J)
+        {
+            const FSkidBrace& Brace=SkidBraces[J];
+            // All three sockets sit on the underside of the cabin floor beam.
+            const FVector Mount(320.+Brace.Mount.X,Side*Brace.Mount.Y,-110.);
+            const FVector Joint=FVector(320.,0.,0.)+Brace.Joint*Mirror+Travel;
+            const FVector Rest=(Brace.Joint-Brace.Mount)*Mirror,Span=Joint-Mount;
+            const FVector Right=FVector::UpVector^Rest;
+            const FQuat Swing=FRotationMatrix::MakeFromXY(Span,Right).ToQuat();
+            ForwardBraces[(I/2)*UE_ARRAY_COUNT(SkidBraces)+J]->SetRelativeTransform(
+                FTransform(Swing,Mount,FVector(Span.Size()/Rest.Size(),1.,1.)));
+        }
+    }
+}
+
 void SurveyVessel::Build(AActor& Ship,TArray<TObjectPtr<UProceduralMeshComponent>>& LadderStages,
     TObjectPtr<UProceduralMeshComponent>& DoorLeaf,TObjectPtr<UProceduralMeshComponent>& Armour,
-    TArray<TObjectPtr<UStaticMeshComponent>>& Wings,TArray<TObjectPtr<UProceduralMeshComponent>>& Skids)
+    TArray<TObjectPtr<UStaticMeshComponent>>& Wings,TArray<TObjectPtr<UProceduralMeshComponent>>& Skids,
+    TArray<TObjectPtr<UProceduralMeshComponent>>& ForwardBraces)
 {
     auto InstallPlate=[&](const TCHAR* Part,USceneComponent* Parent)
     {
@@ -321,6 +368,9 @@ void SurveyVessel::Build(AActor& Ship,TArray<TObjectPtr<UProceduralMeshComponent
                 H.Quad(Enamel,Rim(A,0),Rim(B,0),Rim(B,1),Rim(A,1));
                 H.Quad(Alloy,Rim(A,1),Rim(B,1),Rim(B,2),Rim(A,2));
             }
+            // Close the gap below the sill between the imported keel and the pressure shell.
+            H.Quad(Composite,{95,-176.*.69,-152},{351,-154.*.69,-148},
+                {351,-149.*.72,-110},{95,-149.*.72,-110});
             // Cast adapter: alternating load-bearing quadrants and exposed gaps around the pressure seal.
             auto Collar=[&](double A,double R,double Lift){return Door+FVector(R*FMath::Cos(A),S*Lift,R*FMath::Sin(A));};
             for(int Arc=0;Arc<4;++Arc)
@@ -447,9 +497,20 @@ void SurveyVessel::Build(AActor& Ship,TArray<TObjectPtr<UProceduralMeshComponent
         for(double X : {-540.,320.})
         {
             FBuilder Leg;
-            Leg.Beam(Alloy,{X,S*80,-99},{X-42,S*119,-211},18,19);
-            Leg.Beam(Composite,{X+46,S*67,-86},{X-30,S*115,-196},15,16);
-            Leg.Beam(Alloy,{X-80,S*75,-101},{X-46,S*118,-201},7,9);
+            for(const FSkidBrace& Brace:SkidBraces)
+            {
+                if(X<0.)
+                {
+                    const FVector Origin(X,0.,0.),Mirror(1.,S,1.);
+                    Leg.Beam(Brace.Surface,Origin+Brace.Mount*Mirror,Origin+Brace.Joint*Mirror,Brace.Width,Brace.Height);
+                }
+                else
+                {
+                    FBuilder Link;
+                    Link.Beam(Brace.Surface,FVector::ZeroVector,FVector::ForwardVector*FVector::Dist(Brace.Mount,Brace.Joint),Brace.Width,Brace.Height);
+                    ForwardBraces.Add(Link.Install(Ship,*FString::Printf(TEXT("ForwardSkidBrace%d"),ForwardBraces.Num()),ECC_GameTraceChannel2));
+                }
+            }
             Leg.Ring(Alloy,{X-41,S*124,-199},Axis,12,5,5);
             Leg.Beam(Composite,{X-108,S*119,-213},{X+37,S*119,-213},30,14);
             Skids.Add(Leg.Install(Ship,*FString::Printf(TEXT("LandingSkid%d"),Skids.Num()),ECC_GameTraceChannel2));
@@ -460,6 +521,7 @@ void SurveyVessel::Build(AActor& Ship,TArray<TObjectPtr<UProceduralMeshComponent
         H.Beam(Composite,{508,S*32,-27},{551,S*32,-27},10,7);
         H.Beam(Composite,{157,S*60,-95},{438,S*60,-95},4,2);
     }
+    SetLandingGearPose(Skids,ForwardBraces,0.);
     // A continuous inner pressure liner closes the far side of the vestibule.
     // Its locker and status panel face the port entrance across the aisle.
     H.Plate(Slate,{{97,100,-97},{349,100,-97},{349,141,63},{97,141,63}},{0,4,0});

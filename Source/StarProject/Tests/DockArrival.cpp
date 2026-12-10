@@ -2,9 +2,14 @@
 #if WITH_DEV_AUTOMATION_TESTS
 #include "../SurveyMode.h"
 #include "../SurveyOrbitalStation.h"
+#include "StationLockWalk.h"
+#include "../MeridianStationMesh.h"
 #include "../SurveyTerrain.h"
 #include "../SurveyVessel.h"
 #include "SurveyFlightFixture.h"
+#include "HabitatTransit.h"
+#include "StationCityFilm.h"
+void EnqueueStationCityVisit(FAutomationTestBase&,ASurveyPawn&,ASurveyOrbitalStation&,bool);
 #include "Camera/PlayerCameraManager.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -33,13 +38,16 @@ namespace
 enum class EStep {
     Start, Door, Open, In, Seat, Board, Climb, Charge, Launch, Quantum, Release,
     Outboard, Entry, Offset, FinalFix, FinalLook, Glide, OverPad, Settle, Leave,
-    Aisle, Hatch, Unlatch, Stairs, Lane, Crosswalk, Gantry, Look, Threshold, Finish
+    Aisle, Hatch, Unlatch, Stairs, Lane, Crosswalk, Gantry, Look, Threshold,
+    Gallery, GalleryLook, EnterRoom, RoomLook, Desk, ExitLook, WalkBack, Finish
 };
 const TCHAR* StepNames[]={TEXT("start"),TEXT("door"),TEXT("open"),TEXT("in"),TEXT("seat"),TEXT("board"),
     TEXT("climb"),TEXT("charge"),TEXT("launch"),TEXT("quantum"),TEXT("release"),TEXT("outboard"),TEXT("entry"),
     TEXT("offset"),TEXT("final-fix"),TEXT("final-look"),TEXT("glide"),TEXT("over-pad"),TEXT("settle"),TEXT("leave"),
     TEXT("aisle"),TEXT("hatch"),TEXT("unlatch"),TEXT("stairs"),TEXT("lane"),TEXT("crosswalk"),TEXT("gantry"),
-    TEXT("look"),TEXT("threshold"),TEXT("finish")};
+    TEXT("look"),TEXT("threshold"),TEXT("gallery"),TEXT("gallery-look"),TEXT("enter-room"),TEXT("room-look"),
+    TEXT("desk"),TEXT("exit-look"),TEXT("walk-back"),TEXT("finish")};
+static_assert(UE_ARRAY_COUNT(StepNames)==int(EStep::Finish)+1);
 
 class FDockArrivalRun final : public IAutomationLatentCommand
 {
@@ -53,10 +61,11 @@ class FDockArrivalRun final : public IAutomationLatentCommand
     TSet<FKey> Held,NextKeys;
     double Age=0.,Dt=0.,Previous=0.;
     FString Dir,Shot,Data=TEXT("step,wall_ms,gpu_ms,local_mib,ship_x,ship_y,ship_z,eye_x,eye_y,eye_z\n");
-    bool Film=false,Measure=false,Offset=false,Recording=false,CloseRecorded=false;
+    bool Film=false,Measure=false,Offset=false,Recording=false,CloseRecorded=false,CityArrival=false;
+    bool ClearedReceivingDoor=false;
     int Captures=0,Sample=0;
     double Memory=-1.;
-    double WorstFootHeightError=0.;
+    double WorstFootHeightError=0., WorstInteriorErrorCm=0.;
     double WorstSeatErrorCm=0.;
     FDelegateHandle Handle;
 #if PLATFORM_WINDOWS
@@ -107,6 +116,8 @@ class FDockArrivalRun final : public IAutomationLatentCommand
     }
     bool OnFoot(FVector Target,bool Walk)
     {
+        const FVector Eye=Pawn.GetActorLocation();
+        if(Walk && WaitForStationLock(OrbitalStation,Eye,Target.Y<Local(Eye).Y,[&](FKey K){NextKeys.Add(K);}))return false;
         const FVector Direction=World(Target)-PC.PlayerCameraManager->GetCameraLocation();
         const FVector Relative=Pawn.GetActorQuat().UnrotateVector(Direction);
         const double Yaw=FMath::RadiansToDegrees(FMath::Atan2(Relative.Y,Relative.X));
@@ -196,8 +207,8 @@ class FDockArrivalRun final : public IAutomationLatentCommand
         return true;
     }
 public:
-    FDockArrivalRun(FAutomationTestBase& T,ASurveyPawn& P,APlayerController& C,AActor& Vessel,ASurveyOrbitalStation& S)
-        :Test(T),Pawn(P),PC(C),Ship(Vessel),Station(S.GetActorTransform()),OrbitalStation(S)
+    FDockArrivalRun(FAutomationTestBase& T,ASurveyPawn& P,APlayerController& C,AActor& Vessel,ASurveyOrbitalStation& S,bool ContinueToCity=false)
+        :Test(T),Pawn(P),PC(C),Ship(Vessel),Station(S.GetActorTransform()),OrbitalStation(S),CityArrival(ContinueToCity)
     {
         Film=FParse::Param(FCommandLine::Get(),TEXT("DockFilm")); Measure=FParse::Param(FCommandLine::Get(),TEXT("DockMeasure"));
         Offset=FParse::Param(FCommandLine::Get(),TEXT("DockOffset"));
@@ -236,6 +247,8 @@ public:
             WorstSeatErrorCm=FMath::Max(WorstSeatErrorCm,FVector::Dist(Seat,PC.PlayerCameraManager->GetCameraLocation()));
         }
         if(Step>=EStep::Lane && Step<=EStep::Threshold) WorstFootHeightError=FMath::Max(WorstFootHeightError,FMath::Abs(Eye.Z-91.75));
+        if(Step>=EStep::Gallery && Step<=EStep::WalkBack && Eye.Y<MeridianStation::GalleryEntryY-.5)
+            WorstInteriorErrorCm=FMath::Max(WorstInteriorErrorCm,FMath::Abs(Eye.Z-91.775)*100.);
         if(Age>65.) {
             const FVector Sight=PC.PlayerCameraManager->GetCameraRotation().UnrotateVector(World({416,160,94.3})-PC.PlayerCameraManager->GetCameraLocation());
             UE_LOG(LogTemp,Warning,TEXT("Dock sight error %s"),*Sight.Rotation().ToString());
@@ -302,14 +315,43 @@ public:
         case EStep::Crosswalk: if(OnFoot({417.5,185,91.75},true)) Next();break;
         case EStep::Gantry: if(OnFoot({413,173,91.75},true)) Next();break;
         case EStep::Look: if(OnFoot({416,160,94.3},false) && Age>1.) {Still(TEXT("03-Gantry"));Next();}break;
-        case EStep::Threshold: if(OnFoot({410,157,91.75},true)) Next();break;
+        case EStep::Threshold: if(OnFoot({410,MeridianStation::GalleryEntryY,91.75},true)) Next();break;
+        case EStep::Gallery: if(OnFoot({409.2,128.,91.775},true)) Next();break;
+        case EStep::GalleryLook:
+            if(OnFoot({410,MeridianStation::ReceivingDoorY,92.50},false) && Age>.7) {Still(TEXT("05-TransferGallery"));Next();}
+            break;
+        case EStep::EnterRoom:
+            if(!ClearedReceivingDoor)ClearedReceivingDoor=OnFoot({410.,53.9,91.775},true);
+            else if(OnFoot({408.35,51.4,91.775},true))Next();
+            break;
+        case EStep::RoomLook:
+            if(OnFoot({410.6,37.,92.30},false) && Age>.7) {Still(TEXT("06-Receiving"));Next();}
+            break;
+        case EStep::Desk:
+            if(OnFoot({410,40.6,91.775},true)) {
+                Test.TestTrue(TEXT("Walked from the landing to the receiving desk"),!Pawn.IsFlying() && !Pawn.InCabin() &&
+                    FVector::Dist(Eye,{410,40.6,91.775})<.65);
+                Still(TEXT("07-ManifestDesk"));
+                if(CityArrival)return End();
+                Next();
+            }break;
+        case EStep::ExitLook:
+            if(OnFoot({410,MeridianStation::ReceivingDoorY,93.43},false) && Age>.7) {Still(TEXT("08-DockExit"));Next();}
+            break;
+        case EStep::WalkBack: if(OnFoot({410,162.,91.75},true)) Next();break;
         case EStep::Finish:
             if(Age>1.) {
                 Test.AddInfo(FString::Printf(TEXT("Maximum deck walking eye height error %.2f cm"),WorstFootHeightError*100.));
                 Test.TestTrue(TEXT("Continuous deck support on marked pedestrian route"),WorstFootHeightError<.16);
                 Test.AddInfo(FString::Printf(TEXT("Maximum moving cockpit camera / seat discrepancy %.3f cm"),WorstSeatErrorCm));
                 Test.TestTrue(TEXT("Cockpit camera stays at pilot eye through cruise and final"),WorstSeatErrorCm<1.);
-                Test.TestTrue(TEXT("Standing inside connection gallery entrance"),FMath::Abs(Eye.Z-91.75)<.15 && FMath::Abs(Eye.X-410)<1. && Eye.Y<158.);
+                Test.AddInfo(FString::Printf(TEXT("Maximum gallery and room eye-height error %.3f cm"),WorstInteriorErrorCm));
+                Test.TestTrue(TEXT("Suited walker stays on the finished floor"),WorstInteriorErrorCm<1.);
+                Test.TestTrue(TEXT("Walked back out of both portals to the dock"),!Pawn.IsFlying() && !Pawn.InCabin() &&
+                    FVector::Dist(Eye,{410,162.,91.75})<.65);
+                Test.TestTrue(TEXT("Station stayed fixed above the city for the full visit"),
+                    Station.Equals(OrbitalStation.GetActorTransform(),.01));
+                if(FParse::Param(FCommandLine::Get(),TEXT("HabitatVisit"))) EnqueueHabitatVisit(Test,Pawn,OrbitalStation);
                 return End();
             }break;
         }
@@ -335,6 +377,33 @@ bool FDockArrival::RunTest(const FString&)
         return true;
     }
     AddError(TEXT("Survey ship missing"));return false;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStationCityVoyage,"StarProject.Orbit.StationCityVoyage",
+    EAutomationTestFlags::ClientContext|EAutomationTestFlags::ProductFilter)
+bool FStationCityVoyage::RunTest(const FString&)
+{
+    auto* World=GEngine->GameViewport->GetWorld();
+    auto* PC=World->GetFirstPlayerController();
+    auto* Pawn=PC?Cast<ASurveyPawn>(PC->GetPawn()):nullptr;
+    TActorIterator<ASurveyOrbitalStation> Station(World);
+    if(!Pawn || !Station)return false;
+    for(TActorIterator<AActor> Ship(World);Ship;++Ship)if(FindObjectFast<UProceduralMeshComponent>(*Ship,TEXT("SurveyVesselHull"))) {
+        const FTransform Datum=Station->GetActorTransform();
+        const auto Recorder=MakeShared<FStationCityFilm>(*this,*Pawn,*PC);
+        auto& Queue=FAutomationTestFramework::Get();
+        Queue.EnqueueLatentCommand(MakeShared<FDockArrivalRun>(*this,*Pawn,*PC,**Ship,**Station,true));
+        EnqueueStationCityVisit(*this,*Pawn,**Station,false);
+        Queue.EnqueueLatentCommand(MakeShared<FDelayedFunctionLatentCommand>([this,Pawn,Datum,Recorder]{
+            const FVector Eye=Datum.InverseTransformPosition(Pawn->GetActorLocation())*.01;
+            const FVector Berth=Datum.InverseTransformPosition(Pawn->ShipPosition())*.01;
+            TestTrue(TEXT("Walked back to the player's own berthed vessel"),!Pawn->IsFlying() && !Pawn->InCabin() &&
+                Pawn->StationRegion()==INDEX_NONE && FVector::Dist(Eye,Berth)<22.);
+            Recorder->Close();
+        },.1f));
+        return true;
+    }
+    AddError(TEXT("Player vessel missing from normal game entry"));return false;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDockCoverStudy,"StarProject.Orbit.DockServiceCover",

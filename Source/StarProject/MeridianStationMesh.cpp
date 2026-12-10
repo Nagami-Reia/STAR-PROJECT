@@ -1,4 +1,8 @@
 #include "MeridianStationMesh.h"
+#include "MeridianHabitat.h"
+#include "MeridianCity.h"
+#include "MeridianBerth.h"
+#include "StationLifePlan.h"
 #include "ProceduralMeshComponent.h"
 
 namespace MeridianStation
@@ -9,7 +13,7 @@ namespace
 const FLinearColor Blue(.30f,.43f,.49f), Pale(.70f,.76f,.75f), Slate(.15f,.21f,.24f),
     Iron(.065f,.085f,.091f), Gold(.91f,.43f,.055f), Ochre(.47f,.22f,.042f),
     Ivory(.87f,.83f,.69f), Rubber(.031f,.04f,.043f), Cyan(.18f,.78f,.86f);
-enum ELayer { Shell, Trim, Lamps, Signs, Service, Waymarks, LayerCount };
+enum ELayer { Shell, Trim, Lamps, Signs, Service, Waymarks, ReceivingSigns, AmberLamps, Fabric, LayerCount };
 struct FSection
 {
     TArray<FVector> Vertices, Normals;
@@ -137,11 +141,15 @@ struct FBuilder
         for(double Side : {0.,180.}) {
             Region=Side==0.?0:1;
             const double Start=Side-66.;
-            Arc(0,1120,1980,188,Start,132,66,Slate);
+            // Split both armour skins around the habitable pressure envelope.
+            // No opaque back plate or radial bay-cap crosses the observation decks.
+            Arc(0,1120,1928,188,Start,132,66,Slate);
+            Arc(0,1950,1980,188,Start,132,66,Slate);
             for(int Bay=0;Bay<22;++Bay) {
                 const double A=Start+6.*Bay;
                 const FLinearColor Armor=Bay%5==1 ? Blue*.80f : Blue;
-                Arc(0,1486,1958,209,A+.10,5.80,3,Armor);
+                Arc(0,1486,1928,209,A+.10,5.80,3,Armor);
+                Arc(0,1950,1958,209,A+.10,5.80,3,Armor);
                 Arc(0,1961,DiscRadius,194,A+.05,5.9,3,Bay%6<2?Gold:Pale);
                 Arc(0,1125,1280,221,A+.12,5.76,3,Armor);
                 for(double FaceX : {-1.,1.}) {
@@ -174,6 +182,7 @@ struct FBuilder
             // Tangential service saddles and projecting axial stacks give the
             // gravity disc its stepped silhouette in an oblique view.
             for(double Angle : {Side-43.,Side+8.,Side+43.}) {
+                if(Side==180. && Angle==188.)Angle=198.;
                 const FVector D=Radial(Angle), T=Radial(Angle+90.);
                 const FVector Foot=Polar(0,1880,Angle);
                 for(double S : {-1.,1.}) {
@@ -436,7 +445,7 @@ struct FBuilder
         Sign(11.4,239.195,1.36,3.72,.93,2,Waymarks);
 
         // Set the flank walls apart to create a real 20 m-wide axial access socket.
-        // The accessible passage ends at a removable inner pressure bulkhead.
+        // The inner fit-out shares this structural shell and the apron datum.
         for(double S : {-1.,1.}) {
             Slab(S*11,110,6,{2,110,12},Pale);
             Slab(S*47,141,14,{70,15,28},Ochre);
@@ -500,8 +509,6 @@ struct FBuilder
             Slab(S*47,153,25.5,{56,1,.3},Ivory,Lamps);
         }
         Slab(0,110,12.7,{24,110,1.4},Slate);
-        Slab(0,55,6,{20,1.4,12},Iron);
-        Slab(0,56,6,{16,.5,9},Gold);
         Slab(9.65,164.85,1.14,{2.28,.64,2.28},Iron);
         Slab(9.65,164.85,.11,{2.5,.91,.22},Slate);
         ServiceCover(P(9.65,165.19,1.48));
@@ -520,7 +527,6 @@ struct FBuilder
         Sign(0,166.23,14.85,15.4,3.15,1);
         Sign(-45,150.65,10.3,18,8.6,0);
         Sign(45,150.65,10.3,18,8.6,3);
-        Sign(0,56.35,4.8,7.6,3.7,2);
         // The trolley runs on an overhead twin-girder bridge. Its parked hook
         // hangs over the freight hardstand, clear of the crew entrance.
         for(double S : {-1.,1.}) {
@@ -578,26 +584,281 @@ struct FBuilder
             Paint(X,163.,X+Side*.95,165.,.65,Gold);
         }
     }
+    void TransferInterior();
+    void Habitat(FBuilder& Glazing);
+    void Publish(UProceduralMeshComponent& Mesh) const;
 };
+
+// Stations are built in metres. Y decreases on the walk from the apron to the
+// desk. Only Shell participates in collision, including furniture at body height.
+void FBuilder::TransferInterior()
+{
+    Region=4;
+    TileMetres=4.8;
+    auto P=[](double X,double Y,double H){return FVector(PadCenterX+X,Y,DeckZ+H);};
+    auto Block=[&](double X,double Y,double H,FVector Size,FLinearColor Color,ELayer Layer=Shell){
+        Box(P(X,Y,H),Size,Color,Layer);
+    };
+    enum EPlate { Gallery, Receiving, Exit, Stores, WallChart, Manifest };
+    auto Plate=[&](FVector Center,FVector Right,FVector Up,double Width,double Height,EPlate Art) {
+        const FVector X=Right*(Width*.5), Z=Up*(Height*.5);
+        Face(ReceivingSigns,FLinearColor::White,Center-X-Z,Center-X+Z,Center+X+Z,Center+X-Z);
+        const double L=(int(Art)%2)*.5, T=int(Art)/2*.25, B=Art>=WallChart?1.:T+.25;
+        auto& UV=Layers[ReceivingSigns].UV;
+        const double Pad=.002;
+        UV[UV.Num()-4]={L+Pad,B-Pad}; UV[UV.Num()-3]={L+Pad,T+Pad};
+        UV[UV.Num()-2]={L+.5-Pad,T+Pad}; UV.Last()={L+.5-Pad,B-Pad};
+    };
+    const FVector Inbound=FVector::XAxisVector, Up=FVector::ZAxisVector;
+    const FLinearColor Enamel(.48f,.59f,.57f), Petrol(.085f,.23f,.25f), Deck(.085f,.115f,.13f);
+    const double OuterDoorY=GalleryEntryY-2., Length=OuterDoorY-ReceivingDoorY;
+    const double Mid=(OuterDoorY+ReceivingDoorY)*.5, W=GalleryHalfWidth;
+    const double RoomLength=ReceivingDoorY-ReceivingRearY, RoomY=(ReceivingDoorY+ReceivingRearY)*.5;
+    const double R=ReceivingHalfWidth;
+
+    // The original apron ends at Y=52. The room carries its own full-depth
+    // floor beyond that edge. Both finished floors meet at +25 mm.
+    Block(0,(GalleryEntryY+ReceivingDoorY)*.5,-.075,{2*W,GalleryEntryY-ReceivingDoorY,.20},Deck);
+    Block(0,RoomY,-.335,{2*R+.4,RoomLength,.72},Deck);
+    Block(0,Mid,4.34,{2*W+.4,Length,.38},Slate);
+    for(double S : {-1.,1.}) {
+        Block(S*(W+.10),Mid,2.1,{.20,Length,4.2},Slate);
+        Block(S*(W-.11),Mid,.29,{.24,Length,.52},Iron);
+        Pipe(P(S*(W-.24),ReceivingDoorY+.8,.98),P(S*(W-.24),OuterDoorY-.8,.98),.065,Pale);
+    }
+    auto FloorMark=[&](double X,double From,double To,double Width,FLinearColor Paint) {
+        Face(Trim,Paint,P(X-Width*.5,From,.038),P(X+Width*.5,From,.038),
+            P(X+Width*.5,To,.038),P(X-Width*.5,To,.038));
+    };
+    for(double S : {-1.,1.}) FloorMark(S*1.55,40.9,GalleryEntryY,.115,Petrol*1.85f);
+    FloorMark(0,40.9,ReceivingDoorY,2.98,FLinearColor(.042f,.091f,.102f));
+    FloorMark(0,40.70,40.80,3.20,Ochre);
+
+    for(int I=0;I<GalleryBays;++I) {
+        const double Y=GalleryBayCenter(I), Bay=GalleryBayLength;
+        for(double S : {-1.,1.}) {
+            // Recessed cable trays alternate with enamel access doors below
+            // the angled shoulders of the pressure liner.
+            Block(S*(W-.06),Y,2.03,{.15,Bay-.50,1.72},Enamel);
+            Block(S*(W-.15),Y,1.21,{.09,Bay-.54,.12},Petrol);
+            Beam(P(S*(W-.23),Y-Bay*.43,3.04),P(S*(W-.23),Y+Bay*.43,3.04),.48,.23,Blue);
+            for(double D : {-4.4,4.4}) {
+                Block(S*(W-.16),Y+D,1.59,{.08,.34,.08},Iron);
+                Block(S*(W-.16),Y+D,.92,{.18,.16,.30},Ochre);
+            }
+            if((I+(S>0?1:0))%3==0) {
+                Block(S*(W-.16),Y,2.20,{.11,4.56,.88},Iron);
+                for(double Z : {2.01,2.20,2.39}) {
+                    Pipe(P(S*(W-.24),Y-2.1,Z),P(S*(W-.24),Y+2.1,Z),.065,Z>2.3?Ochre:Blue);
+                }
+                for(double D : {-1.55,1.55}) Block(S*(W-.25),Y+D,2.20,{.12,.12,.70},Pale);
+            } else if((I==2 && S<0) || (I==4 && S>0)) {
+                Block(S*(W-.18),Y,1.93,{.12,3.24,.87},Iron);
+                Plate(P(S*(W-.25),Y,1.93),FVector::YAxisVector*S,Up,3.08,.77,Receiving);
+            }
+            const double FrameY=Y-Bay*.46;
+            Beam(P(S*(W-.20),FrameY,.04),P(S*(W-.20),FrameY,3.05),.28,.31,Blue);
+            Beam(P(S*(W-.20),FrameY,3.04),P(S*(W-.95),FrameY,4.04),.32,.34,Pale);
+            Block(S*(W-.19),Y,.57,{.06,2.1,.055},Cyan,Lamps);
+        }
+        Block(0,Y,4.05,{4.8,Bay-.42,.18},Enamel);
+        Block(0,Y,3.91,{3.8,.48,.15},Iron);
+        Block(0,Y,3.822,{3.36,.23,.035},Ivory,Lamps);
+        FloorMark(0,Y-.95,Y-.2,.09,Ivory);
+        const double Z=.041;
+        Face(Trim,Ivory,P(-.27,Y-.43,Z),P(0,Y-.94,Z),P(.27,Y-.43,Z),P(0,Y-.56,Z));
+    }
+
+    // Fill the old bulkhead on either side of the opening. Return graphics
+    // face the other way and the parked leaves sit inside the side pockets.
+    auto Portal=[&](double Y,double HalfOpening,double Height,EPlate Name) {
+        constexpr double HalfShell=10.;
+        for(double S : {-1.,1.}) {
+            Block(S*(HalfShell+HalfOpening)*.5,Y,6.,{HalfShell-HalfOpening,.8,12.},Slate);
+            Block(S*(HalfOpening+.225),Y,Height*.5,{.45,1.12,Height},Blue);
+            Block(S*(HalfOpening+.49),Y+.46,1.48,{.12,.19,2.54},Ochre);
+            Block(S*(HalfOpening+.49),Y+.57,2.20,{.055,.04,.50},Cyan,Lamps);
+            Beam(P(S*(HalfOpening+.04),Y,Height-.51),P(S*(HalfOpening-.39),Y,Height-.03),.45,.12,Ochre);
+        }
+        Block(0,Y,(12.+Height)*.5,{2*HalfOpening,.8,12.-Height},Slate);
+        Block(0,Y,Height+.33,{2*HalfOpening+1.4,1.14,.66},Iron);
+        Plate(P(0,Y+.582,Height+.33),Inbound,Up,2.46,.615,Name);
+        Plate(P(0,Y-.582,Height+.33),-Inbound,Up,2.46,.615,Exit);
+    };
+    Portal(OuterDoorY,2.65,3.40,Gallery);
+    Portal(ReceivingDoorY,1.92,3.10,Receiving);
+
+    // Receiving room. Side benches and stores leave a broad central aisle
+    // from the pocketed bulkhead to the standing manifest desk.
+    Block(0,RoomY,5.03,{2*R+.40,RoomLength,.44},Blue);
+    Block(0,ReceivingRearY+.14,2.45,{2*R+.40,.28,4.92},Enamel);
+    for(double S : {-1.,1.}) {
+        if(S>0.) {
+            for(auto Span:{FVector2D(ReceivingRearY,42.30),FVector2D(46.10,ReceivingDoorY)}) {
+                Block(R+.1,(Span.X+Span.Y)*.5,2.47,{.20,Span.Y-Span.X,4.96},Enamel);
+                Block(R-.11,(Span.X+Span.Y)*.5,.43,{.24,Span.Y-Span.X,.80},Petrol);
+            }
+            Block(R+.1,44.2,4.23,{.20,3.8,1.43},Enamel);
+        } else {
+            for(const FVector2D Span : {FVector2D(ReceivingRearY,50.10),FVector2D(52.50,ReceivingDoorY)}) {
+                Block(-R-.1,(Span.X+Span.Y)*.5,2.47,{.2,Span.Y-Span.X,4.96},Enamel);
+                Block(-R+.11,(Span.X+Span.Y)*.5,.43,{.24,Span.Y-Span.X,.80},Petrol);
+            }
+            Block(-R-.1,51.3,3.86,{.20,2.4,2.18},Slate);
+        }
+        for(double Y : {38.3,44.8,51.3}) {
+            if((S>0. && Y!=44.8) || (S<0. && Y<51.)) Beam(P(S*(R-.12),Y,.04),P(S*(R-.12),Y,3.62),.28,.32,Slate);
+            Beam(P(S*(R-.12),Y,3.62),P(S*(R-1.18),Y,4.71),.29,.34,Blue);
+            Block(S*3.65,Y,4.66,{5.5,1.66,.26},Pale);
+            Block(S*3.65,Y,4.48,{3.55,.31,.12},Iron);
+            Block(S*3.65,Y,4.406,{3.27,.17,.03},Ivory,Lamps);
+        }
+    }
+    // The low seats face the stores across the arrivals lane.
+    for(int I=0;I<5;++I) {
+        const double Y=41.7+I*1.65;
+        if(I>0 && I<4)continue;
+        Block(R-.61,Y,1.42,{1.22,1.59,2.78},Blue);
+        Block(R-1.25,Y,1.45,{.10,1.44,2.54},I==2?Ochre:Enamel);
+        Block(R-1.32,Y+.48,1.31,{.095,.09,.40},Iron);
+        for(double Z : {.49,.61,.73}) Block(R-1.307,Y,Z,{.02,.78,.047},Slate);
+    }
+    Plate(P(R-1.32,48.3,2.16),FVector::YAxisVector,Up,1.30,.325,Stores);
+    for(double Y : {42.2,45.1,48.}) {
+        Block(-R+.78,Y,.29,{.68,1.86,.47},Slate);
+        Block(-R+.95,Y,.55,{1.11,2.53,.19},Ochre);
+        Block(-R+.98,Y,.68,{.94,2.44,.16},Rubber);
+        Beam(P(-R+.49,Y-1.2,.81),P(-R+.49,Y+1.2,.81),.17,.65,Blue);
+    }
+    // A strapped transit case sits on its skid at the inbound end of the seats.
+    for(double X : {-5.95,-4.91}) Block(X,38.9,.13,{.21,1.74,.21},Iron);
+    Block(-5.43,38.9,.65,{1.85,1.55,.86},Ochre);
+    Block(-5.43,38.9,1.10,{1.91,1.61,.12},Pale);
+    for(double X : {-6.03,-4.83}) {
+        Block(X,38.9,1.18,{.11,1.62,.065},Slate);
+        Block(X,39.69,.68,{.11,.07,.90},Slate);
+        Block(X,39.74,.85,{.19,.06,.14},Iron);
+    }
+    // A recessed knee space and two equipment pedestals support the worktop.
+    Block(0,ReceivingRearY+.59,2.50,{9.8,.61,4.35},Petrol);
+    Block(0,ReceivingRearY+.96,2.87,{6.78,.25,3.37},Iron);
+    Plate(P(0,ReceivingRearY+1.10,2.87),Inbound,Up,6.40,3.20,WallChart);
+    for(double S : {-1.,1.}) {
+        Block(S*3.91,ReceivingRearY+1.,2.45,{.11,.16,3.4},Gold,AmberLamps);
+        Block(S*1.98,39.,.14,{1.10,1.40,.23},Iron);
+        Block(S*1.98,39.,.59,{1.18,1.49,.81},Petrol);
+        Block(S*1.98,39.76,.63,{.98,.05,.57},Blue);
+        for(double Z : {.52,.60,.68}) Block(S*1.98,39.795,Z,{.65,.02,.033},Iron);
+    }
+    Block(0,38.54,.71,{3.,.22,.51},Slate);
+    Block(0,39.,1.07,{5.34,1.64,.22},Blue);
+    Block(0,39.83,1.075,{4.91,.045,.067},Ochre);
+    const FVector DeskUp(0,-.80,.60);
+    Beam(P(-1.67,38.84,1.35),P(1.67,38.84,1.35),1.04,.12,Iron,Shell,FVector(0,.60,.80));
+    Plate(P(0,38.84,1.35)+FVector(0,.60,.80)*.066,Inbound,DeskUp,1.94,.97,Manifest);
+    for(double X : {-2.38,2.38}) Block(X,39.44,1.205,{.29,.36,.05},Ochre);
 }
 
-void BuildHull(UProceduralMeshComponent& Hull)
+void FBuilder::Publish(UProceduralMeshComponent& Hull) const
 {
-    FBuilder Builder;
     Hull.ClearAllMeshSections();
-    Builder.Disc();
-    Builder.Spine();
-    Builder.Dock();
     for(int I=0;I<LayerCount;++I) {
-        const FSection& M=Builder.Layers[I];
-        Hull.CreateMeshSection_LinearColor(I,M.Vertices,M.Indices,M.Normals,M.UV,M.Colors,{},I==Shell,false);
+        const FSection& M=Layers[I];
+        Hull.CreateMeshSection_LinearColor(I,M.Vertices,M.Indices,M.Normals,M.UV,M.Colors,{},I==Shell || I==Fabric,false);
     }
     static_assert(LayerCount==FirstDetailSection);
-    for(int I=0;I<UE_ARRAY_COUNT(Builder.Detail);++I) {
-        const FSection& M=Builder.Detail[I];
+    for(int I=0;I<UE_ARRAY_COUNT(Detail);++I) {
+        const FSection& M=Detail[I];
         if(!M.Vertices.IsEmpty())
             Hull.CreateMeshSection_LinearColor(FirstDetailSection+I,M.Vertices,M.Indices,M.Normals,M.UV,
                 M.OffsetXY,M.OffsetZ,{},M.Colors,{},false,false);
     }
 }
+#include "MeridianHabitatGeometry.inl"
+#include "MeridianBerthGeometry.inl"
+#include "MeridianCityGeometry.inl"
+}
+
+void BuildHull(UProceduralMeshComponent& Hull,UProceduralMeshComponent& Rotor,UProceduralMeshComponent& Glass)
+{
+    FBuilder Fixed,Wheel,Panes;
+    Fixed.Spine(); Fixed.Dock(); Fixed.TransferInterior();
+    LiftLanding(Fixed,MeridianHabitat::Landing(0));
+    BuildApronLock(Fixed);
+    Wheel.Disc(); Wheel.Habitat(Panes);
+    Fixed.Publish(Hull); Wheel.Publish(Rotor);
+    const FSection& M=Panes.Layers[Shell];
+    Glass.CreateMeshSection_LinearColor(0,M.Vertices,M.Indices,M.Normals,M.UV,M.Colors,{},true,false);
+}
+
+void BuildBerthHall(UProceduralMeshComponent& ShellMesh,UProceduralMeshComponent& Glass)
+{
+    FBuilder Clad,Panes;
+    Clad.TileMetres=14.;
+    BuildAxialLobby(Clad,Panes);
+    Clad.Publish(ShellMesh);
+    const auto& Windows=Panes.Layers[Shell];
+    Glass.CreateMeshSection_LinearColor(0,Windows.Vertices,Windows.Indices,Windows.Normals,
+        Windows.UV,Windows.Colors,{},true,false);
+}
+void BuildLiftCar(UProceduralMeshComponent& Mesh) { FBuilder Car; LiftCabin(Car); Car.Publish(Mesh); }
+void BuildLiftLeaf(UProceduralMeshComponent& Mesh) { FBuilder Leaf; LiftDoor(Leaf); Leaf.Publish(Mesh); }
+void BuildPressureLeaf(UProceduralMeshComponent& Mesh,double Width,double Height) {
+    FBuilder M;M.TileMetres=2.;
+    M.Box({0,0,Height*.5},{Width,.18,Height},Blue);
+    for(double S:{-1.,1.}) {
+        M.Box({0,S*.105,Height*.59},{Width-.10,.036,Height*.67},Pale);
+        M.Box({0,S*.126,Height*.30},{Width-.14,.026,.09},Ochre);
+    }
+    M.Publish(Mesh);
+}
+void BuildBridge(UProceduralMeshComponent& Mesh) {
+    FBuilder M;M.TileMetres=6.;
+    FRoomKit K{M,FTransform::Identity};
+    // The ship's raised threshold begins 2.24 m beyond the collar. The tongue
+    // goes underneath it, through the point where the cabin takes over gravity.
+    K.Box({0,1.12,-.075},{1.62,2.24,.15},Slate);
+    K.Box({0,2.38,-.083},{.84,.32,.15},Slate);
+    for(double S:{-1.,1.}) {
+        K.Box({S*.565,1.06,.008},{.045,2.09,.016},Ivory,Lamps);
+        K.Box({S*.75,1.,1.08},{.12,2.04,2.16},Rubber);
+        K.Box({S*.86,.056,1.15},{.34,.14,2.56},Axial::Edge);
+        for(double Y:{.32,.79,1.26,1.73}) {
+            K.Box({S*.84,Y,1.08},{.10,.085,2.38},Ochre,Trim);
+            K.Box({S*.68,Y,1.08},{.025,.083,2.16},Axial::Edge,Trim);
+        }
+        K.Box({S*.664,1.08,.85},{.022,1.91,.053},Axial::Copper,Trim);
+        K.Box({S*.681,1.907,1.35},{.025,.036,.67},Ivory,AmberLamps);
+    }
+    K.Box({0,1.,2.22},{1.62,2.04,.12},Slate);
+    K.Box({0,1.1,2.14},{.28,1.28,.045},Iron,Trim);
+    K.Box({0,1.1,2.108},{.18,1.14,.024},Ivory,AmberLamps);
+    K.Box({0,.056,2.31},{1.48,.14,.30},Axial::Edge);
+    // A continuous reducer between the rectangular bellows and the existing
+    // 1.92 m circular hatch. Sample the exact corners of both rectangular lips.
+    TArray<double> Angles;
+    for(int I=0;I<48;++I)Angles.Add(I*UE_DOUBLE_PI/24.);
+    for(double S:{-1.,1.})for(double X:{.69,.81})for(double Z:{-1.05,1.11})
+        Angles.Add(FMath::Fmod(FMath::Atan2(Z,S*X)+2.*UE_DOUBLE_PI,2.*UE_DOUBLE_PI));
+    Angles.Sort();
+    auto Point=[](double A,int Ring) {
+        const double X=FMath::Cos(A),Z=FMath::Sin(A);
+        const double Reach=Ring==0?.69:.81;
+        const double R=Ring==1?.965:Ring==2?1.097:
+            FMath::Min(Reach/FMath::Max(1.e-8,FMath::Abs(X)),(Z<0.?1.05:1.11)/FMath::Max(1.e-8,FMath::Abs(Z)));
+        return FVector(X*R,(Ring==0 || Ring==3)?2.02:2.324,1.05+Z*R);
+    };
+    for(int I=0;I<Angles.Num();++I) {
+        const double A=Angles[I],B=Angles[(I+1)%Angles.Num()];
+        for(int Ring=0;Ring<3;++Ring)
+            M.Face(Shell,Ring==0?Iron:Ring==1?Rubber:Axial::Copper,Point(A,Ring),Point(B,Ring),Point(B,Ring+1),Point(A,Ring+1));
+    }
+    M.Publish(Mesh);
+}
+}
+
+void MeridianCity::BuildModule(UProceduralMeshComponent& Mesh,EModule Module) {
+    MeridianStation::FBuilder Model;
+    MeridianStation::CityModule(Model,Module);
+    Model.Publish(Mesh);
 }

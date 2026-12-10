@@ -43,8 +43,8 @@ class FStationRun : public IAutomationLatentCommand
     int Frame=-45, Pass=0, FilmIndex=0;
     double Last=0.,VRAM=-1.;
     FShot Knots[6];
-    UProceduralMeshComponent* Hull;
-    TArray<TStrongObjectPtr<UMaterialInterface>> Materials;
+    TArray<UProceduralMeshComponent*> Parts;
+    TArray<TArray<TStrongObjectPtr<UMaterialInterface>>> Materials;
     FDelegateHandle CaptureHandle;
 #if PLATFORM_WINDOWS
     IDXGIAdapter3* Adapter=nullptr;
@@ -80,8 +80,11 @@ public:
         Dir=FPaths::ProjectSavedDir()/TEXT("StationRoute");
         FParse::Value(FCommandLine::Get(),TEXT("StationOutput="),Dir);
         IFileManager::Get().MakeDirectory(*(Dir/TEXT("film")),true);
-        Hull=CastChecked<UProceduralMeshComponent>(Station.GetRootComponent());
-        for(int I=0;I<Hull->GetNumSections();++I) Materials.Emplace(Hull->GetMaterial(I));
+        Parts={CastChecked<UProceduralMeshComponent>(Station.GetRootComponent()),Station.RotorMesh()};
+        for(auto* Part:Parts) {
+            auto& Slots=Materials.AddDefaulted_GetRef();
+            for(int I=0;I<Part->GetNumSections();++I) Slots.Emplace(Part->GetMaterial(I));
+        }
         SavedView=PC.GetViewTarget(); ShowHUD=PC.GetHUD()->bShowHUD; PC.GetHUD()->bShowHUD=false;
         Camera=PC.GetWorld()->SpawnActor<ACameraActor>();
         Camera->GetCameraComponent()->SetFieldOfView(66);
@@ -117,7 +120,7 @@ public:
             const int Leg=FMath::Min(FMath::Min(Frame,Frames-Frame)/LegFrames,4);
             if(Frame%12==0) SampleMemory();
             uint32 Visible=0,Partial=0;
-            for(int I=MeridianStation::FirstDetailSection; I<Hull->GetNumSections(); ++I) {
+            for(auto* Hull:Parts) for(int I=MeridianStation::FirstDetailSection; I<Hull->GetNumSections(); ++I) {
                 const auto* Sec=Hull->GetProcMeshSection(I);
                 if(Sec->ProcVertexBuffer.IsEmpty() || !Sec->bSectionVisible) continue;
                 const uint32 Bit=1u<<(I-MeridianStation::FirstDetailSection);
@@ -141,8 +144,8 @@ public:
         }
         if(Study && ++Pass<=6){
             Station.SetActorHiddenInGame(Pass==4);
-            for(int I=0;I<Materials.Num();++I)
-                Hull->SetMaterial(I,Pass==5?UMaterial::GetDefaultMaterial(MD_Surface):Materials[I].Get());
+            for(int P=0;P<Parts.Num();++P) for(int I=0;I<Materials[P].Num();++I)
+                Parts[P]->SetMaterial(I,Pass==5?UMaterial::GetDefaultMaterial(MD_Surface):Materials[P][I].Get());
             if(Pass==6)
                 CaptureHandle=UGameViewportClient::OnScreenshotCaptured().AddRaw(this,&FStationRun::SaveFilm);
             Frame=-45; SetView(0); return false;

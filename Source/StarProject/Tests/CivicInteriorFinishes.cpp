@@ -1,6 +1,7 @@
 #include "Misc/AutomationTest.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "../SurveyPort.h"
+#include "../CivicInterchange.h"
 #include "../SurveySettlement.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
@@ -82,19 +83,23 @@ bool FCivicInteriorFinishes::RunTest(const FString&)
         for(const auto& S:Port->Stops())if(S.Label==Name)return S.Local;
         AddError(FString(TEXT("Missing stop "))+Name);return FVector::ZeroVector;
     };
-    int Homes=0,Customs=0;
+    int Homes=0,Customs=0,CityLandings=0;
     for(const auto& S:Port->Stops()){
         if(S.Label.StartsWith(TEXT("Residence "))){
             Lit(S.Label,S.Local,true);
             Lit(S.Label+TEXT(" apartment"),S.Local+FVector(13.,47.,0),true);
             ++Homes;
-        }else if(S.Network==TEXT("HubLift") || S.Label.Contains(TEXT("customs"))){
+        }else if(MeridianCivic::IsBank(S.Network)){
             Lit(S.Label,S.Local,false);
-            if(S.Label.Contains(TEXT("customs")))++Customs;
+            ++CityLandings;
+        }else if(S.Network==TEXT("HubLift") || (S.Network.ToString().StartsWith(TEXT("Metro")) && S.Label.Contains(TEXT("customs")))){
+            Lit(S.Label,S.Local,false);
+            if(S.Network!=TEXT("HubLift"))++Customs;
         }
     }
     TestEqual(TEXT("Both 72-floor residences served"),Homes,144);
     TestEqual(TEXT("Four district customs halls served"),Customs,4);
+    TestEqual(TEXT("Both city banks, two common levels and five rail floors lit"),CityLandings,9);
     auto Window=[&](FVector Level,double Z,const TCHAR* Name){
         FCollisionQueryParams Query(SCENE_QUERY_STAT(CivicWindow),true);
         Query.bReturnFaceIndex=true;

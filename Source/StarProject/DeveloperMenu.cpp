@@ -1,7 +1,9 @@
 #include "SurveyMode.h"
 #include "SurveyPort.h"
+#include "CivicInterchange.h"
 #include "SurveyRover.h"
 #include "SurveyOrbitalStation.h"
+#include "StationResidence.h"
 #include "MeridianStationMesh.h"
 #include "EngineUtils.h"
 #include "Engine/GameViewportClient.h"
@@ -50,7 +52,10 @@ public:
                     -(*Station)->GetActorRightVector());
             }
             Add(TEXT("Geological Exchange / survey desk"),Port->ExchangeFrame().TransformPosition({0,0,185.}));
-            Add(TEXT("Civic express platform"),Port->StationExit(true));
+            Add(TEXT("Civic express platform"),Port->StationExit(true),Port->GetActorRightVector());
+            const FVector CivicEye(Port->CityStation,29.,Port->RailPoint(Port->Spans).Z+1.45);
+            Add(TEXT("Civic Central / Concourse"),Port->GetActorTransform().TransformPosition(CivicEye*100.),
+                Port->GetActorRightVector());
             if (TActorIterator<ASurveyRover> Rover(Port->GetWorld()); Rover)
             {
                 FVector Eye;
@@ -60,7 +65,9 @@ public:
             Add(TEXT("Airport express platform"),Port->StationExit(false));
             for(int I=0;I<Port->Stops().Num();++I){
                 const auto& Stop=Port->Stops()[I];
-                Add(Stop.Network.ToString().StartsWith(TEXT("Metro"))?Stop.Network.ToString()+TEXT(" / ")+Stop.Label:Stop.Label,Port->StopEye(I));
+                Add(Stop.Network.ToString().StartsWith(TEXT("Metro"))?Stop.Network.ToString()+TEXT(" / ")+Stop.Label:Stop.Label,
+                    Port->StopEye(I),MeridianCivic::IsBank(Stop.Network) || Stop.Label==TEXT("Civic station / lobby")?
+                    Port->GetActorRightVector():FVector::ZeroVector);
                 if(Stop.Label==TEXT("Trade skywalk")){
                     auto At=[&](FVector Offset){return Port->GetActorTransform().TransformPosition((Stop.Local+FVector(Offset.Y,Offset.X,Offset.Z)+FVector(0,0,1.75))*100.);};
                     Add(TEXT("Market arrival / skywalk entrance"),At({365.,0,0}),Port->GetActorRightVector());
@@ -120,30 +127,41 @@ void ASurveyPawn::OpenDeveloperMenu()
 }
 void ASurveyPawn::CancelTransit()
 {
-    TravelTarget=INDEX_NONE;TravelTime=0.;bRiding=false;
+    TravelTarget=INDEX_NONE;TravelTime=0.;bRiding=false;LiftBank=INDEX_NONE;bWalkOn=false;
+    SetShaftView(false); WheelRegion=INDEX_NONE;
+    if(IsValid(OrbitalStation) && OrbitalStation->Residence->Ready() && !OrbitalStation->Residence->SavedState().Seat.IsNone())
+        OrbitalStation->Residence->Stand();
 }
 void ASurveyPawn::TeleportDeveloper(FVector Eye,FVector Facing)
 {
     if(!Port || !IsValid(Ship) || Eye.ContainsNaN())return;
     if(bFlying || bInCabin){
+        ClearBerth();
         const FVector Pad=Port->PadPosition(0),Up=Pad.GetSafeNormal();
         Ship->SetActorLocationAndRotation(Pad+Up*220.,FRotationMatrix::MakeFromZX(Up,Port->GetActorForwardVector()).Rotator());
         MouseBank=0.;
     }
     StopQuantum();
-    HullVelocity=SuitDrift=FVector::ZeroVector; RollRate=0.; bExteriorSuit=false;
+    HullVelocity=PersonVelocity=FVector::ZeroVector; RollRate=0.;
     CancelTransit();
     RefreshSkidContact();
     bFlying=false;bInCabin=false;JumpSpeed=0.;VerticalSpeed=0.;Pitch=0.;
-    const FVector Up=Eye.GetSafeNormal();
-    Heading=FVector::VectorPlaneProject(Facing.IsNearlyZero()?Port->GetActorForwardVector():Facing,Up).GetSafeNormal();
+    const auto Field=GravityAt(Eye);
+    const FVector Up=Field.Zone==ESurveyGravity::Space?(Eye-PlanetCenterAt(Eye)).GetSafeNormal():Field.Up;
+    Heading=FRotationMatrix::MakeFromZX(Up,Facing.IsNearlyZero()?Port->GetActorForwardVector():Facing).GetUnitAxis(EAxis::X);
     UpdateViewMount();
     SetActorLocationAndRotation(Eye,FRotationMatrix::MakeFromZX(Up,Heading).Rotator());
+    if(Field.Region!=INDEX_NONE) {
+        if(Field.Zone!=ESurveyGravity::Lift || !MeridianHabitat::FixedStop(OrbitalStation->LiftStop()))
+            PersonVelocity=OrbitalStation->WheelVelocityAt(Eye);
+        BoardStationFrame(Field.Region);
+    }
     Report(TEXT("Teleported"));
 }
 void ASurveyPawn::ResetDeveloperPosition()
 {
     if(!Port || !IsValid(Ship))return;
+    ClearBerth();
     const FVector Pad=Port->PadPosition(0),Up=Pad.GetSafeNormal();
     TeleportDeveloper(Pad+Up*175.-Port->GetActorForwardVector()*600.);
     MouseBank=0.;

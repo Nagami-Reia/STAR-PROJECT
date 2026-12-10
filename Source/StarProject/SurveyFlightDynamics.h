@@ -20,8 +20,9 @@ namespace SurveyFlight
         return Travel;
     }
 
-    FVector Thrust(FVector& Velocity,FVector Input,double LimitMS,bool Boost,bool Precision,double Dt);
-    double Roll(double& Rate,int Input,double Dt);
+    FVector Thrust(FVector& Velocity,FVector Input,double LimitMS,bool Boost,bool Precision,double Dt,
+                   FVector OpposedKeys=FVector::ZeroVector);
+    double Roll(double& Rate,int Input,double Dt,bool OpposedKeys=false);
 
     struct FQuantumAlignment
     {

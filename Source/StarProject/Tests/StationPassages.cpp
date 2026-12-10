@@ -46,7 +46,7 @@ bool FStationPassages::RunTest(const FString&)
                     AddError(FString::Printf(TEXT("Surface protrudes through floor at %.1f %.1f"),E,N));break;
                 }
                 if(!World->LineTraceSingleByChannel(H,Local(E,N,.16),Local(E,N,-.2),ECC_GameTraceChannel1) ||
-                    !(H.GetComponent()->GetFName()=="Terrazzo" || (City && H.GetComponent()->GetFName()=="CivicDeck"))){
+                    !(H.GetComponent()->GetFName()=="Terrazzo" || H.GetComponent()->GetFName()=="CivicDeck")){
                     AddError(FString::Printf(TEXT("Walkable floor gap at %s %.2f %.2f"),City?TEXT("city"):TEXT("airport"),E,N));
                     break;
                 }

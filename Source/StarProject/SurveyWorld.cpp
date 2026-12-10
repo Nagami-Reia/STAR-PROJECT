@@ -85,7 +85,7 @@ void ASurveyPlanet::ConfigureAtmosphere()
     Clouds->SetViewSampleCountScale(1.f);
     Clouds->SetShadowViewSampleCountScale(.5f);
     Atmosphere->SetBottomRadius(Planet.RadiusKm - BasinAllowanceKm);
-    Atmosphere->SetAtmosphereHeight(8. * Optics.GasHeightKm + BasinAllowanceKm);
+    Atmosphere->SetAtmosphereHeight(Optics.TopKm() + BasinAllowanceKm);
     Atmosphere->SetRayleighExponentialDistribution(Optics.GasHeightKm);
     Atmosphere->SetRayleighScattering(FLinearColor(Optics.Red, Optics.Green, Optics.Blue));
     // Calibrate visible scattering at the game's fixed exposure.

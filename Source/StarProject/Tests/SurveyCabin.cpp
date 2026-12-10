@@ -194,14 +194,83 @@ bool FSurveyCabinTest::RunTest(const FString&)
     });
     FSurveyFlightFixture::When(World,[=]{return Rung->GetCollisionEnabled()==ECollisionEnabled::QueryOnly;},[=,this]{
         TestTrue(TEXT("Clear doorway and solid deployed stairs"),!Door->IsVisible() && Rung->GetCollisionEnabled()==ECollisionEnabled::QueryOnly);
+        // Check the open bore through to the aisle while both front skids cycle.
+        const FTransform HullFrame=Ship->GetActorTransform();
+        const FCollisionQueryParams Query(SCENE_QUERY_STAT(HatchClearance),true,Pilot);
+        int32 Rays=0,Blocked=0;
+        FString FirstBlocker;
+        for(int Step=0;Step<=20;++Step)
+        {
+            FSurveyFlightFixture::SetGearClearance(*Pilot,FMath::Lerp(240.,1800.,Step/20.));
+            for(int X=-88;X<=88;X+=8) for(int Z=-88;Z<=88;Z+=8)
+            {
+                if(X*X+Z*Z>88*88) continue;
+                const FVector From=HullFrame.TransformPosition(FVector(220+X,-172,9+Z));
+                const FVector To=HullFrame.TransformPosition(FVector(220+X,90,9+Z));
+                FHitResult Hit;
+                ++Rays;
+                if(World->LineTraceSingleByChannel(Hit,From,To,ECC_GameTraceChannel2,Query))
+                {
+                    if(!Blocked) FirstBlocker=GetNameSafe(Hit.GetComponent());
+                    ++Blocked;
+                }
+            }
+        }
+        AddInfo(FString::Printf(TEXT("Port doorway: %d of %d sight lines blocked across 21 gear positions"),Blocked,Rays));
+        TestEqual(FString(TEXT("Open port passage stays clear throughout gear travel. First obstruction: "))+FirstBlocker,Blocked,0);
+        for(const TCHAR* Name:{TEXT("LandingSkid1"),TEXT("LandingSkid3")})
+        {
+            const auto* Shoe=FindObjectFast<UProceduralMeshComponent>(Ship,FName(Name));
+            if(!TestNotNull(TEXT("Forward skid shoe"),Shoe)) continue;
+            // The pressure floor is at -96 cm; the keel under these shoes is below -148 cm.
+            const FBox Box=Shoe->CalcBounds(Shoe->GetRelativeTransform()).GetBox();
+            TestTrue(TEXT("Stowed shoe and ankle fit inside the belly"),Box.Min.Z>=-148. && Box.Max.Z<-96. &&
+                FMath::Max(FMath::Abs(Box.Min.Y),FMath::Abs(Box.Max.Y))<100.);
+        }
+        for(int I=0;I<6;++I)
+        {
+            const FName Name(*FString::Printf(TEXT("ForwardSkidBrace%d"),I));
+            const auto* Brace=FindObjectFast<UProceduralMeshComponent>(Ship,Name);
+            if(TestNotNull(TEXT("Forward skid brace"),Brace))
+                TestTrue(TEXT("Stowed brace stays below the cabin floor"),Brace->CalcBounds(Brace->GetRelativeTransform()).GetBox().Max.Z<-96.);
+        }
+        FHitResult SillHit;
+        TestTrue(TEXT("The lower hull encloses the stowed gear bay"),World->LineTraceSingleByChannel(SillHit,
+            HullFrame.TransformPosition({285.,-165.,-125.}),HullFrame.TransformPosition({285.,-97.,-125.}),
+            ECC_GameTraceChannel2,Query) && SillHit.GetComponent()==Hull);
+        FSurveyFlightFixture::SetGearClearance(*Pilot,0.);
+        for(double Y:{-119.,119.})
+        {
+            FHitResult Hit;
+            const FVector From=HullFrame.TransformPosition(FVector(284.5,Y,-240.));
+            const FVector To=HullFrame.TransformPosition(FVector(284.5,Y,-200.));
+            TestTrue(TEXT("Deployed forward sole meets its landing probe"),World->LineTraceSingleByChannel(Hit,From,To,ECC_GameTraceChannel2,Query) &&
+                Hit.GetActor()==Ship && Hit.GetComponent()->GetFName()==(Y<0.?TEXT("LandingSkid1"):TEXT("LandingSkid3")) &&
+                FMath::IsNearlyEqual(HullFrame.InverseTransformPosition(Hit.ImpactPoint).Z,-220.,.5));
+        }
         if(InspectHatch) Capture(TEXT("Port04_Open.png"));
         else Frame({460,-900.,190});
     });
     After(.2f,[=]{Capture(TEXT("VesselHatchOpen.png"));PC->SetViewTarget(Pilot);});
+    if(InspectHatch)
+    {
+        const FVector Eye(200.,-304.,33.),Focus(222.,-137.,-42.);
+        auto* Lens=View->GetCameraComponent();
+        auto PreviousView=MakeShared<FMinimalViewInfo>();
+        After(.1f,[=]{Lens->GetCameraView(0.f,*PreviousView);FSurveyFlightFixture::SetGearClearance(*Pilot,1800.);});
+        Take(TEXT("Port05_GearStowed.png"),Eye,(Focus-Eye).Rotation(),69.f);
+        After(.15f,[=]{
+            Lens->SetFieldOfView(PreviousView->FOV);
+            Lens->SetAspectRatio(PreviousView->AspectRatio);
+            Lens->SetConstraintAspectRatio(PreviousView->bConstrainAspectRatio);
+            FSurveyFlightFixture::SetGearClearance(*Pilot,0.);PC->SetViewTarget(Pilot);
+        });
+    }
     Walk(EKeys::D,[](FVector Eye){return Eye.Y> -28.;});
     After(.1f,[=,this]{TestTrue(TEXT("Walked aboard through port hatch"),Pilot->InCabin() && !Pilot->IsFlying());});
     Walk(EKeys::A,[](FVector Eye){return Eye.Y< -282.;});
-    After(.1f,[=,this]{TestFalse(TEXT("Walked down stairs to pad"),Pilot->InCabin());TestTrue(TEXT("Reached pad height"),Local().Z< -35.);});
+    After(.1f,[=,this]{TestFalse(TEXT("Walked down stairs to pad"),Pilot->InCabin());
+        TestTrue(FString::Printf(TEXT("Reached pad height after last tread (%s cm)"),*Local().ToString()),Local().Z< -35.);});
     Walk(EKeys::A,[](FVector Eye){return Eye.Y< -390.;});
     After(.1f,[=]{Input(EKeys::F,true);});
     After(.2f,[=]{Input(EKeys::F,false);});

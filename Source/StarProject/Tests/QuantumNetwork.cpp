@@ -18,6 +18,43 @@
 
 namespace
 {
+// Export the planet's registered targets at a common epoch, independent of the camera or current save.
+bool ExportMeridianBeacons(const TArray<FQuantumBeacon>& Beacons,const ASurveyOrbitSystem& System,
+    const ASurveyOrbitalStation& Station,const TMap<int,TObjectPtr<AMeridianCommsArray>>& Arrays,const FString& Path)
+{
+    TArray<TSharedPtr<FJsonValue>> Rows;
+    for(const auto& B:Beacons){
+        FVector Point=B.Position;
+        FString Kind=TEXT("site"),OrbitId;
+        if(B.Orbit!=INDEX_NONE){
+            const auto& O=System.Orbits()[B.Orbit];
+            if(B.Orbit==System.Meridian()){
+                Kind=TEXT("arrival");Point=System.PrimaryFix(B.Orbit,0.);
+            }else if(O.Primary==System.Meridian()){
+                OrbitId=O.Id;
+                if(auto* A=Arrays.FindRef(B.Orbit).Get()){Kind=TEXT("station");Point=A->FrameAt(0.).GetLocation();}
+                else{Kind=TEXT("om");Point=System.Position(B.Orbit,0.);}
+            }else continue;
+        }else if(B.Id==ASurveyPawn::StationBeacon){Kind=TEXT("station");Point=Station.FrameAtPhase(0.).GetLocation();}
+        else if(B.Id==ASurveyPawn::CityBeacon)Kind=TEXT("city");
+        else if(B.Source.StartsWith(TEXT("Freight/")))Kind=TEXT("freight");
+        else if(B.Source.StartsWith(TEXT("Survey/")))Kind=TEXT("survey");
+        const double XY=std::hypot(Point.X,Point.Y),Radius=Point.Size();
+        if(Point.ContainsNaN()||Radius<=0.)return false;
+        const auto Row=MakeShared<FJsonObject>();
+        Row->SetStringField(TEXT("id"),B.Source);Row->SetStringField(TEXT("name"),B.Label);Row->SetStringField(TEXT("kind"),Kind);
+        if(!OrbitId.IsEmpty())Row->SetStringField(TEXT("orbitId"),OrbitId);
+        Row->SetNumberField(TEXT("lat"),FMath::RoundToDouble(FMath::RadiansToDegrees(std::atan2(Point.Z,XY))*1.e8)/1.e8);
+        const double Lon=XY>Radius*1.e-12?FMath::RadiansToDegrees(std::atan2(Point.Y,Point.X)):0.;
+        Row->SetNumberField(TEXT("lon"),FMath::RoundToDouble(Lon*1.e8)/1.e8);
+        Row->SetNumberField(TEXT("altKm"),FMath::RoundToDouble((Radius-SurveyTerrain::MeanRadius)*10.)/1.e6);
+        Rows.Add(MakeShared<FJsonValueObject>(Row));
+    }
+    FString Json;
+    return FJsonSerializer::Serialize(Rows,TJsonWriterFactory<>::Create(&Json)) &&
+        FFileHelper::SaveStringToFile(Json,*Path,FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+}
+
 void CheckEditorBeacons(FAutomationTestBase& Test,const TArray<FQuantumBeacon>& Beacons)
 {
     TMap<FString,FVector> Fixed;
@@ -135,6 +172,10 @@ bool FQuantumNetworkTest::RunTest(const FString&)
         Sites.Remove(B.Source); Ids.Add(B.Id);
     }
     TestTrue(TEXT("No missing fixes or duplicate identities"),Sites.IsEmpty() && Ids.Num()==P->QuantumBeacons.Num());
+    FString CatalogPath;
+    if(FParse::Value(FCommandLine::Get(),TEXT("MeridianBeaconExport="),CatalogPath))
+        TestTrue(TEXT("Export registered Meridian targets at epoch zero"),P->OrbitSystem && P->OrbitalStation &&
+            ExportMeridianBeacons(P->QuantumBeacons,*P->OrbitSystem,*P->OrbitalStation,P->ArrayActors,CatalogPath));
     CheckEditorBeacons(*this,P->QuantumBeacons);
     const auto OldMarks=P->Marks;
     const int OldDestination=P->Destination;

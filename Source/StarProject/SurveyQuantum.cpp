@@ -303,6 +303,7 @@ void ASurveyPawn::StopQuantum()
 {
     if(QuantumHasControl())
     {
+        HullVelocity=FVector::ZeroVector;
         FlightSpeedMS=0.;
         VerticalSpeed=0.;
     }
@@ -432,6 +433,7 @@ bool ASurveyPawn::TickQuantum(bool Held,bool HeldLaunch,int Cycle,float Dt)
     }
     const double Fraction=DriveTime/DriveRoute.Duration;
     const FVector Velocity=(DriveRoute.Direction(Fraction)*DriveRoute.LengthCm()+Correction*(6.*Fraction*(1.-Fraction)))/DriveRoute.Duration;
+    HullVelocity=Velocity;
     const FQuat Old=Ship->GetActorQuat();
     const FQuat Frame=(FQuat::FindBetweenNormals(Old.GetForwardVector(),Velocity.GetSafeNormal())*Old).GetNormalized();
     Ship->SetActorLocationAndRotation(End,Frame);

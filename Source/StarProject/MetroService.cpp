@@ -1,4 +1,5 @@
 #include "SurveyPort.h"
+#include "MeridianTransit.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Components/TextRenderComponent.h"
@@ -35,7 +36,14 @@ void ASurveyPort::PositionMetro(FMetroService& Line,double Distance)
         const FVector A=Line.Path[I-1],D=Line.Path[I]-A;
         const double L=D.Size();
         if(Distance<=L || I==Line.Path.Num()-1){
-            Line.Vehicle->SetRelativeLocationAndRotation((A+D*FMath::Clamp(Distance/L,0.,1.))*100.,(Line.Reversed?-D:D).Rotation());
+            // Blend the tangent through each sampled bend. This keeps the
+            // walker's view continuous without changing the surveyed track.
+            const double T=FMath::Clamp(Distance/L,0.,1.);
+            const FVector Unit=D.GetSafeNormal();
+            const FVector In=I>1?(A-Line.Path[I-2]).GetSafeNormal():Unit;
+            const FVector Out=I+1<Line.Path.Num()?(Line.Path[I+1]-Line.Path[I]).GetSafeNormal():Unit;
+            const FVector Tangent=MeridianTransit::Tangent(In,Unit,Out,T);
+            Line.Vehicle->SetRelativeLocationAndRotation((A+D*T)*100.,(Line.Reversed?-Tangent:Tangent).Rotation());
             return;
         }
         Distance-=L;
@@ -54,7 +62,7 @@ FString ASurveyPort::StopTitle(const FInteriorStop& Stop)
     }
     return Stop.Label;
 }
-FString ASurveyPort::MetroBoard(int Stop,bool Passenger) const
+FString ASurveyPort::MetroBoard(int Stop,bool Passenger,bool StatusOnly) const
 {
     const auto& Station=InteriorStops[Stop];
     const auto* Line=Services.Find(Station.Network);
@@ -66,13 +74,13 @@ FString ASurveyPort::MetroBoard(int Stop,bool Passenger) const
     if(Line->Duration>0.)
         State=Line->Destination==Stop?FString::Printf(TEXT("Approaching  %ds"),Seconds):TEXT("Departed");
     else State=Line->Origin==Stop?TEXT("Ready   [T] Board"):TEXT("[T] Call train");
-    return InteriorStops[Peer].Label+TEXT("   |   ")+State;
+    return StatusOnly?State:InteriorStops[Peer].Label+TEXT("   |   ")+State;
 }
 void ASurveyPort::RefreshPlatformBoards()
 {
     for(const FBoardFace& Face:PlatformBoards){
         FString Display;
-        if(Face.Stop>=0)Display=MetroBoard(Face.Stop);
+        if(Face.Stop>=0)Display=MetroBoard(Face.Stop,false,Face.StatusOnly);
         else if(IsMoving())
             Display=(bCityBound==(Face.Stop==CivicPlatform))?
                 FString::Printf(TEXT("ARRIVING   %02d s"),FMath::CeilToInt((1.-Progress)*100.)):TEXT("TRAIN DEPARTED");
@@ -92,7 +100,16 @@ bool ASurveyPort::MetroMoving(int Stop) const
 }
 FVector ASurveyPort::MetroPassengerEye(int Stop) const
 {
-    return Services.FindChecked(InteriorStops[Stop].Network).Vehicle->GetComponentTransform().TransformPosition({0,0,187.});
+    return CoachFrame(Stop).TransformPosition({0,0,191.});
+}
+FTransform ASurveyPort::CoachFrame(int Stop) const
+{
+    return Stop==INDEX_NONE?Car->GetComponentTransform():
+        Services.FindChecked(InteriorStops[Stop].Network).Vehicle->GetComponentTransform();
+}
+double ASurveyPort::BoardingSide(int Stop) const
+{
+    return Stop==INDEX_NONE?1.:Services.FindChecked(InteriorStops[Stop].Network).PlatformSide;
 }
 int ASurveyPort::RequestMetro(int Stop)
 {

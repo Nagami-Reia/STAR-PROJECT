@@ -3,6 +3,7 @@
 #include "SurveyOrbitalStation.h"
 #include "SurveyPort.h"
 #include "SurveyTerrain.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Engine/GameViewportClient.h"
 #include "GameFramework/PlayerController.h"
 #include "Framework/Application/SlateApplication.h"
@@ -22,10 +23,12 @@ public:
     void Construct(const FArguments& Args)
     {
         Pilot=Args._Pilot;
+        const bool Aboard=Pilot->IsFlying() || Pilot->InCabin();
+        const FVector2D Shadow=Aboard?FVector2D(1,1):FVector2D::ZeroVector;
         auto Form=SNew(SVerticalBox);
-        auto Text=[&](const TCHAR* S){Form->AddSlot().AutoHeight().Padding(0,3)[SNew(STextBlock).Text(FText::FromString(S))];};
+        auto Text=[&](const TCHAR* S){Form->AddSlot().AutoHeight().Padding(0,3)[SNew(STextBlock).ShadowOffset(Shadow).Text(FText::FromString(S))];};
         Text(TEXT("FLIGHT NAVIGATION"));
-        Form->AddSlot().AutoHeight().Padding(0,4)[SNew(STextBlock).ColorAndOpacity(FLinearColor(.42,.88,1)).Text_Lambda([this]{
+        Form->AddSlot().AutoHeight().Padding(0,4)[SNew(STextBlock).ShadowOffset(Shadow).ColorAndOpacity(FLinearColor(.42,.88,1)).Text_Lambda([this]{
             return FText::FromString(TEXT("Active   ")+Pilot->TargetLabel(Pilot->VisibleDestination()));})];
         Form->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(150)[SAssignNew(List,SScrollBox)]];
         Form->AddSlot().AutoHeight().Padding(0,6)[SAssignNew(Name,SEditableTextBox).HintText(FText::FromString(TEXT("Waypoint name")))];
@@ -40,13 +43,13 @@ public:
         Coords->AddSlot().AutoWidth()[Button(TEXT("Plot"),[this]{
             Set(Pilot->EnterCoordinates(Name->GetText().ToString(),Lat->GetText().ToString(),Lon->GetText().ToString()),TEXT("Course plotted"),TEXT("Enter valid decimal degrees"));return FReply::Handled();})];
         Form->AddSlot().AutoHeight().Padding(0,6)[Coords];
-        Form->AddSlot().AutoHeight()[SAssignNew(Status,STextBlock)];
+        Form->AddSlot().AutoHeight()[SAssignNew(Status,STextBlock).ShadowOffset(Shadow)];
         Form->AddSlot().AutoHeight().Padding(0,5)[Button(TEXT("Return to view   [Esc]"),[this]{Pilot->CloseNavigation();return FReply::Handled();})];
         Form->AddSlot().AutoHeight()[Button(TEXT("Save and quit"),[this]{
             if(!Pilot->SaveAndQuit()) Status->SetText(FText::FromString(TEXT("Could not save. Game is still open.")));
             return FReply::Handled();})];
         auto FreightForm=SNew(SVerticalBox);
-        FreightForm->AddSlot().AutoHeight()[SAssignNew(FreightTitle,STextBlock).ColorAndOpacity(FLinearColor(.98,.68,.37))];
+        FreightForm->AddSlot().AutoHeight()[SAssignNew(FreightTitle,STextBlock).ShadowOffset(Shadow).ColorAndOpacity(FLinearColor(.98,.68,.37))];
         FreightForm->AddSlot().AutoHeight().Padding(0,6)[SAssignNew(Search,SEditableTextBox)
             .HintText(FText::FromString(TEXT("Find station by name or code")))
             .OnTextChanged_Lambda([this](const FText&){RefreshFreight();})];
@@ -56,8 +59,10 @@ public:
         auto Columns=SNew(SHorizontalBox);
         Columns->AddSlot().FillWidth(.9).Padding(0,0,16,0)[Form];
         Columns->AddSlot().FillWidth(1.1)[FreightForm];
+        static const FSlateRoundedBoxBrush CockpitFrame(FLinearColor::Transparent,0.f,FLinearColor(.60f,.96f,1.f,.65f),1.f);
         ChildSlot.HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(940)[SNew(SBorder)
-            .BorderBackgroundColor(FLinearColor(.035,.065,.09,.99)).Padding(18)[Columns]]];
+            .BorderImage(Aboard?&CockpitFrame:FCoreStyle::Get().GetBrush("Border"))
+            .BorderBackgroundColor(Aboard?FLinearColor::White:FLinearColor(.035,.065,.09,.99)).Padding(18)[Columns]]];
         if(Pilot->Freight && Pilot->Freight->Sites().IsValidIndex(Pilot->FreightContext))
             Region=Pilot->Freight->Sites()[Pilot->FreightContext].Region;
         RefreshFreight();

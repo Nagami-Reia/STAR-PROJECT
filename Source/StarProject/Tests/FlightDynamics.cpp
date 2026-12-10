@@ -37,6 +37,26 @@ bool FFlightDynamicsTest::RunTest(const FString&)
         for(int I=0;I<1000;++I) SurveyFlight::Thrust(V,FVector::ZeroVector,Limit,false,false,.025);
         TestTrue(TEXT("Neutral eventually arrests drift"),V.IsNearlyZero(.01));
     }
+    for(const FVector& Axis:{FVector::XAxisVector,FVector::YAxisVector,FVector::ZAxisVector}) {
+        for(double Sign:{-1.,1.}) {
+            const FVector Forward=Sign*Axis;
+            for(double Speed:{250.,4200.,25000.}) {
+                FVector Idle=Forward*Speed,Reverse=Idle,Both=Idle;
+                SurveyFlight::Thrust(Idle,FVector::ZeroVector,1000.,false,false,.002);
+                SurveyFlight::Thrust(Reverse,-Forward,1000.,false,Speed==250.,.002);
+                SurveyFlight::Thrust(Both,FVector::ZeroVector,1000.,false,false,.002,Axis);
+                TestTrue(TEXT("Active counter-thrust and opposed keys brake faster on every hull axis"),
+                    Reverse.Dot(Forward)<Idle.Dot(Forward) && Both.Dot(Forward)<Idle.Dot(Forward));
+                SurveyFlight::Thrust(Reverse,-Forward,1000.,false,Speed==250.,2.);
+                SurveyFlight::Thrust(Both,FVector::ZeroVector,1000.,false,false,2.,Axis);
+                TestTrue(TEXT("A held reversal crosses zero, two opposing keys stop at zero"),
+                    Reverse.Dot(Forward)<0. && Both.IsNearlyZero());
+            }
+        }
+    }
+    FVector Diagonal=FVector::ZeroVector;
+    SurveyFlight::Thrust(Diagonal,{1,1,1},290.,false,false,1.);
+    TestTrue(TEXT("Three simultaneous directions share the speed limit"),Diagonal.Equals(FVector(1,1,1).GetSafeNormal()*4200.,.01));
     double Rate=0.;
     const double Start=SurveyFlight::Roll(Rate,1,.1);
     TestTrue(TEXT("Roll input builds angular speed"),Rate>0. && Rate<90. && Start<9.);
@@ -119,6 +139,48 @@ bool FFlightDynamicsTest::RunTest(const FString&)
                 return false;
             }));
     }
+    auto After=[](float Time,TFunction<void()> Action){FAutomationTestFramework::Get().EnqueueLatentCommand(
+        MakeShared<FDelayedFunctionLatentCommand>(MoveTemp(Action),Time));};
+    After(.05f,[=]{FSurveyFlightFixture::AtSeat(Pilot);Key(EKeys::F,true);});
+    After(.12f,[=]{
+        Key(EKeys::F,false);
+        const FVector Up=FVector(.61,.52,-.60).GetSafeNormal();
+        const FVector Start=Up*(SurveyTerrain::MeanRadius+3.e7);
+        const FQuat Rolled=FRotationMatrix::MakeFromZX(Up,FVector::YAxisVector).ToQuat()*FQuat(FVector::XAxisVector,1.2);
+        Ship->SetActorLocationAndRotation(Start,Rolled);Pilot->SetActorLocationAndRotation(Start,Rolled);
+    });
+    const FKey Positive[]={EKeys::W,EKeys::D,EKeys::SpaceBar},Negative[]={EKeys::S,EKeys::A,EKeys::LeftControl};
+    for(int Axis=0;Axis<3;++Axis)for(int Sign:{1,-1}) {
+        auto IdleBrake=MakeShared<double>(0.);
+        const FKey Forward=Sign>0?Positive[Axis]:Negative[Axis],Back=Sign>0?Negative[Axis]:Positive[Axis];
+        for(int Trial=0;Trial<3;++Trial) {
+            FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FFunctionLatentCommand>(
+                [=,this,Phase=0,Age=0.,Before=0.]() mutable {
+                    const double Dt=World->GetDeltaSeconds();
+                    const FVector Local=Ship->GetActorQuat().UnrotateVector(FSurveyFlightFixture::Velocity(*Pilot));
+                    FVector Command=FVector::ZeroVector;Command[Axis]=Sign*4200.;
+                    if(Phase==0) {++Phase;return false;} // Let the controller process the preceding key releases.
+                    if(Phase==1) {Key(Forward,true);++Phase;return false;}
+                    if(Phase==2) {
+                        Age+=Dt;
+                        if(!Local.Equals(Command,.1) && Age<2.)return false;
+                        TestTrue(FString::Printf(TEXT("%s trial %d reaches the commanded hull axis (%s)"),
+                            *Forward.ToString(),Trial,*Local.ToString()),Local.Equals(Command,.1));
+                        Before=Sign*Local[Axis];
+                        if(Trial!=2)Key(Forward,false);
+                        if(Trial!=0)Key(Back,true);
+                        ++Phase;return false;
+                    }
+                    const double Braking=(Before-Sign*Local[Axis])/Dt;
+                    if(Trial==0)*IdleBrake=Braking;
+                    else TestTrue(Back.ToString()+(Trial==1?TEXT(" alone"):TEXT(" while the forward key stays down"))+
+                        TEXT(" beats coasting"),*IdleBrake>0. && Braking>1.5*(*IdleBrake));
+                    Key(Forward,false);Key(Back,false);
+                    return true;
+                }));
+        }
+    }
+    After(.05f,[=]{Pilot->ResetDeveloperPosition();});
     return true;
 }
 #endif

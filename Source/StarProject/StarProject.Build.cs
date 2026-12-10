@@ -6,7 +6,7 @@ public class StarProject : ModuleRules
     {
         bUseUnity = false; // Scene translation units have independent file-local names.
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-        PrivateDependencyModuleNames.AddRange(new[] { "RHI", "UMG", "RenderCore", "ImageCore", "Json" });
+        PrivateDependencyModuleNames.AddRange(new[] { "RHI", "UMG", "RenderCore", "ImageCore", "Json", "AudioMixer" });
         RuntimeDependencies.Add("$(ProjectDir)/StarChart/orbit editor/farstar-atlas.json", StagedFileType.NonUFS);
         RuntimeDependencies.Add("$(ProjectDir)/StarChart/orbit editor/index.html", StagedFileType.NonUFS);
         // The offline editor links to these project references from its notes.
