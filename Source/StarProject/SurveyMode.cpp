@@ -308,7 +308,11 @@ void ASurveyPawn::Tick(float Dt)
     if(PC->WasInputKeyJustPressed(EKeys::F8) && PC->GetHUD())PC->GetHUD()->bShowHUD=!PC->GetHUD()->bShowHUD;
     UpdateVesselMechanisms(Dt);
     if(bFirstTick){bFirstTick=false;ContinueCheckpoint();}
-    if(Freight) Freight->Stream(GetActorLocation(),ShipPosition());
+    if(Freight)
+    {
+        Freight->Stream(GetActorLocation(),ShipPosition());
+        Freight->AdvanceAirlocks(GetActorLocation(),Dt);
+    }
     const bool Controls=!NavigationPanel.IsValid();
     if(!Controls && (bFlying || bDrivingRover))return;
     if (bDrivingRover)
@@ -430,6 +434,8 @@ void ASurveyPawn::Tick(float Dt)
         TickRover(*PC, 0.f);
         return;
     }
+    const bool Vent=PC->WasInputKeyJustPressed(EKeys::G);
+    if((Use || Vent) && !UseShip && !bFlying && !bInCabin && !bRiding && Freight && Freight->UseAirlock(P,Vent))return;
     if(Use && !UseShip && UseFreightTerminal())return;
     if(Use && !UseShip && Port && !bRiding){
         const int Stop=Port->NearbyInteriorStop(GetActorLocation());
@@ -440,7 +446,7 @@ void ASurveyPawn::Tick(float Dt)
     if(PC->WasInputKeyJustPressed(EKeys::F9)){if(!ContinueCheckpoint()) Report(TEXT("No valid checkpoint"));return;}
     if(PC->WasInputKeyJustPressed(EKeys::R)) Scan();
     if(Use && !UseShip) UseSurveyDesk();
-    if (PC->WasInputKeyJustPressed(EKeys::G))
+    if (Vent)
         if (auto* Desk = NearbyDesk()) Desk->SwitchLockerValve();
     if(PC->WasInputKeyJustPressed(EKeys::M)) MarkPosition(FString::Printf(TEXT("Field mark %d"),Marks.Num()+1),GetActorLocation(),TEXT(""));
     // Flight sweeps the whole displacement. Use elapsed time so cruise speed also holds on slow frames.
@@ -1144,6 +1150,8 @@ FString ASurveyPawn::TransitHint() const
             TEXT("DISTRICT TRANSIT   |   Walk out through the open door   /   F  Depart");
     }
     if(Freight){
+        const FString Airlock=Freight->AirlockHint(P);
+        if(!Airlock.IsEmpty())return Airlock;
         const int Site=Freight->TerminalAt(P);
         if(Site!=INDEX_NONE)return Freight->Sites()[Site].Code + TEXT("   |   F  ") +
             (Freight->Sites()[Site].Hub()?TEXT("Regional dispatch"):TEXT("Assay and return manifest"));
@@ -1302,7 +1310,13 @@ void ASurveyHUD::DrawHUD()
     }
     FString Hint=Pilot->StationHint();
     if(Hint.IsEmpty()) Hint=Pilot->TransitHint();
-    if(!Hint.IsEmpty())DrawText(Hint,Cyan,28,H-105);
+    if(!Hint.IsEmpty())
+    {
+        float TextWidth=0.f,TextHeight=0.f;
+        GetTextSize(Hint,TextWidth,TextHeight);
+        DrawReadoutFrame(20,H-110,TextWidth+16.f,TextHeight+10.f);
+        DrawText(Hint,Cyan,28,H-105);
+    }
     if(Pilot->NoticeUntil>GetWorld()->GetTimeSeconds()) DrawText(Pilot->Notice,White,28,H-76);
     const FVector Local=Pilot->Ship->GetActorTransform().InverseTransformPosition(Pilot->GetActorLocation());
     FString Action;

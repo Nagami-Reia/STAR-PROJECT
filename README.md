@@ -19,7 +19,7 @@ UE 5.8.4 单机深空探索原型。主工程从轨道星图读取 Ferrum、Cind
 
 Windows 试玩包内的 `StarProject/StarChart/orbit editor` 目录同时包含编辑器和游戏使用的 JSON。将编辑器导出的星图保存为该目录下的 `farstar-atlas.json`，重新进入游戏即可读取新轨道。
 
-在[本次融合的 Windows 试玩版](Build/LocalIntegration-20261204-AtlasCivic/Windows/StarProject.exe)中，按 **N** 打开导航簿，选择目标行星的 **planetary arrival**。飞到地面以上 10 km，长按 **B** 一秒进入量子模式，对准航标完成六秒校准，再长按鼠标左键一秒起航。跨行星航段为四分钟，到达点在目标行星地面以上约 300 km。
+在[本次融合的 Windows 试玩版](Build/LocalIntegration-20261211/Windows/StarProject.exe)中，按 **N** 打开导航簿，选择目标行星的 **planetary arrival**。飞到地面以上 10 km，长按 **B** 一秒进入量子模式，对准航标完成六秒校准，再长按鼠标左键一秒起航。跨行星航段为四分钟，到达点在目标行星地面以上约 300 km。
 
 Meridian 的三台 L-44 通讯阵列分别使用 Q3、Q4、Q5，轨道距星心 2,116.64、2,346 和 2,557.7 km，倾角分别为 0°、135° 和 45°。每台高 1,860 m，宽、深各 1,125 m，航标随实体运行。六个 OM 是固定在行星相对坐标上的纯导航点。进入最外层 OM 轨道半径的 1.05 倍以内时，驾驶舱与导航簿显示当地地面和轨道航标。Meridian 当前的边界为距星心 3,150 km，深空中可选择四颗行星的主航标。主工程启动时读取 `StarChart/orbit editor/farstar-atlas.json`。
 
@@ -29,7 +29,7 @@ Meridian 的三台 L-44 通讯阵列分别使用 Q3、Q4、Q5，轨道距星心 
 
 ## Windows 试玩
 
-[本地融合试玩版](Build/LocalIntegration-20261204-AtlasCivic/Windows/StarProject.exe)包含四行星航行、通讯阵列、子午港公共建筑与车站内装、TR-06 地面载具、新驾驶台、船体镂空与凹槽、巡航与滚转惯性、弧形量子航线，以及飞行中步行出入舱。模型的[五视图对照](Saved/ArcFlight/Verification/ReferenceComparison.jpg)和[局部深度对照](Saved/ArcFlight/Verification/DepthComparison.jpg)来自原生运行画面。
+[本地融合试玩版](Build/LocalIntegration-20261211/Windows/StarProject.exe)包含四行星航行、通讯阵列、子午港公共建筑与车站内装、TR-06 地面载具、新驾驶台、船体镂空与凹槽、巡航与滚转惯性、弧形量子航线，以及飞行中步行出入舱。模型的[五视图对照](Saved/ArcFlight/Verification/ReferenceComparison.jpg)和[局部深度对照](Saved/ArcFlight/Verification/DepthComparison.jpg)来自原生运行画面。
 
 [Mission Guidance 试玩版](Playtests/MissionGuidance/README.md)包含新的任务引导界面和修复后的宇航员模型。下载 Windows 包并完整解压，再运行 `StarProject.exe`。
 

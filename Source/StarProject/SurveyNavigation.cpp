@@ -351,7 +351,11 @@ bool ASurveyPawn::ContinueCheckpoint(bool Previous)
         if(Best->PilotLanded)RestoreLegacyFreight(*Freight,PilotFix,PilotForward);
         if(Best->VesselLanded)RestoreLegacyFreight(*Freight,VesselFix,VesselForward);
     }
-    if(Freight) Freight->Stream(PilotFix.Resolve(),VesselFix.Resolve());
+    if(Freight)
+    {
+        Freight->Stream(PilotFix.Resolve(),VesselFix.Resolve());
+        if(!bFlying && !Best->InCabin) Freight->RestoreAirlock(PilotFix.Resolve());
+    }
     auto Restore=[&](const FSurveyFix& Fix,bool Landed,bool Flight){
         const FVector Point=Fix.Resolve(),Center=PlanetCenterAt(Point);
         if(Center.IsZero())return RestoreFix(GetWorld(),Fix,Landed,Flight);

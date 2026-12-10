@@ -1,8 +1,12 @@
 #include "SurveyFreight.h"
+#include "SurveySettlement.h"
+#include "SurveyTerrain.h"
+#include "EngineUtils.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SpotLightComponent.h"
+#include "Components/DecalComponent.h"
 #include "Engine/World.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
@@ -20,6 +24,16 @@ ASurveyFreight::ASurveyFreight()
     }
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Center(TEXT("/Game/Survey/Freight/Center/SM_LogisticsCenter.SM_LogisticsCenter"));
     Meshes.Add(TEXT("LogisticsCenter"),Center.Object);
+    for(const TCHAR* Name : {TEXT("Workroom"),TEXT("PodRoom"),TEXT("ControlRoom"),TEXT("PressureLeaf"),
+        TEXT("ISOBlue"),TEXT("PumpHeader"),TEXT("YardLight")})
+    {
+        ConstructorHelpers::FObjectFinder<UStaticMesh> Asset(*(FString(TEXT("/Game/Survey/Freight/SM_"))+Name));
+        Meshes.Add(Name,Asset.Object);
+    }
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Glass(TEXT("/Game/Survey/Port/M_ArcadeGlass"));
+    Finishes.Add(TEXT("Window"),Glass.Object);
+    static ConstructorHelpers::FObjectFinder<UMaterialInterface> Contact(TEXT("/Game/Survey/Freight/M_FreightContact"));
+    Finishes.Add(TEXT("Contact"),Contact.Object);
     for(const TCHAR* Name:{TEXT("Asphalt"),TEXT("Alloy"),TEXT("IceLight"),TEXT("AmberLight"),TEXT("Paint"),TEXT("ZincCladding"),TEXT("SolarRibbon"),TEXT("Bronze"),TEXT("Steel"),TEXT("Oxide")})
     {
         const FString N=Name,Prefix=N==TEXT("Oxide")?TEXT("/Game/Survey/Freight/M_"):TEXT("/Game/Survey/Port/M_");
@@ -32,6 +46,62 @@ void ASurveyFreight::Initialize()
     if(!Catalog.IsEmpty())return;
     FFreightGround Ground; Ground.Read(GetWorld());
     Catalog=FreightCatalog::Generate(FFreightSettings::Read(),Ground);
+    // Keep the existing open counter and its quest interaction accessible.
+    for(TActorIterator<ASurveySettlement> Site(GetWorld());Site;++Site)
+    {
+        const bool Quarry=Site->IsQuarry();
+        const FVector Entry=Site->GetActorTransform().TransformPosition(FVector(Quarry?-840.:1340.,-435.,22.));
+        const FQuat Facing=Site->GetActorQuat()*FRotator(0.,90.,0.).Quaternion();
+        AddInterior(INDEX_NONE,**Site,FTransform(Facing,Entry),EStationRoom::Control,
+            Quarry ? TEXT("QUARRY 04  /  CORE LAB") : TEXT("EXCHANGE  /  RECORDS"));
+    }
+}
+
+void ASurveyFreight::AddInterior(int Index, AActor& Building, const FTransform& Frame, EStationRoom Kind, const FString& Label)
+{
+    FStationRoom& Room=Interiors.FindOrAdd(Index).AddDefaulted_GetRef();
+    Room.Frame=Frame;
+    Room.Kind=Kind;
+    Room.Label=Label;
+    Room.Install(Building,Meshes.FindChecked(Room.Lining()),Meshes.FindChecked(TEXT("PressureLeaf")),
+        Meshes.FindChecked(TEXT("Cube")),Finishes.FindChecked(TEXT("Window")));
+}
+
+const TArray<FStationRoom>& ASurveyFreight::StationRooms(int Index) const
+{
+    static const TArray<FStationRoom> Empty;
+    const auto* Group=Interiors.Find(Index);
+    return Group ? *Group : Empty;
+}
+
+void ASurveyFreight::AdvanceAirlocks(FVector Eye, float Seconds)
+{
+    for(auto& Group:Interiors)
+        for(auto& Room:Group.Value) Room.Advance(Eye,Seconds);
+}
+
+bool ASurveyFreight::UseAirlock(FVector Eye, bool Vent)
+{
+    for(auto& Group:Interiors)
+        for(auto& Room:Group.Value) if(Room.Use(Eye,Vent)) return true;
+    return false;
+}
+
+void ASurveyFreight::RestoreAirlock(FVector Eye)
+{
+    for(auto& Group:Interiors)
+        for(auto& Room:Group.Value) Room.RestoreThreshold(Eye);
+}
+
+FString ASurveyFreight::AirlockHint(FVector Eye) const
+{
+    for(const auto& Group:Interiors)
+        for(const auto& Room:Group.Value)
+        {
+            const FString Hint=Room.Hint(Eye);
+            if(!Hint.IsEmpty()) return Hint;
+        }
+    return {};
 }
 int ASurveyFreight::RegionHub(int Region) const {return Catalog.IndexOfByPredicate([Region](const auto& S){return S.Hub() && S.Region==Region;});}
 int ASurveyFreight::ByCode(const FString& Code) const {return Catalog.IndexOfByPredicate([&](const auto& S){return S.Code==Code;});}
@@ -54,7 +124,7 @@ void ASurveyFreight::Stream(FVector P,FVector Vessel)
         auto Within=[&](double Range,int Tier){return Distance<Radius+Range*(Old>=Tier?1.15:1.);};
         const int Tier=Within(600.,3)?3:Within(S.Hub()?6100.:2600.,2)?2:Within(S.Hub()?23500.:9000.,1)?1:0;
         if(Tier!=Old){
-            if(AActor* A=Loaded.FindRef(I)){A->Destroy();Loaded.Remove(I);Tiers.Remove(I);LocalCollision.Remove(I);}
+            if(AActor* A=Loaded.FindRef(I)){Interiors.Remove(I);A->Destroy();Loaded.Remove(I);Tiers.Remove(I);LocalCollision.Remove(I);}
             if(Tier){Build(I,Tier);Tiers.Add(I,Tier);}
         }
         if(auto* Zones=LocalCollision.Find(I)){
@@ -66,6 +136,13 @@ void ASurveyFreight::Stream(FVector P,FVector Vessel)
             }
         }
     }
+    for(auto& Group:Interiors)
+        for(auto& Room:Group.Value)
+        {
+            const FVector Entry=Room.Frame.GetLocation();
+            const double Range=FMath::Min(FVector::DistSquared(Entry,P),FVector::DistSquared(Entry,Vessel));
+            Room.SetNear(Range<FMath::Square(Room.IsNear()?18000.:15000.));
+        }
 }
 void ASurveyFreight::Build(int Index,int Tier)
 {
@@ -112,6 +189,44 @@ void ASurveyFreight::Build(int Index,int Tier)
     auto Kit=[&](const TCHAR* Mesh,double X,double Y,double Z=0.,double Yaw=0.,FVector Scale=FVector::OneVector){
         Form(Mesh,TEXT(""),X,Y,Z,Scale,Yaw);
     };
+    // The lower corner fittings sit 2 cm above the FBX origin. Adjacent
+    // containers meet at the castings, independently of the corrugated roof.
+    const double StackHeight=Meshes.FindChecked(TEXT("ISOBox"))->GetBounds().BoxExtent.Z*.02;
+    auto Contact=[&](double X,double Y,double Along,double Across,double Yaw=0.){
+        if(Tier!=3)return;
+        const FVector Ground=S.At(X,Y),Up=Ground.GetSafeNormal();
+        auto* Stain=NewObject<UDecalComponent>(A);
+        Stain->SetupAttachment(Root);
+        Stain->SetDecalMaterial(Finishes.FindChecked(TEXT("Contact")));
+        Stain->DecalSize=FVector(65.,Across*50.,Along*50.);
+        Stain->SetFadeScreenSize(.007f);
+        Stain->RegisterComponent();
+        Stain->SetWorldLocationAndRotation(Ground,
+            FRotationMatrix::MakeFromXZ(-Up,XAxis.RotateAngleAxis(Yaw,Up)).ToQuat());
+    };
+    auto RoomAt=[&](FVector Origin,double Yaw,FVector Offset,EStationRoom Kind,const TCHAR* RoomName,FVector Scale=FVector::OneVector)
+    {
+        const FVector Up=Origin.GetSafeNormal();
+        const FQuat Q=FRotationMatrix::MakeFromZX(Up,XAxis.RotateAngleAxis(Yaw,Up)).ToQuat();
+        FVector Sill=Origin+Q.RotateVector(Offset*Scale*100.);
+        if(Kind==EStationRoom::Control)
+            Sill=Sill.GetSafeNormal()*(SurveyTerrain::GroundRadius(Sill)+23.);
+        if(Tier==3)
+            AddInterior(Index,*A,FTransform(Q,Sill,Scale),Kind,S.Code+TEXT("  /  ")+RoomName);
+        else
+        {
+            // From a distance, cover the opening with a single recessed facade.
+            const bool Large=Kind==EStationRoom::Control;
+            const FVector Size=Large?FVector(.48,6.49,5.5):FVector(.13,1.86,2.37);
+            Instance(TEXT("Cube"),TEXT("Steel"),Sill+Q.GetUpVector()*(Large?178.:116.*Scale.Z),Q,Scale*Size,false);
+        }
+    };
+    auto ServicePod=[&](double X,double Y)
+    {
+        Kit(TEXT("ServicePod"),X,Y,0.,90.);
+        Contact(X,Y,10.1,5.9,90.);
+        RoomAt(S.At(X,Y),90.,{-3.445,0.,.525},EStationRoom::Pod,TEXT("SERVICE"));
+    };
     auto StaffCabin=[&](double X,double Y,double Yaw,FVector Scale=FVector::OneVector){
         const FVector2D Along=FVector2D(1.,0.).GetRotated(Yaw),Across(-Along.Y,Along.X);
         const FVector Base=S.At(X,Y),Up=Base.GetSafeNormal();
@@ -119,6 +234,8 @@ void ASurveyFreight::Build(int Index,int Tier)
         const FVector2D Toe=Foot(-11.91,0.);
         const double Lift=FMath::Max(.035,(S.At(Toe.X,Toe.Y,.19)-Base).Dot(Up)*.01);
         Kit(TEXT("FieldCabin"),X,Y,Lift,Yaw,Scale);
+        RoomAt(S.At(X,Y,Lift),Yaw,{-5.74,0.,1.745},EStationRoom::Workroom,
+            Scale.X>1. ? TEXT("MAINTENANCE") : S.Hub()?TEXT("CREW") : TEXT("FIELD OPS"),Scale);
         if(Tier<2)return;
         // Concrete shoes support level jacks on crossfall. Set the entrance
         // from the height at the actual first tread, where the grating meets it.
@@ -130,6 +247,33 @@ void ASurveyFreight::Build(int Index,int Tier)
         for(double A:{-4.4,.15,4.4})for(double B:{-2.35,2.35})Footing(A,B,1.31,1.15);
         // FBX's lateral axis is reversed by the Unreal import.
         Footing(-4.3,-3.52,.94,1.01);
+        Contact(X,Y,16.9*Scale.X,10.*Scale.Y,Yaw);
+        const auto Landing=Foot(-8.88,0.);
+        Contact(Landing.X,Landing.Y,10.*Scale.X,5.9*Scale.Y,Yaw);
+        for(double AlongFoot:{-4.4,.15,4.4})for(double AcrossFoot:{-2.35,2.35}){
+            const auto F=Foot(AlongFoot,AcrossFoot);
+            Contact(F.X,F.Y,2.82*Scale.X,2.41*Scale.Y,Yaw);
+        }
+        if(Tier==3){
+            FRandomStream Dust(9365+Index*17+FMath::RoundToInt(X*10.));
+            for(int J=0;J<42;++J){
+                const double AlongFoot=Dust.FRandRange(-11.8f,5.89f);
+                const double Row=(AlongFoot<-5.6?1.98:3.10)+Dust.FRandRange(.0f,1.88f);
+                const auto F=Foot(AlongFoot,J%2?Row:-Row);
+                const double Size=Dust.FRandRange(.035f,.182f);
+                Form(TEXT("Talus"),TEXT(""),F.X,F.Y,-Size*.13,{Size,Size*.83,Size*.69},J*137.,false);
+            }
+        }
+    };
+    auto Downlight=[&](FVector P,FVector Aim,FLinearColor Color,float Lumens,float Radius){
+        if(Tier!=3)return;
+        auto* Light=NewObject<USpotLightComponent>(A);
+        Light->SetupAttachment(Root);Light->RegisterComponent();
+        Light->SetWorldLocationAndRotation(P,(Aim-P).Rotation());
+        Light->SetIntensityUnits(ELightUnits::Lumens);Light->SetIntensity(Lumens);
+        Light->SetLightColor(Color);Light->SetInnerConeAngle(22.f);Light->SetOuterConeAngle(45.f);
+        Light->SetAttenuationRadius(Radius*100.f);Light->SetSourceRadius(31.f);
+        Light->SetSpecularScale(.22f);Light->SetCastShadows(false);Light->MaxDrawDistance=22000.f;
     };
     auto Mast=[&](double X,double Y,double H){
         Form(TEXT("Cylinder"),TEXT("Steel"),X,Y,H*.5,{H*.058,H*.058,H});
@@ -144,7 +288,11 @@ void ASurveyFreight::Build(int Index,int Tier)
             {
                 // Warehouses and portal cranes identify the berth groups from orbit.
                 for(int Bay=-2;Bay<=2;++Bay)
+                {
                     Kit(TEXT("TransferHall"),X+Bay*78.,Y+270.,0.,90.,{1.84,1.047,1.14});
+                    RoomAt(S.At(X+Bay*78.,Y+270.),90.,{-42.42*1.84,-12.*1.047,0.},
+                        EStationRoom::Control,TEXT("RECEIVING"));
+                }
                 Kit(TEXT("Gantry"),X,Y+105.,0,0,FVector(2.4,2.4,2.1));
 
             }
@@ -153,6 +301,7 @@ void ASurveyFreight::Build(int Index,int Tier)
         // The interchange fits between the main berth and the southern cargo bank.
         const FVector2D Center=FreightCatalog::InterchangeOffset;
         Kit(TEXT("LogisticsCenter"),Center.X,Center.Y);
+        RoomAt(S.At(Center.X,Center.Y),180.,{-84.24,8.,0.},EStationRoom::Control,TEXT("LOGISTICS"));
         if(Tier==3){
             const FVector Anchor=S.At(Center.X,Center.Y);
             const FQuat Basis=FRotationMatrix::MakeFromZX(Anchor.GetSafeNormal(),XAxis).ToQuat();
@@ -171,8 +320,15 @@ void ASurveyFreight::Build(int Index,int Tier)
             }
         }
         Kit(TEXT("RefineryGate"),0.,92.,0.,90.);
+        for(double Sign:{-1.,1.})Contact(Sign*26.,77.,31.,18.);
+        RoomAt(S.At(0.,92.),90.,{-16.19,-24.,0.},EStationRoom::Control,TEXT("REFINERY"));
+        RoomAt(S.At(0.,92.),90.,{-19.55,26.30,0.},EStationRoom::Control,TEXT("SECURITY"));
         StaffCabin(53.,49.,90.);
         if(Tier>=2){
+            for(double Side:{-1.,1.}){
+                Downlight(S.At(Side*14.85,59.25,10.12),S.At(Side*10.9,63.,.2),{1.f,.86f,.70f},5700.f,19.f);
+                Downlight(S.At(Side*12.46,79.,6.29),S.At(Side*10.72,76.5,.25),{.73f,.84f,1.f},3650.f,12.f);
+            }
             Slab(TEXT("Asphalt"),0.,66.,34.,72.,.18);
             for(int Segment=0;Segment<6;++Segment){
                 const double Y=36.+Segment*12.;
@@ -204,7 +360,8 @@ void ASurveyFreight::Build(int Index,int Tier)
                     const double CX=X-180.+Stack*31.,CY=Y-80.+Lane*36.;
                     if(Tier==3){
                         for(int File=0;File<3;++File)for(int L=0;L<2+(Stack+Lane+File+S.Variant)%3;++L)
-                            Kit(TEXT("ISOBox"),CX+File*6.5,CY+(Stack%2)*2.8,.2+L*2.62);
+                            Kit((Lane+Stack*3+File+L+S.Variant)%5==0?TEXT("ISOBlue"):TEXT("ISOBox"),
+                                CX+File*6.5,CY+(Stack%2)*2.8,.16+L*StackHeight);
                     }else Form(TEXT("Cube"),TEXT("ZincCladding"),CX,CY,4.,{6.1,2.5,8.});
                 }
                 Kit(TEXT("Gantry"),X-220.,Y,0,90.,FVector(1.65));
@@ -218,12 +375,12 @@ void ASurveyFreight::Build(int Index,int Tier)
         const bool Rubble=S.Commodity.Contains(TEXT("aggregate")),Slabs=S.Commodity.Contains(TEXT("slab")) || S.Commodity.Contains(TEXT("ejecta"));
         const double CabinX=M?-15.:-7., CabinY=M?42.:31.;
         StaffCabin(CabinX,CabinY,90.);
-        Kit(TEXT("ServicePod"),CabinX+8.9,CabinY+1.2,0.,0.);
+        ServicePod(CabinX+8.9,CabinY+1.2);
         if(M){
             StaffCabin(6.,47.,180.);
-            Kit(TEXT("ServicePod"),21.,48.,0.,90.);
+            ServicePod(21.,48.);
         }
-        Mast(M?18.:13.,M?42.:29.,M?13.:8.);
+        Kit(TEXT("YardLight"),M?16.:13.,M?39.:29.,0.,90.);
         Kit(Rubble || Slabs?TEXT("Belt"):TEXT("Drill"),F-6.,-3.,0,Slabs?25.:0.);
         if(M){
             for(int I=0;I<2+S.Variant%2;++I)Kit(TEXT("Silo"),42.+I*10.,28.);
@@ -245,15 +402,15 @@ void ASurveyFreight::Build(int Index,int Tier)
             };
             const double SpineY=M?27.:16.6;
             Walkway({CabinX,CabinY-12.},{CabinX,SpineY},.19);
-            Walkway({CabinX,SpineY},{CabinX,13.},.19);
+            Walkway({CabinX,SpineY},{CabinX,M?18.:14.5},.19);
             Walkway({CabinX,SpineY},{F-8.,SpineY},.19);
             Walkway({F-8.,SpineY},{F-8.,4.},.18);
             if(M){
                 Walkway({18.,SpineY},{18.,47.},.19);
                 // The orange cabin court and the pump rows share a continuous
                 // grating loop, as seen from the air in the outpost reference.
-                Walkway({23.,SpineY},{23.,54.},.19);
-                Walkway({23.,54.},{F-8.,54.},.19);
+                Walkway({24.5,SpineY},{24.5,54.},.19);
+                Walkway({24.5,54.},{F-8.,54.},.19);
                 Walkway({F-8.,54.},{F-8.,SpineY},.19);
             }
             for(int J=0;J<(M?6:3);++J)
@@ -261,15 +418,43 @@ void ASurveyFreight::Build(int Index,int Tier)
             if(M){
                 for(int Row=0;Row<2;++Row)for(int Col=0;Col<3;++Col)
                     Kit(TEXT("Manifold"),42.+Col*8.,43.+Row*6.,0.,45.+Row*90.);
-                // A smaller armoured service apron opens off the cabin court.
-                // The registered ship berth and its approach corridor stay clear.
-                const FVector Base=S.At(-45.,49.);
-                const FQuat Slope=FRotationMatrix::MakeFromXY(S.At(-28.,49.)-S.At(-62.,49.),
-                    S.At(-45.,61.)-S.At(-45.,37.)).ToQuat();
+                Kit(TEXT("PumpHeader"),31.,34.);
+                Kit(TEXT("PumpHeader"),31.,49.,0.,180.);
+                Kit(TEXT("PumpHeader"),48.,59.,0.,180.);
+                Kit(TEXT("YardLight"),25.6,56.1,0.,-90.);
+                Kit(TEXT("YardLight"),68.2,55.8,0.,-90.);
+                // The secondary service deck, pedestrian link and cargo court
+                // sit outside the registered berth and the ship's glide corridor.
+                const FVector Base=S.At(18.,-47.);
+                const FQuat Slope=FRotationMatrix::MakeFromXY(S.At(35.,-47.)-S.At(1.,-47.),
+                    S.At(18.,-35.)-S.At(18.,-59.)).ToQuat();
                 const FVector Normal=Slope.GetUpVector();
                 Instance(TEXT("Cube"),TEXT("Asphalt"),Base+Normal*8.,Slope,{34.,24.,.16},true);
                 Instance(TEXT("BerthPanels"),NAME_None,Base+Normal*18.,Slope,{34./36.,24./26.,1.},false);
-                Walkway({-29.,SpineY},{-29.,38.},.19);
+                Walkway({18.,-18.},{18.,-35.},.16);
+                Walkway({18.,-26.},{46.,-26.},.16);
+                Walkway({46.,-26.},{46.,-7.},.16);
+                Kit(TEXT("YardLight"),41.,-34.,0.,180.);
+                Kit(TEXT("PumpHeader"),33.,-20.,0.,180.);
+                Slab(TEXT("Asphalt"),-44.,48.,38.,25.,.13);
+                Walkway({-44.,35.5},{-44.,SpineY},.16);
+                Walkway({-44.,SpineY},{CabinX,SpineY},.16);
+                for(int Row=0;Row<3;++Row)for(int File=0;File<4;++File){
+                    const double TX=-58.+File*9.,TY=39.+Row*7.3;
+                    const int Pattern=(Row*4+File+S.Variant)%5;
+                    if(Pattern==0 && Row==2)continue;
+                    Kit(Pattern==1?TEXT("ISOBlue"):TEXT("ISOBox"),TX,TY,.14);
+                    Kit(Pattern==2?TEXT("ISOBlue"):TEXT("ISOBox"),TX,TY+2.67,.14);
+                    if(Pattern>=2)Kit(Pattern==4?TEXT("ISOBox"):TEXT("ISOBlue"),TX,TY,.14+StackHeight);
+                    Contact(TX,TY+1.34,8.64,6.96);
+                }
+            }else{
+                Kit(TEXT("PumpHeader"),26.,23.,0.,180.);
+                Kit(TEXT("ISOBox"),-19.,35.7);
+                Kit(TEXT("ISOBlue"),-19.,35.7,StackHeight);
+                Kit(TEXT("ISOBox"),-26.,35.7);
+                Contact(-22.5,35.7,18.,5.25);
+                Kit(TEXT("YardLight"),-27.6,32.,0.,180.);
             }
             Slab(TEXT("Asphalt"),M?44.:30.,-3.,M?63.:29.,10.,.15);
             Slab(TEXT("Steel"),M?35.:24.,M?5.:-9.,3.8,M?49.:18.,.12);
@@ -303,8 +488,9 @@ void ASurveyFreight::Build(int Index,int Tier)
                 const double Offset=Layout==1?Row*2.:0.;
                 const double X=StoreX+Col*8.+Offset;
                 const double Y=StoreY+Row*(M?6.:4.)-(Layout==2 && Col<Columns/2?5.:0.);
-                Kit(TEXT("ISOBox"),X,Y,.16);
-                if(Layout && (Col+Row+S.Variant)%3==0)Kit(TEXT("ISOBox"),X,Y,2.78);
+                Kit((Col+2*Row+S.Variant)%4==0?TEXT("ISOBlue"):TEXT("ISOBox"),X,Y,.16);
+                if(Layout && (Col+Row+S.Variant)%3==0)Kit(TEXT("ISOBlue"),X,Y,.16+StackHeight);
+                Contact(X,Y,9.42,4.41);
             }
             for(int I=0;I<(M?14:8);++I){
                 const double Angle=I*2.399+S.Variant;

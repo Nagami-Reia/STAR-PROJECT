@@ -1,5 +1,6 @@
 """Bind freight mesh finishes and build distance LODs using the full Unreal Editor."""
 import os
+import runpy
 from pathlib import Path
 import unreal as u
 source = Path(__file__).resolve().parents[1] / "ArtSource" / "Freight"
@@ -108,18 +109,27 @@ def modulate(base,channel,amount,y,prop,multiply):
         link(scale,"",result,"B")
     link(base,channel,result,"A")
     assert edit.connect_material_property(result,"",getattr(u.MaterialProperty,"MP_"+prop))
-modulate(color,"RGB",.63,920,"BASE_COLOR",True)
-modulate(masks,"G",.28,1170,"ROUGHNESS",False)
+    return result
+paint=modulate(color,"RGB",.56,920,"BASE_COLOR",True)
+modulate(masks,"G",.24,1170,"ROUGHNESS",False)
+contact=expression(u.MaterialExpressionVertexColor,-15,731)
+coating=expression(u.MaterialExpressionMultiply,192,820)
+link(paint,"",coating,"A")
+link(contact,"",coating,"B")
+assert edit.connect_material_property(coating,"",u.MaterialProperty.MP_BASE_COLOR)
 glow=expression(u.MaterialExpressionMultiply,-250,210,prop_node("EMISSIVE_COLOR"))
-edit.connect_material_expressions(color,"RGB",glow,"A")
+link(coating,"",glow,"A")
 # SurveySystem's star is the only directional source. Match the low ambient
 # response of the civic materials while preserving contact darkening from the atlas.
 lit=expression(u.MaterialExpressionAdd,-370,515,connected(glow,u.MaterialExpressionAdd))
 ambient=expression(u.MaterialExpressionMultiply,-580,740,connected(lit,u.MaterialExpressionMultiply))
-ambient.set_editor_property("const_b",.36)
+ambient.set_editor_property("const_b",.29)
 edit.connect_material_expressions(masks,"R",ambient,"A")
 edit.connect_material_expressions(ambient,"",lit,"A")
-edit.connect_material_expressions(masks,"A",lit,"B")
+beacons=expression(u.MaterialExpressionMultiply,-590,548)
+beacons.set_editor_property("const_b",2.5)
+link(masks,"A",beacons,"A")
+link(beacons,"",lit,"B")
 edit.connect_material_expressions(lit,"",glow,"B")
 edit.connect_material_property(glow,"",u.MaterialProperty.MP_EMISSIVE_COLOR)
 finish.set_editor_property("used_with_instanced_static_meshes",True)
@@ -138,6 +148,7 @@ for path in sorted(source.glob("*.fbx")):
     options.import_materials = options.import_textures = False
     options.reset_to_fbx_on_material_conflict = True
     options.static_mesh_import_data.generate_lightmap_u_vs = False
+    options.static_mesh_import_data.vertex_color_import_option = u.VertexColorImportOption.REPLACE
     task.options = options
     tools.import_asset_tasks([task])
     mesh = u.load_asset(folder+"/"+path.stem)
@@ -166,3 +177,5 @@ for path in sorted(source.glob("*.fbx")):
     print("FREIGHT_SECTIONS",path.stem,[mesh.get_num_sections(i) for i in range(3)],mesh.get_bounds().origin)
     assert u.EditorAssetLibrary.save_loaded_asset(mesh,False)
     print("FREIGHT_MESH",path.stem,mesh.get_bounds().box_extent)
+
+runpy.run_path(str(Path(__file__).with_name("ImportFreightContact.py")))
