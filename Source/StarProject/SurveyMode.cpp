@@ -296,7 +296,11 @@ void ASurveyPawn::Tick(float Dt)
     if (!PC || !Ship) return;
     UpdateVesselMechanisms(Dt);
     if(bFirstTick){bFirstTick=false;ContinueCheckpoint();}
-    if(Freight) Freight->Stream(GetActorLocation(),ShipPosition());
+    if(Freight)
+    {
+        Freight->Stream(GetActorLocation(),ShipPosition());
+        Freight->AdvanceAirlocks(GetActorLocation(),Dt);
+    }
     if(NavigationPanel.IsValid()) return;
     if (bDrivingRover)
     {
@@ -411,6 +415,8 @@ void ASurveyPawn::Tick(float Dt)
         TickRover(*PC, 0.f);
         return;
     }
+    const bool Vent=PC->WasInputKeyJustPressed(EKeys::G);
+    if((Use || Vent) && !UseShip && !bFlying && !bRiding && Freight && Freight->UseAirlock(P,Vent))return;
     if(Use && !UseShip && UseFreightTerminal())return;
     if(Use && !UseShip && Port && !bRiding){
         const int Stop=Port->NearbyInteriorStop(GetActorLocation());
@@ -906,6 +912,8 @@ FString ASurveyPawn::TransitHint() const
         return Board.IsEmpty()?TEXT("Lift to ")+Port->Stops()[TravelTarget].Label:Board;
     }
     if(Freight){
+        const FString Airlock=Freight->AirlockHint(P);
+        if(!Airlock.IsEmpty())return Airlock;
         const int Site=Freight->TerminalAt(P);
         if(Site!=INDEX_NONE)return Freight->Sites()[Site].Code + TEXT("   |   F  ") +
             (Freight->Sites()[Site].Hub()?TEXT("Regional dispatch"):TEXT("Assay and return manifest"));
@@ -1015,7 +1023,13 @@ void ASurveyHUD::DrawHUD()
         }
     }
     const FString Hint=Pilot->TransitHint();
-    if(!Hint.IsEmpty())DrawText(Hint,Cyan,28,H-105);
+    if(!Hint.IsEmpty())
+    {
+        float TextWidth=0.f,TextHeight=0.f;
+        GetTextSize(Hint,TextWidth,TextHeight);
+        DrawRect(Shade,20,H-110,TextWidth+16.f,TextHeight+10.f);
+        DrawText(Hint,Cyan,28,H-105);
+    }
     if(Pilot->NoticeUntil>GetWorld()->GetTimeSeconds()) DrawText(Pilot->Notice,White,28,H-76);
     const FVector Local=Pilot->Ship->GetActorTransform().InverseTransformPosition(Pilot->GetActorLocation());
     FString Action;

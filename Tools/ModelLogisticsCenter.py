@@ -33,6 +33,7 @@ class Center(Kit):
         self.rings(rings,finish)
 
     def export(self):
+        self.compact()
         mesh=bpy.data.meshes.new("SM_LogisticsCenter")
         mesh.from_pydata(self.vertices,[],[a for a,b in self.faces]);mesh.update()
         uv=mesh.uv_layers.new(name="PBR atlas")
@@ -330,6 +331,8 @@ def main(k):
         p=xy(754+j*33,561)
         k.box((*p,10.55),(3.0,1.6,.72),"Machinery")
         beacon(k,p,10.99,"Worklight" if j%3==0 else "Amber")
+    # The dispatch suite faces the service yard at the eastern end of the podium.
+    k.recess((70.,4.9,-1.8),(86.,11.1,4.85))
 
 
 if __name__=="__main__":

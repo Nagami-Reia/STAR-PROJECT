@@ -4,6 +4,14 @@
 
 驾驶舱显示当前航点。长途飞行可以使用现有量子驱动，升至基准面以上 10 公里，长按 **B**，对准航标并完成 6 秒校准，再按住鼠标左键发航。驱动在目标约 15 公里外交还控制。从双列进近灯进入泊位，按 **左 Alt** 进行精细移动。降下并确认驾驶舱显示 **LANDED** 后，按 **F** 起身，在侧门开门并沿舷梯下船。在矿站终端按 **F** 查看矿种和所属货运站，选择 **Return to** 设置返航目标。**F5** 可保存当前航点、飞船与人物位置。
 
+## 步行进入地面建筑
+
+在 **R01-D1-S001** 的主泊位沿黑色格栅走向带橙色折角信标的作业舱。上坡道后靠近双开门，按 **F** 呼叫外门，等绿字 **OPEN** 再向前。走到两门之间，离开门槛后按 **F** 加压。气闸达到 75 kPa 后内门打开。工作台上方显示站号和房间用途，侧窗可以看到实际场地。
+
+返回时，在室内靠近内门按 **F**。进气闸后按 **G**，等气压降到当地室外值，外门打开后就能走出。两扇门互锁，门槛被占用时暂停关门。HUD 中的 **LOCK** 表示气闸压力。**F5** 和 **F9** 仍使用原有存档。恢复门槛上的存档时，只打开玩家所在的一侧。
+
+小站有作业舱与设备舱。中站另有第二对舱体和放大的维修舱。区域货运站的 30 座转运仓、门楼两翼和物流中心均开放入口层的值班室，另有一座独立员工舱。工业库容、筒仓和吊机没有开放为人员空间。Quarry 04 和 Geological Exchange 的任务柜台保留，旁边分别增加岩芯室与档案室。
+
 ## 目录与场地
 
 默认种子为 84127。半径 1,500 公里的主场景由连续岩质地表组成。系统将 162 个 Fibonacci 等面积球面候选点分配给六个服务区，每区保有 20 座小站、6 座中站和 1 座货运站。矿区按货运站周围方位分组，每座矿站先在所属单元内寻找已记录的岩床。重选使用固定种子与局部球冠面积采样。候选足迹检查大圆间距、32 公里都市保护圈、任务标志、岩体、坡度和各泊位进场净空。
@@ -36,9 +44,11 @@
 
 单独重建模型时，可将 `MERIDIAN_FREIGHT_MESHES` 设为以逗号分隔的网格名，供建筑建模与资产导入脚本使用。空值会重建全部网格。
 
-在 Python 环境执行 [图集烘焙脚本](../Tools/FreightFinishAtlas.py)，用 Blender 后台运行 [设备与建筑建模脚本](../Tools/ModelFreightEquipment.py)，再用完整 UE Editor 运行 [资产导入脚本](../Tools/ImportFreightEquipment.py)。十五种建筑、设备与场地板件共用颜色、法线和遮罩图集。第二套 UV 以 2.8 米为周期叠加细节，门槛、换装区和运输轮迹有各自的粗糙度与露底磨损。
+在含 NumPy 和 Pillow 的 Python 环境执行 [图集烘焙脚本](../Tools/FreightFinishAtlas.py)，用 Blender 后台运行 [设备与建筑建模脚本](../Tools/ModelFreightEquipment.py)，再用完整 UE Editor 运行 [资产导入脚本](../Tools/ImportFreightEquipment.py)。建模脚本调用 [建筑外壳](../Tools/ModelFreightArchitecture.py) 与 [室内构件](../Tools/ModelFreightRooms.py)。图集存放颜色、法线、环境光遮蔽、粗糙度、金属度与自发光。第二套 UV 以 2.8 米为周期叠加细纹。Blender 在构件接缝处烘焙顶点遮蔽。UE 导入时另建[地面磨痕投射材质](../Tools/ImportFreightContact.py)，贴合支脚及堆场下的实际地面。
 
-用 Blender 后台运行 [资产库脚本](../Tools/FreightBlenderLibrary.py)，在 `--` 后传入输出的 `.blend` 路径，可将 15 个模型和四张贴图打包为可编辑文件。
+用 Blender 后台运行 [资产库脚本](../Tools/FreightBlenderLibrary.py)，在 `--` 后传入输出的 `.blend` 路径，可将 22 个模型和四张共用贴图打包为可编辑文件。文件内组装了五个带窗户和门扇的入口。物流中心主楼使用上节的独立资产管线。
+
+在打包版运行 `StarProject.Freight.RoomAudit+StarProject.Freight.RoomCheckpoint+StarProject.Freight.RoomViews+StarProject.Freight.RoomWalk`，传入独立的 `-SurveyTestProfile=RoomCheck` 和 `-FreightEvidence="<目录>"`。逐栋检查写入 `rooms.csv`。实景镜头和步行抽验按站号定位到现场，步行测试从门外用正常按键进出，另加 `-RoomFilm` 可记录第一座作业舱的往返画面。
 
 从仓库根目录运行以下 PowerShell 命令。验收驱动使用独立测试存档。显存采样通过 DirectX 的本地显存段获取游戏进程用量。安装 nvidia-smi 的机器还会记录整卡用量。
 
