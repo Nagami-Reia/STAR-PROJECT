@@ -137,7 +137,7 @@ bool FDeliveryTerms::Valid() const
             (I > 0 && (DelayThresholds[I] <= DelayThresholds[I-1] || DelayRates[I] < DelayRates[I-1])))
             return false;
     }
-    return InRange(EarliestSeconds, AllowedSeconds) && InRange(LiabilityRate, 1.) &&
+    return InRange(Fragility, 1.) && InRange(EarliestSeconds, AllowedSeconds) && InRange(LiabilityRate, 1.) &&
         LiabilityCap >= 0 && LiabilityCap <= MaximumMoney && InRange(MarketMultiplier, 10.) &&
         (TerminalFeesCR == -1. || InRange(TerminalFeesCR, MaximumField));
 }
@@ -227,6 +227,7 @@ bool LogisticsQuotes::Build(const FJsonObject& Config, const FJsonObject& Defini
     for (const auto& Item : R.Array(*Cargo, TEXT("requiredEquipment"))) T.RequiredEquipment.Add(Item->AsString());
     for (const auto& Item : R.Array(*Cargo, TEXT("requiredLicenses"))) T.RequiredLicenses.Add(Item->AsString());
     T.CargoName = R.String(*Cargo, TEXT("name"));
+    T.Fragility = Cargo->HasField(TEXT("fragility")) ? R.Number(*Cargo, TEXT("fragility"), 0., 1.) : 0.;
     T.MassKg = T.Units * R.Number(*Cargo, TEXT("massKg"), .001, 100000.);
     T.VolumeM3 = T.Units * R.Number(*Cargo, TEXT("volumeM3"), .001, 10000.);
     T.DeclaredValue = Cents(T.Units * R.Number(*Cargo, TEXT("declaredValueCR")));

@@ -307,6 +307,7 @@ void ASurveyPawn::Tick(float Dt)
         return;
     }
     const bool AirborneAtStart = !IsShipLanded();
+    const FVector VelocityAtStart = HullVelocity;
     const EQuantumPhase PhaseAtStart = DrivePhase;
     const bool Restoring = PC->WasInputKeyJustPressed(EKeys::F9);
     bool QuantumMotion = false;
@@ -321,6 +322,9 @@ void ASurveyPawn::Tick(float Dt)
             Delivery.Observe(SimulationSeconds, RealSeconds, Operating, ManualKm, QuantumMotion, Jump,
                 Jump && DriveRoute.IsTransfer(), IsShipLanded(), DeckStatus == EDeckStatus::Landing,
                 DeckStatus == EDeckStatus::AlignGear || (AirborneAtStart && IsShipLanded()));
+            if (AirborneAtStart && !IsShipLanded() && !QuantumMotion && SimulationSeconds >= .004f)
+                Delivery.ObserveCargoAcceleration(SimulationSeconds,
+                    FVector::Dist(VelocityAtStart, HullVelocity) * .01 / SimulationSeconds);
         }
     };
     if (bDrivingRover)

@@ -266,7 +266,11 @@ private:
                 Line(FString::Printf(TEXT("At origin %d  |  Aboard %d packages  |  Delivered %d units"),
                     Waiting.Num(), Loaded.Num(), DeliveredUnits));
                 for (const auto& Package : Job.Cargo)
-                    Line(FString::Printf(TEXT("%s  |  %s  |  Condition %.0f%%"), *Package.Id, *Package.Holder, Package.Condition * 100.));
+                    Line(FString::Printf(TEXT("%s  |  %d units · %.1f kg · %.3f m3  |  %s  |  Condition %.0f%%"),
+                        *Package.Id, Package.Units, T.MassKg * Package.Units / T.Units, T.VolumeM3 * Package.Units / T.Units,
+                        *Package.Holder, Package.Condition * 100.));
+                if (!T.RequiredEquipment.IsEmpty()) Line(TEXT("Equipment: ") + FString::Join(T.RequiredEquipment, TEXT(", ")));
+                if (!T.RequiredLicenses.IsEmpty()) Line(TEXT("Licenses: ") + FString::Join(T.RequiredLicenses, TEXT(", ")));
             }
 
             auto Request = [&, Id = T.Id](const FString& Label, EFreightAction Op, TArray<FString> Ids = {})
@@ -308,6 +312,14 @@ private:
                     T.Handling - T.InsurancePremium - T.MassCost;
                 Line(FString::Printf(TEXT("Actual travel %.2f CR  |  Delay %.2f CR  |  Liability %.2f CR  |  Net %+.2f CR"),
                     Job.AllocatedCost / 100., Job.LateDeduction / 100., Job.DamageDeduction / 100., Net / 100.));
+                int64 Unallocated = 0;
+                for (const auto& Trip : State.Trips)
+                    if (Trip.DirectDebit && Trip.Departure >= Job.AcceptedAt && Trip.Arrival <= Job.ClosedAt) Unallocated += Trip.UnallocatedCost;
+                Line(FString::Printf(TEXT("Direct handling/load %.2f CR  |  Insurance %.2f CR  |  Unallocated legs during this order %.2f CR"),
+                    (T.Handling + T.MassCost) / 100., T.InsurancePremium / 100., Unallocated / 100.));
+                if (Job.WalletObserved)
+                    Line(FString::Printf(TEXT("Wallet change during this order %+.2f CR (includes other activity)"),
+                        (Job.ClosingWallet - Job.OpeningWallet) / 100.));
                 Action(TEXT("Export delivery telemetry"), [this, Id = T.Id]
                 {
                     return Pilot->Contracts().ExportTelemetry(Id).IsEmpty()

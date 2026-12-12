@@ -27,6 +27,7 @@ struct FDeliveryTerms
     UPROPERTY() double DifficultyScore = 0.;
     UPROPERTY() TArray<double> DifficultyFactors;
     UPROPERTY() FString MarketReason;
+    UPROPERTY() double Fragility = 0.;
     UPROPERTY() int32 ConfigurationVersion = 0;
     UPROPERTY() double MassKg = 0.;
     UPROPERTY() double VolumeM3 = 0.;

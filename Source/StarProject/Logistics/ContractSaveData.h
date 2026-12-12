@@ -19,6 +19,7 @@ struct FContractCargo
     UPROPERTY() FString Holder;
     UPROPERTY() int32 Units = 0;
     UPROPERTY() double Condition = 1.;
+    UPROPERTY() double AccelerationExposureSeconds = 0.;
     UPROPERTY() TArray<FDeliveryTransfer> Custody;
     UPROPERTY() TArray<FString> DamageCauses;
     UPROPERTY() TArray<double> DamageAmounts;
@@ -50,6 +51,9 @@ struct FContractInstance
     UPROPERTY() int64 AllocatedCost = 0;
     UPROPERTY() int64 PrepaidTravel = 0;
     UPROPERTY() bool PickupOnCredit = false;
+    UPROPERTY() bool WalletObserved = false;
+    UPROPERTY() int64 OpeningWallet = 0;
+    UPROPERTY() int64 ClosingWallet = 0;
     UPROPERTY() int64 LateDeduction = 0;
     UPROPERTY() int64 DamageDeduction = 0;
     UPROPERTY() int64 InsuranceCompensation = 0;

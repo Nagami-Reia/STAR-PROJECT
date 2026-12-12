@@ -175,7 +175,7 @@ bool FFreightEconomySave::Valid() const
         for (const auto& Cargo : Job.Cargo)
         {
             if (Cargo.Id.IsEmpty() || CargoOwners.Contains(Cargo.Id) || Cargo.Units < 1 ||
-                !Nonnegative(Cargo.Condition, 1.) || Cargo.Holder.IsEmpty() ||
+                !Nonnegative(Cargo.Condition, 1.) || !Nonnegative(Cargo.AccelerationExposureSeconds) || Cargo.Holder.IsEmpty() ||
                 Cargo.DamageCauses.Num() != Cargo.DamageAmounts.Num())
                 return false;
             for (double Damage : Cargo.DamageAmounts) if (!Nonnegative(Damage, 1.) || Damage == 0.) return false;
@@ -748,10 +748,9 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
         {
             const auto Cargo = Value->AsObject();
             if (!Cargo.IsValid()) continue;
-            const auto Category = String(*Cargo, TEXT("category"));
             const auto Id = String(*Cargo, TEXT("id"));
             const auto* Stock = State.Stock.Find(Node + TEXT("/") + Id);
-            if (!To.Consumption.Contains(Category) || DemandGap(Destination, Id, true) <= 0 ||
+            if (DemandGap(Destination, Id, true) <= 0 ||
                 !Stock || *Stock <= 0 ||
                 Number(*Cargo, TEXT("massKg"), 0.) > MaxKg || Number(*Cargo, TEXT("volumeM3"), 0.) > MaxM3)
                 continue;
@@ -890,6 +889,8 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
         State.Stock.Add(StockKey(T), Available - T.Units);
         Job->StockReserved = true;
         Job->AcceptedAt = State.WorldSeconds;
+        Job->WalletObserved = true;
+        Job->OpeningWallet = State.Balance;
         Job->AcceptedRealAt = State.RealPlaySeconds;
         Job->Advance(Stage::Accepted);
         Job->Advance(Stage::Reserved);
@@ -1077,6 +1078,7 @@ void FContractRuntime::Finish(FContractInstance& Job, bool Returning)
         }
         Post(T.Id + TEXT("/settlement"), LogisticsEconomy::SettlementCash(T.Reward, Job.LateDeduction, Job.DamageDeduction, Job.AllocatedCost, Job.PrepaidTravel));
     }
+    Job.ClosingWallet = State.Balance;
     if (State.Tracked == T.Id) State.Tracked.Reset();
 }
 
@@ -1197,6 +1199,36 @@ void FContractRuntime::CloseTrip(const FString& Destination)
     if (Trip.DirectDebit) Post(LegChargeKey(Trip.Id), -Trip.Cost);
     State.Trips.Add(MoveTemp(Trip));
     Trip = FTransportTrip();
+}
+
+void FContractRuntime::ObserveCargoAcceleration(double Seconds, double Acceleration)
+{
+    if (!Config.IsValid() || !Nonnegative(Seconds, .25) || !Nonnegative(Acceleration, 100000.) ||
+        State.ActiveTrip.Shares.IsEmpty()) return;
+    const auto& Risk = Section(*Config, TEXT("cargoRisk"));
+    const double Threshold = Number(Risk, TEXT("accelerationThresholdMps2"), 120.);
+    if (Seconds <= 0. || Acceleration <= Threshold || Threshold <= 0.) return;
+    const double Interval = FMath::Max(.25, Number(Risk, TEXT("doseSeconds"), 1.));
+    const double Damage = Number(Risk, TEXT("damagePerDose"), .02, 1.);
+    for (const auto& Share : State.ActiveTrip.Shares)
+    {
+        auto* Job = State.Contracts.FindByPredicate([&](const auto& Item) { return Item.Terms.Id == Share.ContractId; });
+        if (!Job || !Job->Active() || Job->Terms.Fragility <= 0.) continue;
+        for (auto& Cargo : Job->Cargo)
+        {
+            if (Cargo.Holder != Vessel || Cargo.Condition <= 0. || !Share.CargoIds.Contains(Cargo.Id)) continue;
+            Cargo.AccelerationExposureSeconds += Seconds * FMath::Min(4., Acceleration / Threshold - 1.);
+            if (Cargo.AccelerationExposureSeconds < Interval) continue;
+            const double Applied = FMath::Min(Cargo.Condition, Damage * Job->Terms.Fragility);
+            Cargo.AccelerationExposureSeconds -= Interval;
+            if (Applied <= 0.) continue;
+            Cargo.Condition -= Applied;
+            const FString Cause = TEXT("Sustained acceleration");
+            if (!Cargo.DamageCauses.IsEmpty() && Cargo.DamageCauses.Last() == Cause)
+                Cargo.DamageAmounts.Last() = FMath::Min(1., Cargo.DamageAmounts.Last() + Applied);
+            else { Cargo.DamageCauses.Add(Cause); Cargo.DamageAmounts.Add(Applied); }
+        }
+    }
 }
 
 bool FContractRuntime::RecordDamage(const FString& ContractId, const FString& CargoId, double Severity, const FString& Cause)
@@ -1349,6 +1381,7 @@ FString FContractRuntime::ExportTelemetry(const FString& Id) const
     Put(TEXT("tripCostCents"), Job->AllocatedCost); Put(TEXT("pickupFeesCents"), PickupCost(T));
     Put(TEXT("delayCents"), Job->LateDeduction); Put(TEXT("damageCents"), Job->DamageDeduction);
     Put(TEXT("insuranceCompensationCents"), Job->InsuranceCompensation);
+    if (Job->WalletObserved) Put(TEXT("walletChangeCents"), Job->ClosingWallet - Job->OpeningWallet);
     Put(TEXT("profitCents"), T.Reward - Job->AllocatedCost - PickupCost(T) - Job->LateDeduction - Job->DamageDeduction);
     TArray<TSharedPtr<FJsonValue>> Legs;
     double EmptyReturnSeconds = 0.;

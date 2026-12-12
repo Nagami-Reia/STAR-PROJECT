@@ -159,6 +159,11 @@
       }
     }
   },
+  "cargoRisk": {
+    "accelerationThresholdMps2": 120,
+    "doseSeconds": 1,
+    "damagePerDose": 0.02
+  },
   "cargoInspection": {
     "minimumCondition": 0.2
   },

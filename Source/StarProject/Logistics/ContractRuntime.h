@@ -69,6 +69,7 @@ public:
     bool Act(EFreightAction Action, const FString& Id, const FString& Node, bool Parked, const TArray<FString>& CargoIds, FString& Message);
     void Observe(double SimulationSeconds, double RealSeconds, bool Operating, double ManualKm,
         bool Quantum, bool Jump, bool Interplanetary, bool Landed = false, bool Approach = false, bool Landing = false);
+    void ObserveCargoAcceleration(double Seconds, double MetresPerSecondSquared);
     bool RecordDamage(const FString& ContractId, const FString& CargoId, double Severity, const FString& Cause);
     FString Objective() const;
     FString ExportTelemetry(const FString& Id) const;
