@@ -5,7 +5,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/HUD.h"
 #include "SurveyJournal.h"
-#include "Logistics/AsterDelivery.h"
+#include "Logistics/ContractRuntime.h"
 #include "QuantumSight.h"
 #include "SurveyFlightDynamics.h"
 #include "SurveyMode.generated.h"
@@ -77,8 +77,10 @@ public:
     int FreightContext=INDEX_NONE;
     bool SelectFreight(int Site);
     bool UseFreightTerminal();
-    const FAsterDelivery& AsterDelivery() const { return Delivery; }
-    bool ConductDeliveryHandover(FString& Message);
+    const FContractRuntime& Contracts() const { return Delivery; }
+    bool ConductDeliveryHandover(EFreightAction Action, const FString& Id, const TArray<FString>& CargoIds, FString& Message);
+    bool TrackDelivery(const FString& Id, FString& Message);
+    bool BuyFreightUpgrade(const FString& Id, FString& Message);
     void CloseNavigation();
     FString Notice;
     double NoticeUntil=0.;
@@ -130,7 +132,7 @@ private:
     bool bFirstTick=true;
     bool bCheckpointEnabled=true;
     TSharedPtr<class SWidget> NavigationPanel;
-    FAsterDelivery Delivery;
+    FContractRuntime Delivery;
     int32 DeliveryTerminalAtPilot() const;
     int TravelTarget=INDEX_NONE;
 
@@ -167,7 +169,7 @@ private:
     FVector HullVelocity=FVector::ZeroVector, SuitDrift=FVector::ZeroVector;
     double RollRate=0.;
     bool bExteriorSuit=false;
-    void CoastVessel(double Dt);
+    double CoastVessel(double Dt);
     void MoveSuit(APlayerController& PC,float Dt,float Dx,float Dy);
     FVector2D MouseCue=FVector2D::ZeroVector;
     double CalibrationTime=0., HoldLaunch=0.;

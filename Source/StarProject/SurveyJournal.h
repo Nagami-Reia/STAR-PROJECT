@@ -1,7 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/SaveGame.h"
-#include "Logistics/LogisticsSaveData.h"
+#include "Logistics/ContractSaveData.h"
 #include "SurveyJournal.generated.h"
 
 USTRUCT()
@@ -58,6 +58,7 @@ public:
     UPROPERTY() bool VesselLanded=true;
     UPROPERTY() TArray<FSurveyMark> Marks;
     UPROPERTY() int32 Destination=0;
-    UPROPERTY() FLogisticsSaveData Logistics;
+    UPROPERTY() FLogisticsSaveData Logistics; // Phase I migration source.
+    UPROPERTY() FFreightEconomySave FreightEconomy;
     bool Valid() const;
 };

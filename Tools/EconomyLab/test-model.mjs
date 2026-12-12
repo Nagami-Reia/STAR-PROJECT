@@ -15,13 +15,21 @@ const expected = [];
 const columns = ['referenceMinutes', 'referenceCostCents', 'allowedSeconds', 'pickupFeesCents', 'rewardCents',
     'alternateRewardCents', 'delayCents', 'tripCostCents', 'profitCents'];
 
-function addScenario(cfg, physicalKm, quantumEligible, flightSeconds, manualKm, elapsedSeconds, localJumps, interplanetaryJumps) {
+function addScenario(cfg, physicalKm, quantumEligible, flightSeconds, manualKm, elapsedSeconds, localJumps, interplanetaryJumps, extras = {}) {
     const { starter, pricing, cost, delay, route } = cfg;
     const cargo = cfg.cargo.find(row => row.id === starter.cargo);
     const service = cfg.services.find(row => row.id === starter.service);
     const policy = cfg.insurance.find(row => row.id === starter.insurance);
     const observed = { physicalKm, quantumEligible, calibrationSeconds: 6, flightSeconds, manualKm,
         elapsedSeconds, localJumps, interplanetaryJumps };
+    const market = extras.market ?? 1;
+    const before = extras.before ?? 0;
+    const through = extras.through ?? 1;
+    const condition = extras.condition ?? 1;
+    observed.marketMultiplier = market;
+    observed.legs = [{ flightSeconds, manualKm, localJumps, interplanetaryJumps, shareBefore: before, shareThrough: through }];
+    observed.damageCents = Math.min(Math.round(policy.capCR * 100),
+        Math.round(Math.round(cargo.declaredValueCR * starter.units * 100) * (1 - condition) * policy.liability));
     const result = preview(cfg, observed, observed);
     expected.push(columns.map(key => result[key]));
     rows.push([
@@ -33,7 +41,8 @@ function addScenario(cfg, physicalKm, quantumEligible, flightSeconds, manualKm, 
         policy.rate, cargo.declaredValueCR * starter.units,
         cfg.tierMultiplier[cargo.tier - 1], service.multiplier, pricing.labor, pricing.difficultyStep,
         cargo.tags.reduce((sum, tag) => sum + cfg.handlingPremium[tag], 0), service.deadline, elapsedSeconds,
-        pricing.alternateBaseMargin, pricing.alternateWeightRate, starter.difficulty,
+        pricing.alternateBaseMargin, pricing.alternateWeightRate, starter.difficulty, market, Number(service.id === 'Scheduled'),
+        route.windowWaitSeconds, route.windowDurationSeconds, before, through, condition, policy.liability, Math.round(policy.capCR * 100),
         flightSeconds / 60, manualKm, localJumps, interplanetaryJumps, ...delay.seconds, ...delay.rates
     ].join(' '));
 }
@@ -62,9 +71,20 @@ for (const cargo of config.cargo.filter(item => !item.requiredEquipment.length &
     edited.pricing.labor = 18.5;
     addScenario(edited, 447, true, 215.7, 42.137, 2000, 1, 1);
 }
-assert.throws(() => preview({ ...config, ship: { ...config.ship, massKg: 50 } }, sample), /capacity/);
+assert.throws(() => preview({ ...config, ship: { ...config.ship, massKg: 25 } }, sample), /capacity/);
 assert.throws(() => preview({ ...config, starter: { ...config.starter, cargo: 'MED04' } }, sample), /ordinary cargo/);
 
+for (const service of config.services) {
+    for (const insurance of config.insurance) {
+        const edited = structuredClone(config);
+        edited.starter.service = service.id;
+        edited.starter.insurance = insurance.id;
+        addScenario(edited, 447, true, 250, 22.5, 632, 1, 0,
+            { market: 1.174, before: .275, through: .649, condition: .45 });
+        addScenario(edited, 9.5, false, 130.3, 10.553, 1900, 0, 0,
+            { market: .937, before: .649, through: 1, condition: 0 });
+    }
+}
 const temp = mkdtempSync(join(tmpdir(), 'star-economy-'));
 try {
     const executable = join(temp, process.platform === 'win32' ? 'model-golden.exe' : 'model-golden');

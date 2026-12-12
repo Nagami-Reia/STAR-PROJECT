@@ -1,0 +1,193 @@
+import { preview } from './model.mjs';
+
+export const strategies = Object.freeze({
+    Beginner:              { speed: .65, capacity: .52, risk: .14, batch: false, returnRate: .52 },
+    Conservative:          { speed: .83, capacity: .70, risk: .03, batch: false, returnRate: .46 },
+    Experienced:           { speed: 1.12, capacity: .80, risk: .07, batch: false, returnRate: .35 },
+    'Profit Maximizer':    { speed: 1.20, capacity: .94, risk: .17, batch: true, returnRate: .28 },
+    'Batch Delivery':      { speed: .94, capacity: 1.0, risk: .09, batch: true, returnRate: .16 },
+    'Exploration-Oriented':{ speed: .85, capacity: .60, risk: .12, batch: false, returnRate: .38 },
+    'Random Selection':    { speed: .90, capacity: .72, risk: .10, batch: false, returnRate: .50 }
+});
+
+function rng(seed) {
+    let value = seed >>> 0;
+    return () => {
+        value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+        return value / 2 ** 32;
+    };
+}
+
+function pick(items, weight, random) {
+    let target = random() * items.reduce((sum, item) => sum + weight(item), 0);
+    for (const item of items) {
+        target -= weight(item);
+        if (target < 0) return item;
+    }
+    return items.at(-1);
+}
+
+function stats(rows, key) {
+    const groups = {};
+    for (const row of rows) {
+        const value = row[key];
+        const group = groups[value] ??= { contracts: 0, profitCents: 0 };
+        group.contracts++;
+        group.profitCents += row.profitCents;
+    }
+    return groups;
+}
+
+export function simulate(config, { seed = config.market.seed, generated = 10000, strategy = 'Experienced' } = {}) {
+    if (!Number.isInteger(generated) || generated < 10000 || generated > 100000 || !Number.isInteger(seed))
+        throw new Error('Use an integer seed and 10,000–100,000 generated contracts.');
+    const behavior = strategies[strategy];
+    if (!behavior) throw new Error('Select a valid strategy.');
+    const random = rng(seed);
+    const ship = { ...config.ship, equipment: [...config.ship.equipment], licenses: [...config.ship.licenses] };
+    const game = { ...config, ship };
+    const beginning = Math.round(config.startingBalanceCR * 100);
+    const returns = [];
+    const snapshots = [];
+    let bankruptcyCount = 0;
+    let generatedCount = 0;
+
+    // Independent careers give an empirical failure rate instead of counting
+    // negative-balance frames in one long run. Each career starts at dispatch.
+    for (let career = 0; career < 20; career++) {
+        ship.massKg = config.ship.massKg;
+        ship.volumeM3 = config.ship.volumeM3;
+        ship.equipment = [...config.ship.equipment];
+        ship.licenses = [...config.ship.licenses];
+        let balance = beginning;
+        let failed = false;
+        let ownedUpgrade = false;
+        const quota = Math.floor(generated * (career + 1) / 20) - Math.floor(generated * career / 20);
+        for (let n = 0; n < quota;) {
+            const marketSupply = .25 + .75 * random();
+            const marketDemand = .35 + .65 * random();
+            const options = [];
+            const batchSize = Math.min(7, quota - n);
+            const eligible = config.cargo.filter(cargo => cargo.massKg <= ship.massKg && cargo.volumeM3 <= ship.volumeM3 &&
+                cargo.requiredEquipment.every(value => ship.equipment.includes(value)) &&
+                cargo.requiredLicenses.every(value => ship.licenses.includes(value)));
+            if (!eligible.length) throw new Error('No cargo fits the simulated vessel and equipment.');
+            const tierCounts = new Map(eligible.map(row => [row.tier, eligible.filter(other => other.tier === row.tier).length]));
+            for (let j = 0; j < batchSize; j++, n++, generatedCount++) {
+                const cargo = pick(eligible, row => config.tierWeight[row.tier - 1] / tierCounts.get(row.tier), random);
+                const service = pick(config.services, row => row.weight, random);
+                const cap = Math.min(config.market.maxUnits, Math.floor(ship.massKg / cargo.massKg), Math.floor(ship.volumeM3 / cargo.volumeM3));
+                const units = 1 + Math.floor(random() * Math.max(1, cap));
+                const physicalKm = 8 + random() * 650;
+                const difficulty = Math.min(5, 1 + Math.floor(physicalKm / 190 + .28 * (cargo.tier - 1)));
+                const insurance = strategy === 'Conservative' ? 'Premium' : strategy === 'Profit Maximizer' ? 'Basic' : 'Standard';
+                const definition = { cargo: cargo.id, units, difficulty, service: service.id, insurance };
+                const marketMultiplier = config.pricing.marketMin + (config.pricing.marketMax - config.pricing.marketMin) *
+                    (.45 * marketDemand + .35 * (1 - marketSupply) + .2 * random());
+                const route = { physicalKm, quantumEligible: physicalKm >= 25, calibrationSeconds: 6, marketMultiplier };
+                options.push({ cargo, route, definition, quote: preview(game, route, null, definition) });
+            }
+            if (failed) continue;
+            const score = item => {
+                if (strategy === 'Exploration-Oriented') return item.route.physicalKm;
+                if (strategy === 'Conservative') return -item.definition.difficulty * 100000 + item.quote.rewardCents;
+                if (strategy === 'Beginner') return -item.definition.difficulty * 100000 - item.quote.referenceMinutes;
+                if (strategy === 'Random Selection') return 0;
+                return (item.quote.rewardCents - item.quote.referenceCostCents) / item.quote.referenceMinutes;
+            };
+            if (strategy !== 'Random Selection') options.sort((a, b) => score(b) - score(a));
+            const chosen = [];
+            let mass = 0;
+            let volume = 0;
+            let fees = 0;
+            for (const item of options) {
+                const nextMass = mass + item.cargo.massKg * item.definition.units;
+                const nextVolume = volume + item.cargo.volumeM3 * item.definition.units;
+                if (nextMass > ship.massKg * behavior.capacity || nextVolume > ship.volumeM3 * behavior.capacity ||
+                    fees + item.quote.pickupFeesCents > balance) continue;
+                chosen.push(item);
+                mass = nextMass; volume = nextVolume; fees += item.quote.pickupFeesCents;
+                if (!behavior.batch || chosen.length === 3) break;
+            }
+            if (!chosen.length) {
+                if (balance < Math.min(...options.map(item => item.quote.pickupFeesCents))) {
+                    failed = true;
+                    bankruptcyCount++;
+                }
+                continue;
+            }
+
+            // Model a shared departure followed by an incremental stop for
+            // each additional destination. Allocate the sum once by loaded
+            // chargeable weight with cumulative cent rounding.
+            const main = chosen[0];
+            const baseFlight = Math.max(.25, main.quote.referenceMinutes - config.route.handlingMinutes);
+            const operatingMinutes = baseFlight / behavior.speed * (.75 + random() * .55) + (chosen.length - 1) * 1.9;
+            const localJumps = Number(main.route.quantumEligible);
+            const manualKm = (localJumps ? config.route.quantumManualKm : main.route.physicalKm) * (1 + .25 * random()) +
+                (chosen.length - 1) * 5;
+            const emptyReturn = random() < behavior.returnRate;
+            const emptyMinutes = emptyReturn ? operatingMinutes * .65 : 0;
+            const waitingMinutes = (1 - marketSupply) * 2 + random() * 1.6;
+            const flightCost = Math.round(100 * (config.cost.base + config.cost.time * operatingMinutes +
+                config.cost.manualDistance * manualKm + config.cost.localJump * localJumps) * (emptyReturn ? 1.65 : 1));
+            const weights = chosen.map(item => Math.max(item.cargo.massKg, item.cargo.volumeM3 * config.pricing.volumeDensity) * item.definition.units);
+            const totalWeight = weights.reduce((sum, value) => sum + value, 0);
+            let weightThrough = 0;
+            let costThrough = 0;
+            let tripNet = 0;
+            for (let i = 0; i < chosen.length; i++) {
+                const item = chosen[i];
+                const { cargo, quote, definition } = item;
+                const minutes = Math.max(quote.earliestSeconds / 60, operatingMinutes + waitingMinutes +
+                    config.route.handlingMinutes + i * .7 + (random() < behavior.risk ? 2 + random() * 11 : 0));
+                const elapsedSeconds = minutes * 60;
+                const late = elapsedSeconds - quote.allowedSeconds;
+                const band = config.delay.seconds.findLastIndex(threshold => late > threshold);
+                const delayCents = band < 0 ? 0 : Math.round(quote.rewardCents * config.delay.rates[band]);
+                const policy = config.insurance.find(row => row.id === definition.insurance);
+                const severity = random() < behavior.risk * (.35 + (cargo.fragility ?? .2)) ? random() * .8 : 0;
+                const damageCents = Math.min(Math.round(policy.capCR * 100),
+                    Math.round(cargo.declaredValueCR * 100 * definition.units * severity * policy.liability));
+                weightThrough += weights[i];
+                const allocatedThrough = i === chosen.length - 1 ? flightCost : Math.round(flightCost * (weightThrough / totalWeight));
+                const share = allocatedThrough - costThrough;
+                costThrough = allocatedThrough;
+                const profitCents = quote.rewardCents - quote.pickupFeesCents - delayCents - damageCents - share;
+                tripNet += profitCents;
+                returns.push({ career, order: n, cargo: cargo.id, tier: cargo.tier, difficulty: definition.difficulty,
+                    service: definition.service, minutes, realMinutes: (minutes + emptyMinutes) * weights[i] / totalWeight,
+                    rewardCents: quote.rewardCents, profitCents, delayCents, damageCents, share,
+                    completed: delayCents < quote.rewardCents, emptyReturn, utilization: Math.max(mass / ship.massKg, volume / ship.volumeM3),
+                    supply: marketSupply, demand: marketDemand });
+            }
+            balance += tripNet;
+            if (!ownedUpgrade && balance >= beginning + 2 * config.pricesCR.ExpandedStorage * 100 &&
+                ['Profit Maximizer', 'Batch Delivery', 'Experienced'].includes(strategy)) {
+                balance -= config.pricesCR.ExpandedStorage * 100;
+                ship.massKg *= 1.25;
+                ship.volumeM3 *= 1.35;
+                ownedUpgrade = true;
+            }
+            if (balance < 0) { failed = true; bankruptcyCount++; }
+            snapshots.push({ career, order: n, balanceCents: balance, ownedUpgrade });
+        }
+    }
+
+    const profit = returns.reduce((sum, row) => sum + row.profitCents, 0);
+    const minutes = returns.reduce((sum, row) => sum + row.realMinutes, 0);
+    const length = returns.length;
+    const summary = {
+        generated: generatedCount, attempted: length,
+        completionRate: length ? returns.filter(row => row.completed).length / length : 0,
+        bankruptcyProbability: bankruptcyCount / 20,
+        profitPerRealHourCents: minutes ? Math.round(profit * 60 / minutes) : 0,
+        meanUtilization: length ? returns.reduce((sum, row) => sum + row.utilization, 0) / length : 0,
+        emptyReturnRate: length ? returns.filter(row => row.emptyReturn).length / length : 0,
+        meanSupply: length ? returns.reduce((sum, row) => sum + row.supply, 0) / length : 0,
+        meanDemand: length ? returns.reduce((sum, row) => sum + row.demand, 0) / length : 0,
+        incomeByTier: stats(returns, 'tier'),
+        incomeByDifficulty: stats(returns, 'difficulty')
+    };
+    return { seed, strategy, summary, contracts: returns, balances: snapshots };
+}

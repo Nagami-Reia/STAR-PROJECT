@@ -1,6 +1,9 @@
 # Aster Regional Supply
 
 SP-0001 is the first STAR-PROJECT delivery. The existing Meridian freight catalog supplies both endpoints.
+Phase II registers it as the introductory offer in the shared market.
+See [Logistics Architecture](LogisticsArchitecture.md) for shared trips, multiple contracts,
+market generation and checkpoint migration.
 
 | Dispatch | Delivery | Payload |
 | --- | --- | --- |
@@ -19,16 +22,16 @@ The original freight browser remains available from the terminal and navigation 
 
 ## Economics and saves
 
-[Config/LogisticsEconomy.json](../Config/LogisticsEconomy.json) holds the shared rates, 50-item catalog, balance, starter contract and provisional hold dimensions. Cargo volumes, handling characteristics, and pricing are initial estimates. The slice supports one ordinary shipment and one logical vessel hold. The capacity, service radius, terms, and initial balance come from the configuration. The starter offer has no acceptance expiry.
+[Config/LogisticsEconomy.json](../Config/LogisticsEconomy.json) holds the shared rates, 50-item catalog, balance, starter contract and provisional hold dimensions. Cargo volumes, handling characteristics, and pricing are initial estimates. This introductory contract uses ordinary cargo in the shared logical vessel hold. The capacity, service radius, terms, and initial balance come from the configuration. The starter offer has no acceptance expiry.
 
 - A reference flight estimates manual distance and time plus one local quantum leg where the existing range supports it. The quote adds a time-based margin adjusted by difficulty, cargo tier and service. Volume affects the mass-based fee when it raises chargeable weight. Declared value is used to calculate the insurance premium.
 - The accepted reward, deadline, and billing rates are stored in the contract. Reference and actual travel costs are rounded to cents at the charge boundary. Declared value is not a payout basis. Its effect on the quote comes through the insurance charge.
-- Pickup charges handling, load fees, and the insurance premium. Settlement posts the quoted reward less elapsed-time deductions and the actual trip charge. The trip charge uses observed flight time, non-quantum distance, and observed entries into quantum travel. The deadline runs on active simulation time. Navigation panels and paused gameplay suspend activity accounting, and the clock resumes from its saved value.
+- Pickup charges handling, load fees, and the insurance premium. Settlement posts the quoted reward less elapsed-time deductions and the actual trip charge. The trip charge uses observed flight time, non-quantum distance, and observed entries into quantum travel. The deadline runs on active simulation time. Opening the navigation or terminal panel stops vessel movement but advances the deadline. The deadline pauses with the game and resumes from its stored value.
 - A late delivery can still transfer the cargo. A full forfeiture posts the trip cost without awarding a successful delivery or reputation. Trip liabilities can reduce the balance below zero.
-- The two custody transfers and two ledger entries are validated on load. Repeated handover actions are rejected by the delivery state. Older journals initialize an empty logistics state. Both save generations include shipment, flight observations, and balance. Accepted checkpoints hold stable site IDs so facility streaming or position changes do not break a shipment. If a custom catalog removes either endpoint, the handover is unavailable until that endpoint is restored.
+- Each package custody chain and both starter ledger entries are validated on load. Repeated handover actions are rejected by the delivery state. Older journals initialize an empty logistics state. Both save generations include shipment, flight observations, and balance. Accepted checkpoints hold stable site IDs so facility streaming or position changes do not break a shipment. If a custom catalog removes either endpoint, the handover is unavailable until that endpoint is restored.
 - Flight, orbital motion, rail, terrain, and cargo mass physics remain separate. The pawn reads vessel and terminal observations for logistics. Plotting the destination calls the existing navigation API.
 
-This slice covers one local delivery with ordinary logical cargo. It establishes a baseline for later market, equipment, and route expansion.
+The introductory shipment establishes a reference for other local deliveries in the market.
 
 ## Calibrate the quote
 
@@ -42,7 +45,7 @@ Build and stage a Windows Development package with the repository’s UE 5.8.4 t
 $game = '.\Build\Native\Windows\StarProject.exe'
 & $game '-SurveyTestProfile=AsterDelivery' '-ExecCmds=Automation RunTests StarProject.Missions.DeliveryRoundTrip' '-TestExit=Automation Test Queue Empty' -log
 & $game '-SurveyTestProfile=AsterDelivery' '-VerifyDeliveryRestart' '-ExecCmds=Automation RunTests StarProject.Missions.DeliveryRoundTrip' '-TestExit=Automation Test Queue Empty' -log
-& $game '-ExecCmds=Automation RunTests StarProject.Logistics.AsterDelivery' '-TestExit=Automation Test Queue Empty' -log
+& $game '-ExecCmds=Automation RunTests StarProject.Logistics' '-TestExit=Automation Test Queue Empty' -log
 ```
 
 Add `-FreightFilm` and `-FreightEvidence=<directory>` to the first run for visual evidence. The offline C++/JavaScript model test and the native gameplay tests have separate responsibilities. Run `node Tools/EconomyLab/test-model.mjs` to check the pricing calculations without Unreal.

@@ -26,6 +26,7 @@
 #include "GameFramework/PlayerStart.h"
 #include "InputCoreTypes.h"
 #include "Misc/ScopeExit.h"
+#include "Misc/App.h"
 #include "ProceduralMeshComponent.h"
 
 namespace
@@ -298,32 +299,34 @@ void ASurveyPawn::Tick(float Dt)
     UpdateVesselMechanisms(Dt);
     if(bFirstTick){bFirstTick=false;ContinueCheckpoint();}
     if(Freight) Freight->Stream(GetActorLocation(),ShipPosition());
-    if(NavigationPanel.IsValid()) return;
-    const EDeliveryStage StageAtStart = Delivery.Get().Stage;
-    const bool CargoAboard = StageAtStart == EDeliveryStage::InTransit;
-    const FVector PositionAtStart = CargoAboard ? ShipPosition() : FVector::ZeroVector;
-    const bool AirborneAtStart = CargoAboard && !IsShipLanded();
+    if (IsValid(Freight) && Delivery.Get().Schema == 0) Delivery.Initialize(Freight->Sites());
+    const double RealSeconds = FApp::GetDeltaTime();
+    if (NavigationPanel.IsValid())
+    {
+        Delivery.Observe(Dt, RealSeconds, false, 0., false, false, false, IsShipLanded());
+        return;
+    }
+    const bool AirborneAtStart = !IsShipLanded();
     const EQuantumPhase PhaseAtStart = DrivePhase;
     const bool Restoring = PC->WasInputKeyJustPressed(EKeys::F9);
     bool QuantumMotion = false;
+    double ManualKm = 0.;
     const float SimulationSeconds = Dt;
     ON_SCOPE_EXIT
     {
-        if (!Restoring && StageAtStart == Delivery.Get().Stage &&
-            (StageAtStart == EDeliveryStage::Accepted || CargoAboard))
+        if (!Restoring)
         {
-            const bool FlyingCargo = CargoAboard && (AirborneAtStart || !IsShipLanded());
-            const bool Jump = CargoAboard && PhaseAtStart != EQuantumPhase::Travelling && DrivePhase == EQuantumPhase::Travelling;
-            const bool Transfer = Jump && DriveRoute.IsTransfer();
-            Delivery.Observe(SimulationSeconds, FlyingCargo ? SimulationSeconds : 0.,
-                FlyingCargo && !QuantumMotion ? FVector::Dist(PositionAtStart, ShipPosition()) * 1.e-5 : 0.,
-                Jump && !Transfer ? 1 : 0, Transfer ? 1 : 0);
+            const bool Operating = AirborneAtStart || !IsShipLanded();
+            const bool Jump = PhaseAtStart != EQuantumPhase::Travelling && DrivePhase == EQuantumPhase::Travelling;
+            Delivery.Observe(SimulationSeconds, RealSeconds, Operating, ManualKm, QuantumMotion, Jump,
+                Jump && DriveRoute.IsTransfer(), IsShipLanded(), DeckStatus == EDeckStatus::Landing,
+                DeckStatus == EDeckStatus::AlignGear || (AirborneAtStart && IsShipLanded()));
         }
     };
     if (bDrivingRover)
     {
         QuantumMotion = TickQuantum(false, false, 0, Dt);
-        if (!QuantumMotion) CoastVessel(Dt);
+        if (!QuantumMotion) ManualKm = CoastVessel(Dt);
         TickRover(*PC, Dt);
         return;
     }
@@ -360,7 +363,7 @@ void ASurveyPawn::Tick(float Dt)
     if(bFlying && InTransit) return;
     if(!bFlying)
     {
-        if(!InTransit) CoastVessel(Dt);
+        if(!InTransit) ManualKm = CoastVessel(Dt);
         const FTransform NewHull=Ship->GetActorTransform();
         if(bInCabin || (bExteriorSuit && LocalEye.SizeSquared()<FMath::Square(1800.)))
         {
@@ -572,6 +575,7 @@ void ASurveyPawn::Tick(float Dt)
         }
     }
     FlightSpeedMS=FVector::Dist(P,MoveStart)/(100.*FMath::Max(RealDt,.0001f));
+    if (bFlying) ManualKm = FlightSpeedMS * RealDt * .001;
     VerticalSpeed=((P-Center).Size()-(MoveStart-Center).Size())/(100.*FMath::Max(RealDt,.0001f));
     // Publish the same integrated body frame to both the seat and hull.
     SetActorLocationAndRotation(P,bFlying ? FlightFrame : FRotationMatrix::MakeFromZX(Radial,Heading).ToQuat());
@@ -734,9 +738,9 @@ void ASurveyPawn::UpdateViewMount()
         bFlying ? FRotator::ZeroRotator : FRotator(Pitch,0.,0.));
 }
 
-void ASurveyPawn::CoastVessel(double Dt)
+double ASurveyPawn::CoastVessel(double Dt)
 {
-    if(HullVelocity.IsNearlyZero() && FMath::IsNearlyZero(RollRate)) return;
+    if(HullVelocity.IsNearlyZero() && FMath::IsNearlyZero(RollRate)) return 0.;
     const FVector Start=ShipPosition();
     const double Limit=CruiseLimitMS(GroundClearanceAt(Start)*.01);
     const FVector Delta=SurveyFlight::Thrust(HullVelocity,FVector::ZeroVector,Limit,false,false,Dt);
@@ -756,6 +760,9 @@ void ASurveyPawn::CoastVessel(double Dt)
     }
     Ship->SetActorLocationAndRotation(End,Frame);
     if((End-Center).Size()-Ground<2200.) RefreshSkidContact();
+    // Read the solved displacement during the movement step, inside the same
+    // reference frame used by the collision sweep.
+    return FVector::Dist(Start, End) * 1.e-5;
 }
 
 void ASurveyPawn::MoveSuit(APlayerController& PC,float Dt,float Dx,float Dy)
@@ -989,7 +996,7 @@ void ASurveyHUD::DrawHUD()
             DrawText(Pilot->Notice, FLinearColor::White, 28, Canvas->ClipY - 76);
         return;
     }
-    const FString Objective = Pilot->AsterDelivery().Objective();
+    const FString Objective = Pilot->Contracts().Objective();
     if (!Objective.IsEmpty())
         DrawText(Objective, FLinearColor(.98, .68, .37), 28, Canvas->ClipY - (Pilot->IsFlying() ? 44.f : 133.f));
     if(Pilot->IsFlying())

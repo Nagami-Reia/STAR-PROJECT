@@ -15,10 +15,25 @@ Export the comparison as CSV to review repeated flights. Use recordings of
 the same contract and shipment when comparing changes to pricing parameters.
 
 The alternative weight-based quote appears as a reference only. The game and
-the flight comparisons use the time-based quote. This lab covers the Aster
-slice. It does not simulate a larger freight market or model physical damage.
+the flight comparisons use the time-based quote. Flight repricing accepts recorded contract terms beyond the Aster
+slice. Damage effects in the simulator come from its explicit risk assumptions.
 
 Run `node Tools/EconomyLab/test-model.mjs` with a C++17 compiler available as
 `c++`, or set `CXX` to a GCC- or Clang-compatible compiler. It builds the
 portable C++ model used by the game and compares quote and settlement outputs
 with the browser model for the same scenarios.
+
+## Monte Carlo experiments
+
+Choose a seed and at least 10,000 generated offers per strategy. Compare seven
+strategies in the same experiment, inspect the profit and career charts, and
+export contract rows to CSV or all results and balance histories to JSON.
+Attempts are chosen from the offer pool. An unselected offer is included in
+the generated count only. Insolvency is the fraction of 20 independent careers
+that went negative or ran out of capital for a pickup.
+
+Run `node Tools/EconomyLab/test-simulation.mjs --report` to reproduce the
+baseline summary. This is a scenario simulator with synthetic routes.
+Its economics, cargo catalog, capacities, delays and policy inputs come from
+the shared config. The results describe those assumptions, while imported
+flight records measure actual gameplay.

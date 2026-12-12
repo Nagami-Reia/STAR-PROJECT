@@ -69,6 +69,12 @@ inline Money AlternateQuote(double ReferenceCost, double ChargeableMass, double 
     return Cents(ReferenceCost + (BaseMargin + WeightRate * ChargeableMass) * Tier * Service * Market + Premium);
 }
 
+inline Money ThroughShare(Money Total, double CumulativeWeight, double TotalWeight)
+{
+    if (TotalWeight <= 0.0) return 0;
+    return static_cast<Money>(std::llround(Total * std::clamp(CumulativeWeight / TotalWeight, 0.0, 1.0)));
+}
+
 inline Money Liability(Money Value, double Condition, double Rate, Money Cap)
 {
     return std::min(Cap, static_cast<Money>(std::llround(Value * (1.0 - std::clamp(Condition, 0.0, 1.0)) * Rate)));

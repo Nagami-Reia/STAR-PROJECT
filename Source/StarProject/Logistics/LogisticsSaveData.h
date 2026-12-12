@@ -33,6 +33,13 @@ struct FDeliveryTerms
     UPROPERTY() bool QuantumEligible = false;
     UPROPERTY() double CalibrationSeconds = 0.;
     UPROPERTY() double AllowedSeconds = 0.;
+    UPROPERTY() double EarliestSeconds = 0.;
+    UPROPERTY() double LiabilityRate = 0.;
+    UPROPERTY() double MarketMultiplier = 1.;
+    UPROPERTY() double TerminalFeesCR = -1.;
+    UPROPERTY() int64 LiabilityCap = 0;
+    UPROPERTY() TArray<FString> RequiredEquipment;
+    UPROPERTY() TArray<FString> RequiredLicenses;
     UPROPERTY() int64 ReferenceCost = 0;
     UPROPERTY() int64 Reward = 0;
     UPROPERTY() int64 DeclaredValue = 0;

@@ -10,7 +10,7 @@
 <body>
   <main>
     <h1>Economy Lab</h1>
-    <p>Reprice the Aster delivery against recorded flights.</p>
+    <p>Compare freight strategies and reprice recorded flights.</p>
     <div class="inputs">
       <section>
         <h2>Economy configuration</h2>
@@ -43,6 +43,37 @@
         </table>
       </div>
       <button id="export-results" type="button">Export comparison CSV</button>
+    </section>
+    <section>
+      <h2>Monte Carlo experiments</h2>
+      <div class="inputs">
+        <label>Seed <input type="number" step="1" id="simulation-seed" value="84127"></label>
+        <label>Generated contracts per strategy <input type="number" id="simulation-count" min="10000" max="100000" step="1" value="10000"></label>
+        <label>Strategy <select id="simulation-strategy"></select></label>
+      </div>
+      <button id="simulate" type="button">Run experiment</button>
+      <button id="simulation-csv" type="button" disabled>Export simulation CSV</button>
+      <button id="simulation-json" type="button" disabled>Export simulation JSON</button>
+      <p id="simulation-status" role="status"></p>
+      <div class="table-wrap">
+        <table id="simulation-comparison" hidden>
+          <thead><tr><th>Strategy</th><th>Attempts</th><th>Completed</th><th>CR per hour</th>
+            <th>Insolvency</th><th>Utilization</th><th>Empty returns</th><th>Supply</th><th>Demand</th></tr></thead>
+          <tbody id="simulation-results"></tbody>
+        </table>
+      </div>
+      <div id="simulation-plots" hidden>
+        <label>Show charts for <select id="simulation-detail"></select></label>
+        <div class="inputs">
+          <figure><figcaption>Profit distribution by contract (CR)</figcaption>
+            <canvas id="profit-chart" width="420" height="210" aria-label="Contract profit histogram"></canvas></figure>
+          <figure><figcaption>Reward (CR) versus duration (min)</figcaption>
+            <canvas id="reward-chart" width="420" height="210" aria-label="Reward and duration scatterplot"></canvas></figure>
+          <figure><figcaption>Career balances (CR)</figcaption>
+            <canvas id="balance-chart" width="420" height="210" aria-label="Balance over orders across 20 simulated careers"></canvas></figure>
+          <figure><figcaption>Net income by tier and difficulty</figcaption><div id="income-by-group"></div></figure>
+        </div>
+      </div>
     </section>
   </main>
 </body>

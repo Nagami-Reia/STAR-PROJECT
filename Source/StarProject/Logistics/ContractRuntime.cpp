@@ -1,0 +1,1089 @@
+#include "ContractRuntime.h"
+
+#include "EconomyModel.h"
+#include "LogisticsQuotes.h"
+#include "../SurveyMode.h"
+#include "Dom/JsonObject.h"
+#include "HAL/FileManager.h"
+#include "Misc/Crc.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonSerializer.h"
+
+namespace
+{
+using Stage = EContractStage;
+constexpr int64 MoneyLimit = 1000000000000000LL;
+constexpr double ClockLimit = 1.e9;
+
+bool Nonnegative(double Value, double Maximum = ClockLimit)
+{
+    return FMath::IsFinite(Value) && Value >= 0. && Value <= Maximum;
+}
+
+bool Transition(Stage From, Stage To)
+{
+    switch (From)
+    {
+        case Stage::Generated: return To == Stage::Available;
+        case Stage::Available: return To == Stage::Accepted || To == Stage::Expired;
+        case Stage::Accepted: return To == Stage::Reserved;
+        case Stage::Reserved: return To == Stage::PickedUp || To == Stage::Cancelled;
+        case Stage::PickedUp: return To == Stage::InTransit;
+        case Stage::InTransit: return To == Stage::Delivered || To == Stage::Returning || To == Stage::Rejected;
+        case Stage::Delivered: return To == Stage::Inspected;
+        case Stage::Inspected: return To == Stage::Settled || To == Stage::Failed;
+        case Stage::Rejected: return To == Stage::Returning;
+        case Stage::Returning: return To == Stage::Cancelled;
+        default: return false;
+    }
+}
+
+FString PointId(const FString& Node, const FString& Type) { return Node + TEXT("/") + Type + TEXT("/01"); }
+FString StockKey(const FDeliveryTerms& Terms) { return Terms.Origin + TEXT("/") + Terms.CargoId; }
+
+const FJsonObject& Section(const FJsonObject& Obj, const TCHAR* Key)
+{
+    const TSharedPtr<FJsonObject>* Child = nullptr;
+    static const FJsonObject Empty;
+    return Obj.TryGetObjectField(Key, Child) && Child->IsValid() ? **Child : Empty;
+}
+
+double Number(const FJsonObject& Obj, const TCHAR* Key, double Default, double Max = 1000000.)
+{
+    double Value = 0.;
+    return Obj.TryGetNumberField(Key, Value) && Nonnegative(Value, Max) ? Value : Default;
+}
+
+FString String(const FJsonObject& Obj, const TCHAR* Key)
+{
+    FString Value;
+    Obj.TryGetStringField(Key, Value);
+    return Value;
+}
+
+const TArray<TSharedPtr<FJsonValue>>& Array(const FJsonObject& Obj, const TCHAR* Key)
+{
+    const TArray<TSharedPtr<FJsonValue>>* Items = nullptr;
+    static const TArray<TSharedPtr<FJsonValue>> Empty;
+    return Obj.TryGetArrayField(Key, Items) ? *Items : Empty;
+}
+
+TArray<FString> Strings(const FJsonObject& Obj, const TCHAR* Key)
+{
+    TArray<FString> Result;
+    for (const auto& Value : Array(Obj, Key)) Result.Add(Value->AsString());
+    return Result;
+}
+
+void Transfer(FContractCargo& Cargo, const FString& NewHolder, double Clock)
+{
+    auto& Event = Cargo.Custody.AddDefaulted_GetRef();
+    Event.PreviousHolder = Cargo.Holder;
+    Event.NewHolder = NewHolder;
+    Event.ElapsedSeconds = Clock;
+    Cargo.Holder = NewHolder;
+}
+
+int32 UnitsAt(const FContractInstance& Contract, const FString& Holder)
+{
+    int32 Count = 0;
+    for (const auto& Cargo : Contract.Cargo)
+        if (Cargo.Holder == Holder) Count += Cargo.Units;
+    return Count;
+}
+
+int64 PickupCost(const FDeliveryTerms& Terms) { return Terms.Handling + Terms.InsurancePremium + Terms.MassCost; }
+
+int32 WeightedIndex(FRandomStream& Random, const TArray<double>& Choices)
+{
+    double Total = 0.;
+    for (double Weight : Choices) Total += Weight;
+    if (Total <= 0.) return INDEX_NONE;
+    double Pick = Random.FRand() * Total;
+    for (int32 I = 0; I < Choices.Num(); ++I)
+    {
+        Pick -= Choices[I];
+        if (Pick < 0.) return I;
+    }
+    return INDEX_NONE;
+}
+
+int64 OperatingCost(const FTransportTrip& Trip)
+{
+    using namespace LogisticsEconomy;
+    return Cents(TripCost({Trip.BaseRate, Trip.TimeRate, Trip.DistanceRate, Trip.LocalRate, Trip.InterplanetaryRate, 0.},
+        {Trip.OperatingSeconds / 60., Trip.ManualKm, Trip.LocalJumps, Trip.InterplanetaryJumps}));
+}
+}
+
+bool FContractInstance::Active() const
+{
+    return Stage() == EContractStage::Reserved || Stage() == EContractStage::InTransit || Stage() == EContractStage::Returning;
+}
+
+bool FContractInstance::Advance(EContractStage Next)
+{
+    if (!Transition(Stage(), Next)) return false;
+    if (History.IsEmpty()) History.Add(EContractStage::Generated);
+    History.Add(Next);
+    return true;
+}
+
+bool FFreightEconomySave::Valid() const
+{
+    if (Schema == 0) return Contracts.IsEmpty() && Ledger.IsEmpty() && ActiveTrip.Id == 0 && Trips.IsEmpty();
+    if (Schema != 2 || OpeningBalance < 0 || OpeningBalance > MoneyLimit || Balance < -MoneyLimit || Balance > MoneyLimit ||
+        !Nonnegative(WorldSeconds) || !Nonnegative(RealPlaySeconds) || StockEpoch < 0 ||
+        Deliveries < 0 || Reputation < 0) return false;
+
+    TSet<FString> ContractIds;
+    TMap<FString, FString> CargoOwners;
+    TMap<FString, int64> ExpectedLedger;
+    int64 Successes = 0;
+    int64 EarnedReputation = 0;
+    for (const auto& Job : Contracts)
+    {
+        const auto& T = Job.Terms;
+        if (!T.Valid() || ContractIds.Contains(T.Id) || Job.History.Num() < 2 || Job.History[0] != Stage::Generated ||
+            !Nonnegative(Job.OfferedUntil) || !Nonnegative(Job.AcceptedAt, WorldSeconds) || !Nonnegative(Job.ClosedAt, WorldSeconds) ||
+            !Nonnegative(Job.AcceptedRealAt, RealPlaySeconds) || !Nonnegative(Job.RealPlaySeconds, RealPlaySeconds) ||
+            !Nonnegative(Job.OperatingSeconds) || !Nonnegative(Job.QuantumSeconds, Job.OperatingSeconds) ||
+            !Nonnegative(Job.ApproachSeconds, Job.OperatingSeconds) || !Nonnegative(Job.LandingSeconds, Job.OperatingSeconds) ||
+            !Nonnegative(Job.ManualKm) || Job.LocalJumps < 0 || Job.InterplanetaryJumps < 0 ||
+            Job.AllocatedCost < 0 || Job.AllocatedCost > MoneyLimit || Job.LateDeduction < 0 || Job.LateDeduction > T.Reward ||
+            Job.DamageDeduction < 0 || Job.DamageDeduction > T.LiabilityCap ||
+            Job.InsuranceCompensation < 0 || Job.InsuranceCompensation > T.DeclaredValue)
+            return false;
+        ContractIds.Add(T.Id);
+        for (int32 I = 1; I < Job.History.Num(); ++I)
+            if (!Transition(Job.History[I-1], Job.History[I])) return false;
+        int64 TotalUnits = 0;
+        const FString Pickup = PointId(T.Origin, TEXT("PICKUP"));
+        const FString Delivery = PointId(T.Destination, TEXT("DELIVERY"));
+        for (const auto& Cargo : Job.Cargo)
+        {
+            if (Cargo.Id.IsEmpty() || CargoOwners.Contains(Cargo.Id) || Cargo.Units < 1 ||
+                !Nonnegative(Cargo.Condition, 1.) || Cargo.Holder.IsEmpty() ||
+                Cargo.DamageCauses.Num() != Cargo.DamageAmounts.Num())
+                return false;
+            for (double Damage : Cargo.DamageAmounts) if (!Nonnegative(Damage, 1.) || Damage == 0.) return false;
+            CargoOwners.Add(Cargo.Id, T.Id);
+            TotalUnits += Cargo.Units;
+            FString Holder = Pickup;
+            double Since = 0.;
+            for (const auto& Event : Cargo.Custody)
+            {
+                if (Event.PreviousHolder != Holder || Event.NewHolder.IsEmpty() || Event.NewHolder == Holder ||
+                    !Nonnegative(Event.ElapsedSeconds, WorldSeconds) || Event.ElapsedSeconds < Since)
+                    return false;
+                Holder = Event.NewHolder;
+                Since = Event.ElapsedSeconds;
+            }
+            if (Cargo.Holder != Holder) return false;
+            if ((Job.Stage() == Stage::Settled || Job.Stage() == Stage::Failed) && Holder != Delivery) return false;
+            if (Job.Stage() == Stage::Reserved && Holder != Pickup) return false;
+            if (Job.Stage() == Stage::Cancelled && Holder != Pickup && Holder != Delivery) return false;
+        }
+        if (TotalUnits != ((Job.Stage() == Stage::Available || Job.Stage() == Stage::Expired) ? 0 : T.Units)) return false;
+        if (Job.StockReserved && (!Job.Active() || !Stock.Contains(StockKey(T)))) return false;
+        if (Job.PickupPaid) ExpectedLedger.Add(T.Id + TEXT("/pickup"), -PickupCost(T));
+        if (Job.Stage() == Stage::Settled || Job.Stage() == Stage::Failed)
+        {
+            if (!Job.PickupPaid) return false;
+            ExpectedLedger.Add(T.Id + TEXT("/settlement"), T.Reward - Job.LateDeduction - Job.DamageDeduction - Job.AllocatedCost);
+            if (Job.Stage() == Stage::Settled)
+            {
+                ++Successes;
+                EarnedReputation += T.DeliveryReputation;
+            }
+        }
+        if (Job.Stage() == Stage::Cancelled && Job.PickupPaid) ExpectedLedger.Add(T.Id + TEXT("/return"), -Job.AllocatedCost - Job.DamageDeduction);
+    }
+    for (const auto& Purchase : Purchases)
+    {
+        if (Purchase.Key.IsEmpty() || Purchase.Value <= 0 || Purchase.Value > MoneyLimit) return false;
+        ExpectedLedger.Add(TEXT("upgrade/") + Purchase.Key, -Purchase.Value);
+    }
+    if (Successes != Deliveries || EarnedReputation != Reputation || (!Tracked.IsEmpty() && !ContractIds.Contains(Tracked)) ||
+        ExpectedLedger.Num() != Ledger.Num()) return false;
+    int64 Running = OpeningBalance;
+    for (const auto& Entry : Ledger)
+    {
+        const int64* Expected = ExpectedLedger.Find(Entry.Key);
+        if (!Expected || *Expected != Entry.Amount || Entry.Amount < -MoneyLimit || Entry.Amount > MoneyLimit) return false;
+        Running += Entry.Amount;
+        if (Running < -MoneyLimit || Running > MoneyLimit || Running != Entry.BalanceAfter) return false;
+        ExpectedLedger.Remove(Entry.Key);
+    }
+    if (Running != Balance) return false;
+    for (const auto& Entry : Stock) if (Entry.Value < 0) return false;
+    for (const auto& Entry : GeneratedEpochs) if (Entry.Value < 0 || Entry.Value > StockEpoch) return false;
+
+    TSet<int32> TripIds;
+    TMap<FString, int64> Allocations;
+    auto CheckTrip = [&](const FTransportTrip& Trip, bool Closed)
+    {
+        if (Trip.Id <= 0 || TripIds.Contains(Trip.Id) || Trip.Vehicle.IsEmpty() ||
+            !Nonnegative(Trip.Departure, WorldSeconds) || !Nonnegative(Trip.Arrival, WorldSeconds) ||
+            (Closed && Trip.Arrival < Trip.Departure) || !Nonnegative(Trip.OperatingSeconds) ||
+            !Nonnegative(Trip.QuantumSeconds, Trip.OperatingSeconds) ||
+            !Nonnegative(Trip.ApproachSeconds, Trip.OperatingSeconds) || !Nonnegative(Trip.LandingSeconds, Trip.OperatingSeconds) ||
+            !Nonnegative(Trip.ManualKm) ||
+            Trip.LocalJumps < 0 || Trip.InterplanetaryJumps < 0 ||
+            !Nonnegative(Trip.BaseRate, 100000.) || !Nonnegative(Trip.TimeRate, 100000.) ||
+            !Nonnegative(Trip.DistanceRate, 100000.) || !Nonnegative(Trip.LocalRate, 100000.) ||
+            !Nonnegative(Trip.InterplanetaryRate, 100000.)) return false;
+        TripIds.Add(Trip.Id);
+        if (Closed ? (Trip.Cost < 0 || Trip.Cost > MoneyLimit || Trip.Cost != OperatingCost(Trip)) : Trip.Cost != 0)
+            return false;
+        int64 Sum = 0;
+        TSet<FString> ThisTrip;
+        for (const auto& Share : Trip.Shares)
+        {
+            if (!ContractIds.Contains(Share.ContractId) || ThisTrip.Contains(Share.ContractId) || Share.Weight <= 0. ||
+                !Nonnegative(Share.Weight) || Share.CargoIds.IsEmpty() || Share.Cents < 0 || Share.Cents > Trip.Cost)
+                return false;
+            ThisTrip.Add(Share.ContractId);
+            TSet<FString> PackageIds;
+            for (const FString& Id : Share.CargoIds)
+            {
+                if (CargoOwners.FindRef(Id) != Share.ContractId || PackageIds.Contains(Id)) return false;
+                PackageIds.Add(Id);
+            }
+            if (Share.Cents > Trip.Cost - Sum) return false;
+            Sum += Share.Cents;
+            int64& Allocation = Allocations.FindOrAdd(Share.ContractId);
+            if (Share.Cents > MoneyLimit - Allocation) return false;
+            Allocation += Share.Cents;
+        }
+        return Trip.Shares.IsEmpty() || Sum == Trip.Cost;
+    };
+    for (const auto& Trip : Trips) if (!CheckTrip(Trip, true)) return false;
+    if (ActiveTrip.Id != 0 && !CheckTrip(ActiveTrip, false)) return false;
+    for (const auto& Job : Contracts)
+        if (!Job.Legacy && Job.AllocatedCost != Allocations.FindRef(Job.Terms.Id)) return false;
+    return true;
+}
+
+bool FContractRuntime::Initialize(const TArray<FFreightSite>& Sites)
+{
+    return Config.IsValid() ? true : Initialize(Sites, LogisticsQuotes::Load());
+}
+
+bool FContractRuntime::Initialize(const TArray<FFreightSite>& Sites, TSharedPtr<FJsonObject> Settings)
+{
+    if (!Settings.IsValid() || Sites.IsEmpty()) return false;
+    const auto& Ship = Section(*Settings, TEXT("ship"));
+    Vessel = String(Ship, TEXT("id"));
+    MaxKg = Number(Ship, TEXT("massKg"), 0., 100000.);
+    MaxM3 = Number(Ship, TEXT("volumeM3"), 0., 10000.);
+    ServiceRadius = Number(Ship, TEXT("serviceRadiusKm"), 0., 50.);
+    if (Vessel.IsEmpty() || MaxKg <= 0. || MaxM3 <= 0. || ServiceRadius <= 0.) return false;
+    Config = MoveTemp(Settings);
+    UpdateShipConfiguration();
+    Network.Reset();
+    PointsById.Reset();
+    for (const auto& Site : Sites)
+    {
+        if (Site.Code.IsEmpty() || Network.Contains(Site.Code)) continue;
+        auto& Node = Network.Add(Site.Code);
+        Node.Id = Site.Code;
+        Node.NavigationTargetId = TEXT("Freight/") + Site.Code;
+        Node.ReferenceFrameId = Node.NavigationTargetId;
+        Node.Type = Site.Scale;
+        Node.Region = Site.Region;
+        Node.Up = Site.Up;
+        const auto& Profiles = Section(*Config, TEXT("nodeProfiles"));
+        const auto& Profile = Section(Profiles, Site.Hub() ? TEXT("Hub") :
+            Site.Scale == EFreightScale::Medium ? TEXT("Medium") : TEXT("Small"));
+        Node.Production = Strings(Profile, TEXT("production"));
+        Node.Consumption = Strings(Profile, TEXT("consumption"));
+        Node.Services = Strings(Profile, TEXT("services"));
+        for (const TCHAR* Type : {TEXT("DISPATCH"), TEXT("PICKUP"), TEXT("LOADING"), TEXT("DELIVERY"), TEXT("INSPECTION"),
+                                 TEXT("STORAGE"), TEXT("SERVICE"), TEXT("TRANSFER"), TEXT("CHECKPOINT")})
+        {
+            auto& Point = PointsById.Add(PointId(Site.Code, Type));
+            Point.Id = PointId(Site.Code, Type);
+            Point.NodeId = Site.Code;
+            Point.Type = Type;
+            Point.ReferenceFrameId = Node.ReferenceFrameId;
+            Point.LocalTransform = FTransform(Site.Frame.InverseTransformPosition(Site.Desk()));
+            Node.InteractionPointIds.Add(Point.Id);
+        }
+    }
+    if (State.Schema == 0)
+    {
+        State.Schema = 2;
+        State.OpeningBalance = State.Balance = LogisticsEconomy::Cents(Number(*Config, TEXT("startingBalanceCR"), 0.));
+        State.MarketSeed = static_cast<int32>(Number(Section(*Config, TEXT("market")), TEXT("seed"), 84127., MAX_int32));
+    }
+    if (State.MarketSeed == 0)
+        State.MarketSeed = static_cast<int32>(Number(Section(*Config, TEXT("market")), TEXT("seed"), 84127., MAX_int32));
+    ImportStarter();
+    return !Network.IsEmpty();
+}
+
+const FContractInstance* FContractRuntime::Find(const FString& Id) const
+{
+    return State.Contracts.FindByPredicate([&](const auto& Job) { return Job.Terms.Id == Id; });
+}
+
+bool FContractRuntime::ImportStarter()
+{
+    const auto& D = Section(*Config, TEXT("starter"));
+    const FString Id = String(D, TEXT("id"));
+    if (Find(Id)) return true;
+    const auto* From = Network.Find(String(D, TEXT("origin")));
+    const auto* To = Network.Find(String(D, TEXT("destination")));
+    if (!From || !To) return false;
+    FContractInstance Job;
+    const double Km = FreightCatalog::DistanceKm(From->Up, To->Up);
+    if (!LogisticsQuotes::Build(*Config, D, Km, Km >= ASurveyPawn::QuantumMinRangeKm, 1., Job.Terms)) return false;
+    Job.Advance(Stage::Available);
+    State.Contracts.Add(MoveTemp(Job));
+    return true;
+}
+
+bool FContractRuntime::Eligible(const FDeliveryTerms& Terms) const
+{
+    for (const FString& Requirement : Terms.RequiredEquipment) if (!Equipment.Contains(Requirement)) return false;
+    for (const FString& Requirement : Terms.RequiredLicenses) if (!Licenses.Contains(Requirement)) return false;
+    return true;
+}
+
+void FContractRuntime::Restore(const FFreightEconomySave& Saved, const FLogisticsSaveData& Legacy)
+{
+    State = Saved;
+    if (State.Schema == 0 && Legacy.Schema == 1 && Legacy.Stage != EDeliveryStage::Available)
+    {
+        State.Schema = 2;
+        State.OpeningBalance = Legacy.OpeningBalance;
+        State.Balance = Legacy.Balance;
+        State.Deliveries = Legacy.Deliveries;
+        State.Reputation = Legacy.Reputation;
+        State.WorldSeconds = Legacy.ElapsedSeconds;
+        State.Ledger = Legacy.Ledger;
+        auto& Job = State.Contracts.AddDefaulted_GetRef();
+        Job.Terms = Legacy.Terms;
+        Job.Legacy = true;
+        Job.PartialDelivery = false;
+        for (Stage Next : {Stage::Available, Stage::Accepted, Stage::Reserved}) Job.Advance(Next);
+        auto& Package = Job.Cargo.AddDefaulted_GetRef();
+        Package.Id = Job.Terms.Id + TEXT("/CARGO/01");
+        Package.Holder = PointId(Job.Terms.Origin, TEXT("PICKUP"));
+        Package.Units = Job.Terms.Units;
+        if (Legacy.Stage != EDeliveryStage::Accepted)
+        {
+            Package.Holder = Legacy.CargoHolder;
+            Package.Custody = Legacy.Transfers;
+            Job.FirstPickupAt = Job.LastPickupAt = Legacy.Transfers[0].ElapsedSeconds;
+            Job.PickupPaid = true;
+            Job.Advance(Stage::PickedUp);
+            Job.Advance(Stage::InTransit);
+            Job.OperatingSeconds = Legacy.FlightSeconds;
+            Job.ManualKm = Legacy.ManualKm;
+            Job.LocalJumps = Legacy.LocalJumps;
+            Job.InterplanetaryJumps = Legacy.InterplanetaryJumps;
+            if (Legacy.Stage == EDeliveryStage::Settled)
+            {
+                Job.LastHandoverAt = Job.ClosedAt = Legacy.ElapsedSeconds;
+                Job.AllocatedCost = Legacy.ActualTripCost;
+                Job.LateDeduction = Legacy.DelayDeduction;
+                Job.Advance(Stage::Delivered);
+                Job.Advance(Stage::Inspected);
+                Job.Advance(Legacy.Deliveries > 0 ? Stage::Settled : Stage::Failed);
+            }
+            else
+            {
+                // Attribute the already flown leg once when the restored vessel next lands.
+                auto& Trip = State.ActiveTrip;
+                Trip.Id = 1;
+                Trip.Vehicle = Package.Holder;
+                Trip.Origin = Job.Terms.Origin;
+                Trip.Departure = Job.FirstPickupAt;
+                Trip.OperatingSeconds = Legacy.FlightSeconds;
+                Trip.ManualKm = Legacy.ManualKm;
+                Trip.LocalJumps = Legacy.LocalJumps;
+                Trip.InterplanetaryJumps = Legacy.InterplanetaryJumps;
+                Trip.BaseRate = Job.Terms.BaseRate; Trip.TimeRate = Job.Terms.TimeRate;
+                Trip.DistanceRate = Job.Terms.ManualDistanceRate; Trip.LocalRate = Job.Terms.LocalJumpRate;
+                Trip.InterplanetaryRate = Job.Terms.InterplanetaryJumpRate;
+                auto& Share = Trip.Shares.AddDefaulted_GetRef();
+                Share.ContractId = Job.Terms.Id;
+                Share.CargoIds.Add(Package.Id);
+                Share.Weight = Job.Terms.ChargeableKg;
+            }
+        }
+        if (Job.Active()) State.Tracked = Job.Terms.Id;
+    }
+    // Read the catalog and ship configuration again after restoring another checkpoint.
+    Config.Reset();
+}
+
+void FContractRuntime::OpenMarket(const FString& Node, bool Parked)
+{
+    if (!Config.IsValid() || !Network.Contains(Node)) return;
+    if (Parked)
+    {
+        if (State.ActiveTrip.Id != 0) CloseTrip(Node);
+        if (!State.Trips.IsEmpty() && State.Trips.Last().Destination.IsEmpty()) State.Trips.Last().Destination = Node;
+        State.LastTerminal = Node;
+    }
+    const auto& Market = Section(*Config, TEXT("market"));
+    const double Refresh = FMath::Max(1., Number(Market, TEXT("refreshSeconds"), 600.));
+    const int32 Epoch = FMath::FloorToInt(State.WorldSeconds / Refresh);
+    if (Epoch > State.StockEpoch)
+    {
+        const int32 Restock = static_cast<int32>(Number(Market, TEXT("defaultStock"), 16.));
+        for (auto& Entry : State.Stock)
+            if (Entry.Value < Restock) Entry.Value = FMath::Min(Restock, Entry.Value + Epoch - State.StockEpoch);
+        State.StockEpoch = Epoch;
+    }
+    for (auto& Job : State.Contracts)
+        if (Job.Stage() == Stage::Available && Job.OfferedUntil > 0. && State.WorldSeconds >= Job.OfferedUntil)
+            Job.Advance(Stage::Expired);
+    State.Contracts.RemoveAll([](const auto& Job) { return Job.Stage() == Stage::Expired; });
+    const int32* Seen = State.GeneratedEpochs.Find(Node);
+    if (Seen && *Seen >= Epoch) return;
+    State.GeneratedEpochs.Add(Node, Epoch);
+    RunMarket(Node, Epoch);
+}
+
+void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
+{
+    const auto& Market = Section(*Config, TEXT("market"));
+    if (State.Reputation < Number(Market, TEXT("minimumReputation"), 0.)) return;
+    const auto& From = Network.FindChecked(Node);
+    TArray<FString> Destinations;
+    for (const auto& Entry : Network)
+        if (Entry.Key != Node && Entry.Value.Region == From.Region) Destinations.Add(Entry.Key);
+    Destinations.Sort();
+    if (Destinations.IsEmpty()) return;
+    TArray<FString> AllServices;
+    TArray<double> AllWeights;
+    for (const auto& Value : Array(*Config, TEXT("services")))
+    {
+        const auto Entry = Value->AsObject();
+        if (!Entry.IsValid()) continue;
+        const FString Id = String(*Entry, TEXT("id"));
+        if (!From.Services.Contains(Id)) continue;
+        AllServices.Add(Id);
+        AllWeights.Add(Number(*Entry, TEXT("weight"), 0.));
+    }
+    const auto& TierWeights = Array(*Config, TEXT("tierWeight"));
+    if (TierWeights.Num() != 5 || AllServices.IsEmpty()) return;
+    FRandomStream Random(static_cast<int32>(static_cast<uint32>(State.MarketSeed ? State.MarketSeed : static_cast<int32>(Number(Market, TEXT("seed"), 84127., MAX_int32))) ^
+        FCrc::StrCrc32(*Node) ^ (static_cast<uint32>(Epoch) * 2654435761u)));
+    const int32 OfferCount = static_cast<int32>(Number(Market, TEXT("offersPerNode"), 8., 50.));
+    const int32 MaxUnits = FMath::Max(1, static_cast<int32>(Number(Market, TEXT("maxUnits"), 4., 50.)));
+    const int32 DefaultStock = static_cast<int32>(Number(Market, TEXT("defaultStock"), 16.));
+    FJsonObject QuoteConfig(*Config);
+    auto ShipProfile = MakeShared<FJsonObject>(Section(*Config, TEXT("ship")));
+    const auto Encode = [](const TArray<FString>& Items)
+    {
+        TArray<TSharedPtr<FJsonValue>> Values;
+        for (const auto& Item : Items) Values.Add(MakeShared<FJsonValueString>(Item));
+        return Values;
+    };
+    ShipProfile->SetArrayField(TEXT("equipment"), Encode(Equipment));
+    ShipProfile->SetArrayField(TEXT("licenses"), Encode(Licenses));
+    ShipProfile->SetNumberField(TEXT("massKg"), MaxKg);
+    ShipProfile->SetNumberField(TEXT("volumeM3"), MaxM3);
+    QuoteConfig.SetObjectField(TEXT("ship"), ShipProfile);
+    const auto& Pricing = Section(*Config, TEXT("pricing"));
+    const auto& Cost = Section(*Config, TEXT("cost"));
+    auto NodeFee = [&](EFreightScale Scale)
+    {
+        return Scale == EFreightScale::Hub ? Number(Cost, TEXT("hub"), 15.) : Number(Cost, TEXT("ordinary"), 5.);
+    };
+    const int32 FirstDestination = Random.RandRange(0, Destinations.Num() - 1);
+    for (int32 Slot = 0; Slot < OfferCount; ++Slot)
+    {
+        const FString& Destination = Destinations[(FirstDestination + Slot) % Destinations.Num()];
+        const auto& To = Network.FindChecked(Destination);
+        TArray<TSharedPtr<FJsonObject>> CargoOptions;
+        TArray<int32> Tiers;
+        int32 Counts[5]{};
+        for (const auto& Value : Array(*Config, TEXT("cargo")))
+        {
+            const auto Cargo = Value->AsObject();
+            if (!Cargo.IsValid()) continue;
+            const auto Category = String(*Cargo, TEXT("category"));
+            const auto Id = String(*Cargo, TEXT("id"));
+            const auto* Stock = State.Stock.Find(Node + TEXT("/") + Id);
+            if (!From.Production.Contains(Category) || !To.Consumption.Contains(Category) ||
+                (Stock ? *Stock : DefaultStock) <= 0 ||
+                Number(*Cargo, TEXT("massKg"), 0.) > MaxKg || Number(*Cargo, TEXT("volumeM3"), 0.) > MaxM3)
+                continue;
+            bool Equipped = true;
+            for (const auto& Req : Strings(*Cargo, TEXT("requiredEquipment"))) Equipped &= Equipment.Contains(Req);
+            for (const auto& Req : Strings(*Cargo, TEXT("requiredLicenses"))) Equipped &= Licenses.Contains(Req);
+            const int32 Tier = static_cast<int32>(Number(*Cargo, TEXT("tier"), 0., 5.)) - 1;
+            if (!Equipped || Tier < 0) continue;
+            CargoOptions.Add(Cargo);
+            Tiers.Add(Tier);
+            ++Counts[Tier];
+        }
+        TArray<double> CargoWeights;
+        for (int32 Tier : Tiers) CargoWeights.Add(FMath::Max(0., TierWeights[Tier]->AsNumber()) / Counts[Tier]);
+        const int32 Match = WeightedIndex(Random, CargoWeights);
+        if (Match == INDEX_NONE) continue;
+        auto ServiceWeights = AllWeights;
+        for (int32 I = 0; I < AllServices.Num(); ++I)
+            if (!To.Services.Contains(AllServices[I])) ServiceWeights[I] = 0.;
+        const int32 ServiceIndex = WeightedIndex(Random, ServiceWeights);
+        if (ServiceIndex == INDEX_NONE) continue;
+        const auto& Cargo = *CargoOptions[Match];
+        const FString CargoId = String(Cargo, TEXT("id"));
+        const int32* CurrentStock = State.Stock.Find(Node + TEXT("/") + CargoId);
+        const int32 Supply = CurrentStock ? *CurrentStock : DefaultStock;
+        const double Mass = FMath::Max(.001, Number(Cargo, TEXT("massKg"), MaxKg));
+        const double Volume = FMath::Max(.001, Number(Cargo, TEXT("volumeM3"), MaxM3));
+        const int32 Fitting = FMath::FloorToInt(FMath::Min3(static_cast<double>(MaxUnits), MaxKg / Mass, MaxM3 / Volume));
+        const int32 Units = Random.RandRange(1, FMath::Max(1, FMath::Min(Supply, Fitting)));
+        const double Km = FreightCatalog::DistanceKm(From.Up, To.Up);
+        const double DifficultyScore = Km / 400. + .4 * Tiers[Match] + (From.Type == To.Type ? .4 : 0.);
+        FJsonObject Definition;
+        Definition.SetStringField(TEXT("id"), FString::Printf(TEXT("FR/%s/%d/%02d"), *Node, Epoch, Slot));
+        Definition.SetStringField(TEXT("title"), String(Cargo, TEXT("name")) + TEXT(" freight"));
+        Definition.SetStringField(TEXT("origin"), Node);
+        Definition.SetStringField(TEXT("destination"), Destination);
+        Definition.SetStringField(TEXT("cargo"), CargoId);
+        Definition.SetStringField(TEXT("service"), AllServices[ServiceIndex]);
+        Definition.SetStringField(TEXT("insurance"), TEXT("Standard"));
+        Definition.SetNumberField(TEXT("units"), Units);
+        Definition.SetNumberField(TEXT("difficulty"), FMath::Clamp(1 + FMath::FloorToInt(DifficultyScore), 1, 5));
+        const double MarketMin = Number(Pricing, TEXT("marketMin"), .85, 10.);
+        const double MarketMax = Number(Pricing, TEXT("marketMax"), 1.5, 10.);
+        const double Demand = To.Type == EFreightScale::Hub ? .45 : .65;
+        const double Tightness = 1. - FMath::Clamp(Supply / FMath::Max(1., static_cast<double>(DefaultStock)), 0., 1.);
+        const double Multiplier = FMath::Lerp(MarketMin, MarketMax,
+            FMath::Clamp(.5 * Demand + .3 * Tightness + .2 * Random.FRand(), 0., 1.));
+        FContractInstance Job;
+        if (!LogisticsQuotes::Build(QuoteConfig, Definition, Km, Km >= ASurveyPawn::QuantumMinRangeKm,
+            Multiplier, Job.Terms, NodeFee(From.Type) + NodeFee(To.Type))) continue;
+        Job.OfferedUntil = State.WorldSeconds + FMath::Max(1., Number(Market, TEXT("offerLifetimeSeconds"), 720.));
+        Job.PartialDelivery = Job.Terms.Service != TEXT("Dedicated") && Job.Terms.Service != TEXT("Critical");
+        Job.Advance(Stage::Available);
+        if (!Find(Job.Terms.Id)) State.Contracts.Add(MoveTemp(Job));
+    }
+}
+
+bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FString& Node, bool Parked,
+    const TArray<FString>& CargoIds, FString& Message)
+{
+    if (!Config.IsValid() || !Network.Contains(Node))
+    {
+        Message = TEXT("Logistics terminal unavailable.");
+        return false;
+    }
+    auto* Job = State.Contracts.FindByPredicate([&](const auto& Item) { return Item.Terms.Id == Id; });
+    if (!Job)
+    {
+        Message = TEXT("Contract unavailable.");
+        return false;
+    }
+    const auto& T = Job->Terms;
+    const FString Origin = PointId(T.Origin, TEXT("PICKUP"));
+    const FString Destination = PointId(T.Destination, TEXT("DELIVERY"));
+    const int32 InitialStock = static_cast<int32>(Number(Section(*Config, TEXT("market")), TEXT("defaultStock"), 16.));
+
+    if (Action == EFreightAction::Track && Job->Active())
+    {
+        State.Tracked = T.Id;
+        Message = TEXT("Contract tracked.");
+        return true;
+    }
+    if (Action == EFreightAction::Accept && Job->Stage() == Stage::Available && Node == T.Origin)
+    {
+        const int32* Existing = State.Stock.Find(StockKey(T));
+        const int32 Available = Existing ? *Existing : InitialStock;
+        if (Job->OfferedUntil > 0. && State.WorldSeconds >= Job->OfferedUntil)
+        {
+            Job->Advance(Stage::Expired);
+            Message = TEXT("This offer has expired.");
+            return false;
+        }
+        if (!Network.Contains(T.Destination) || !Eligible(T) || Available < T.Units)
+        {
+            Message = TEXT("The route, required equipment or stock is unavailable.");
+            return false;
+        }
+        State.Stock.Add(StockKey(T), Available - T.Units);
+        Job->StockReserved = true;
+        Job->AcceptedAt = State.WorldSeconds;
+        Job->AcceptedRealAt = State.RealPlaySeconds;
+        Job->Advance(Stage::Accepted);
+        Job->Advance(Stage::Reserved);
+        for (int32 I = 0; I < T.Units; ++I)
+        {
+            auto& Cargo = Job->Cargo.AddDefaulted_GetRef();
+            Cargo.Id = T.Id + FString::Printf(TEXT("/CARGO/%02d"), I + 1);
+            Cargo.Holder = Origin;
+            Cargo.Units = 1;
+        }
+        State.Tracked = T.Id;
+        Message = TEXT("Contract accepted. Stock reserved for collection.");
+        return true;
+    }
+    if (Action == EFreightAction::Cancel && Job->Active() && Job->Stage() != Stage::Returning && Node == T.Origin)
+    {
+        if (Job->StockReserved) State.Stock.FindChecked(StockKey(T)) += UnitsAt(*Job, Origin);
+        Job->StockReserved = false;
+        if (UnitsAt(*Job, Vessel) > 0)
+        {
+            Job->Advance(Stage::Returning);
+            State.Tracked = T.Id;
+            Message = TEXT("Cancellation requested. Return the loaded cargo before closing the contract.");
+        }
+        else
+        {
+            if (Job->Stage() == Stage::InTransit) Job->Advance(Stage::Returning);
+            Finish(*Job, true);
+            Message = TEXT("Contract cancelled.");
+        }
+        return true;
+    }
+
+    const bool Pickup = Action == EFreightAction::Collect && (Job->Stage() == Stage::Reserved || Job->Stage() == Stage::InTransit) && Node == T.Origin;
+    const bool Drop = Action == EFreightAction::Deliver && Job->Stage() == Stage::InTransit && Node == T.Destination;
+    const bool Return = Action == EFreightAction::Return && Job->Stage() == Stage::Returning && Node == T.Origin;
+    if (!Parked || (!Pickup && !Drop && !Return) || (!Return && !Eligible(T)) || CargoIds.IsEmpty())
+    {
+        Message = TEXT("The requested cargo, vessel, terminal or action is unavailable.");
+        return false;
+    }
+    if (Drop && State.WorldSeconds < Job->AcceptedAt + T.EarliestSeconds)
+    {
+        Message = TEXT("The scheduled delivery window has not opened.");
+        return false;
+    }
+
+    TArray<FContractCargo*> Batch;
+    const FString& Source = Pickup ? Origin : Vessel;
+    int32 Units = 0;
+    for (const FString& CargoId : CargoIds)
+    {
+        auto* Piece = Job->Cargo.FindByPredicate([&](const auto& Item) { return Item.Id == CargoId; });
+        if (!Piece || Piece->Holder != Source || Batch.Contains(Piece))
+        {
+            Message = TEXT("Cargo request is stale or duplicates a package.");
+            return false;
+        }
+        Batch.Add(Piece);
+        Units += Piece->Units;
+    }
+    if (Drop && !Job->PartialDelivery && Units + UnitsAt(*Job, Destination) != T.Units)
+    {
+        Message = TEXT("This service requires all packages at the same handover.");
+        return false;
+    }
+    if (Pickup && (LoadedKg() + T.MassKg * Units / T.Units > MaxKg + 1.e-6 ||
+        LoadedM3() + T.VolumeM3 * Units / T.Units > MaxM3 + 1.e-6))
+    {
+        Message = TEXT("The vessel has insufficient mass or volume capacity.");
+        return false;
+    }
+    if (Pickup && !Job->PickupPaid && State.Balance < PickupCost(T))
+    {
+        Message = TEXT("Insufficient credits for the pickup charges.");
+        return false;
+    }
+
+    if (Drop)
+    {
+        const double MinimumCondition = Number(Section(*Config, TEXT("cargoInspection")), TEXT("minimumCondition"), .2, 1.);
+        if (Batch.ContainsByPredicate([&](const auto* Piece) { return Piece->Condition < MinimumCondition; }))
+        {
+            if (Job->StockReserved) State.Stock.FindChecked(StockKey(T)) += UnitsAt(*Job, Origin);
+            Job->StockReserved = false;
+            Job->RejectionReason = TEXT("Cargo failed condition inspection.");
+            Job->Advance(Stage::Rejected);
+            Job->Advance(Stage::Returning);
+            State.Tracked = T.Id;
+            Message = TEXT("Cargo failed inspection. Return the shipment to its origin.");
+            return true;
+        }
+    }
+
+    CloseTrip(Node);
+    // All validation precedes mutation. Cargo IDs are compared to their source
+    // holder, so replays cannot move another package or create a second debit.
+    for (auto* Piece : Batch) Transfer(*Piece, Pickup ? Vessel : Return ? Origin : Destination, State.WorldSeconds);
+    if (Pickup)
+    {
+        Job->LastPickupAt = State.WorldSeconds;
+        if (!Job->PickupPaid)
+        {
+            Post(T.Id + TEXT("/pickup"), -PickupCost(T));
+            Job->PickupPaid = true;
+            Job->FirstPickupAt = State.WorldSeconds;
+            Job->Advance(Stage::PickedUp);
+            Job->Advance(Stage::InTransit);
+        }
+        State.Tracked = T.Id;
+        Message = TEXT("Cargo loaded.");
+    }
+    else if (Drop)
+    {
+        Job->LastHandoverAt = State.WorldSeconds;
+        const FString DestinationStock = T.Destination + TEXT("/") + T.CargoId;
+        State.Stock.FindOrAdd(DestinationStock) += Units;
+        if (UnitsAt(*Job, Destination) == T.Units)
+        {
+            Finish(*Job, false);
+            Message = Job->Stage() == Stage::Settled ? TEXT("Cargo inspected. Settlement posted.")
+                                                    : TEXT("Cargo inspected. The late delivery forfeited its reward.");
+        }
+        else Message = TEXT("Partial delivery recorded. Remaining packages are still due.");
+    }
+    else
+    {
+        (State.Stock.Contains(StockKey(T)) ? State.Stock.FindChecked(StockKey(T)) : State.Stock.Add(StockKey(T), InitialStock)) += Units;
+        if (UnitsAt(*Job, Vessel) == 0) Finish(*Job, true);
+        Message = TEXT("Cargo returned to its origin.");
+    }
+    return true;
+}
+
+void FContractRuntime::Post(const FString& Key, int64 Amount)
+{
+    State.Balance += Amount;
+    auto& Entry = State.Ledger.AddDefaulted_GetRef();
+    Entry.Key = Key;
+    Entry.Amount = Amount;
+    Entry.BalanceAfter = State.Balance;
+}
+
+void FContractRuntime::Finish(FContractInstance& Job, bool Returning)
+{
+    const auto& T = Job.Terms;
+    Job.ClosedAt = State.WorldSeconds;
+    Job.RealPlaySeconds = State.RealPlaySeconds - Job.AcceptedRealAt;
+    Job.StockReserved = false;
+    double Condition = 0.;
+    for (const auto& Piece : Job.Cargo) Condition += Piece.Condition * Piece.Units / T.Units;
+    const int64 GrossDamage = LogisticsEconomy::Liability(T.DeclaredValue, Condition, 1., T.DeclaredValue);
+    Job.DamageDeduction = LogisticsEconomy::Liability(T.DeclaredValue, Condition, T.LiabilityRate, T.LiabilityCap);
+    Job.InsuranceCompensation = GrossDamage - Job.DamageDeduction;
+    if (Returning)
+    {
+        Job.Advance(Stage::Cancelled);
+        if (Job.PickupPaid) Post(T.Id + TEXT("/return"), -Job.AllocatedCost - Job.DamageDeduction);
+    }
+    else
+    {
+        Job.Advance(Stage::Delivered);
+        Job.Advance(Stage::Inspected);
+        Job.LateDeduction = LogisticsEconomy::Delay(T.Reward, State.WorldSeconds - Job.AcceptedAt - T.AllowedSeconds,
+            T.DelayThresholds.GetData(), T.DelayRates.GetData());
+        const bool Success = Job.LateDeduction < T.Reward;
+        Job.Advance(Success ? Stage::Settled : Stage::Failed);
+        if (Success)
+        {
+            ++State.Deliveries;
+            State.Reputation += T.DeliveryReputation;
+        }
+        Post(T.Id + TEXT("/settlement"), T.Reward - Job.AllocatedCost - Job.LateDeduction - Job.DamageDeduction);
+    }
+    if (State.Tracked == T.Id) State.Tracked.Reset();
+}
+
+double FContractRuntime::LoadedKg() const
+{
+    double Total = 0.;
+    for (const auto& Job : State.Contracts)
+        if (Job.Active()) Total += Job.Terms.MassKg * UnitsAt(Job, Vessel) / Job.Terms.Units;
+    return Total;
+}
+
+double FContractRuntime::LoadedM3() const
+{
+    double Total = 0.;
+    for (const auto& Job : State.Contracts)
+        if (Job.Active()) Total += Job.Terms.VolumeM3 * UnitsAt(Job, Vessel) / Job.Terms.Units;
+    return Total;
+}
+
+void FContractRuntime::Observe(double SimulationSeconds, double RealSeconds, bool Operating, double ManualKm,
+    bool Quantum, bool Jump, bool Interplanetary, bool Landed, bool Approach, bool Landing)
+{
+    if (State.Schema != 2 || !Nonnegative(SimulationSeconds, 60.) || !Nonnegative(RealSeconds, 60.) ||
+        !Nonnegative(ManualKm)) return;
+    State.WorldSeconds = FMath::Min(ClockLimit, State.WorldSeconds + SimulationSeconds);
+    State.RealPlaySeconds = FMath::Min(ClockLimit, State.RealPlaySeconds + RealSeconds);
+    if (!Operating)
+    {
+        if (Landed && State.ActiveTrip.Id != 0) CloseTrip(FString());
+        return;
+    }
+    if (!Config.IsValid() || SimulationSeconds == 0.) return;
+    auto& Trip = State.ActiveTrip;
+    if (Trip.Id == 0)
+    {
+        Trip.Id = State.Trips.Num() + 1;
+        Trip.Vehicle = Vessel;
+        Trip.Origin = State.LastTerminal;
+        State.LastTerminal.Reset();
+        Trip.Departure = FMath::Max(0., State.WorldSeconds - SimulationSeconds);
+        const auto& Cost = Section(*Config, TEXT("cost"));
+        Trip.BaseRate = Number(Cost, TEXT("base"), 15., 100000.);
+        Trip.TimeRate = Number(Cost, TEXT("time"), 4., 100000.);
+        Trip.DistanceRate = Number(Cost, TEXT("manualDistance"), .8, 100000.);
+        Trip.LocalRate = Number(Cost, TEXT("localJump"), 35., 100000.);
+        Trip.InterplanetaryRate = Number(Cost, TEXT("interplanetaryJump"), 180., 100000.);
+        for (const auto& Job : State.Contracts)
+        {
+            if (!Job.Active()) continue;
+            const int32 Units = UnitsAt(Job, Vessel);
+            if (Units == 0) continue;
+            auto& Share = Trip.Shares.AddDefaulted_GetRef();
+            Share.ContractId = Job.Terms.Id;
+            Share.Weight = Job.Terms.ChargeableKg * Units / Job.Terms.Units;
+            for (const auto& Cargo : Job.Cargo)
+                if (Cargo.Holder == Vessel) Share.CargoIds.Add(Cargo.Id);
+        }
+    }
+    Trip.OperatingSeconds += SimulationSeconds;
+    if (Quantum) Trip.QuantumSeconds += SimulationSeconds;
+    else
+    {
+        Trip.ManualKm += ManualKm;
+        if (Landing) Trip.LandingSeconds += SimulationSeconds;
+        else if (Approach) Trip.ApproachSeconds += SimulationSeconds;
+    }
+    if (Jump) ++(Interplanetary ? Trip.InterplanetaryJumps : Trip.LocalJumps);
+}
+
+void FContractRuntime::CloseTrip(const FString& Destination)
+{
+    auto& Trip = State.ActiveTrip;
+    if (Trip.Id == 0) return;
+    Trip.Arrival = State.WorldSeconds;
+    Trip.Destination = Destination;
+    Trip.Cost = OperatingCost(Trip);
+    double TotalWeight = 0.;
+    for (const auto& Share : Trip.Shares) TotalWeight += Share.Weight;
+    double Cumulative = 0.;
+    int64 Assigned = 0;
+    for (int32 I = 0; I < Trip.Shares.Num(); ++I)
+    {
+        auto& Share = Trip.Shares[I];
+        Cumulative += Share.Weight;
+        const int64 Through = I == Trip.Shares.Num() - 1 ? Trip.Cost :
+            LogisticsEconomy::ThroughShare(Trip.Cost, Cumulative, TotalWeight);
+        Share.Cents = Through - Assigned;
+        Assigned = Through;
+        auto* Job = State.Contracts.FindByPredicate([&](const auto& Item) { return Item.Terms.Id == Share.ContractId; });
+        if (!Job) continue;
+        Job->AllocatedCost += Share.Cents;
+        Job->OperatingSeconds += Trip.OperatingSeconds;
+        Job->QuantumSeconds += Trip.QuantumSeconds;
+        Job->ApproachSeconds += Trip.ApproachSeconds;
+        Job->LandingSeconds += Trip.LandingSeconds;
+        Job->ManualKm += Trip.ManualKm;
+        Job->LocalJumps += Trip.LocalJumps;
+        Job->InterplanetaryJumps += Trip.InterplanetaryJumps;
+    }
+    State.Trips.Add(MoveTemp(Trip));
+    Trip = FTransportTrip();
+}
+
+bool FContractRuntime::RecordDamage(const FString& ContractId, const FString& CargoId, double Severity, const FString& Cause)
+{
+    if (!Nonnegative(Severity, 1.) || Severity == 0. || Cause.IsEmpty()) return false;
+    for (auto& Job : State.Contracts)
+    {
+        if (Job.Terms.Id != ContractId || Job.Stage() != Stage::InTransit) continue;
+        for (auto& Piece : Job.Cargo)
+        {
+            if (Piece.Id != CargoId || Piece.Holder != Vessel || Piece.Condition <= 0.) continue;
+            const double Applied = FMath::Min(Severity, Piece.Condition);
+            Piece.Condition -= Applied;
+            Piece.DamageCauses.Add(Cause);
+            Piece.DamageAmounts.Add(Applied);
+            return true;
+        }
+    }
+    return false;
+}
+
+FString FContractRuntime::Objective() const
+{
+    const auto* Job = Find(State.Tracked);
+    if (!Job || !Job->Active()) return {};
+    const auto& T = Job->Terms;
+    const bool Returning = Job->Stage() == Stage::Returning;
+    const bool Loaded = UnitsAt(*Job, Vessel) > 0;
+    const double Remaining = T.AllowedSeconds - (State.WorldSeconds - Job->AcceptedAt);
+    return FString::Printf(TEXT("%s | %s %s | %.0f s %s"), *T.Id,
+        Returning ? TEXT("Return to") : Loaded ? TEXT("Deliver to") : TEXT("Collect at"),
+        *(Loaded && !Returning ? T.Destination : T.Origin), FMath::Abs(Remaining), Remaining >= 0. ? TEXT("remaining") : TEXT("late"));
+}
+
+void FContractRuntime::UpdateShipConfiguration()
+{
+    const auto& Ship = Section(*Config, TEXT("ship"));
+    MaxKg = Number(Ship, TEXT("massKg"), 0., 100000.);
+    MaxM3 = Number(Ship, TEXT("volumeM3"), 0., 10000.);
+    Equipment = Strings(Ship, TEXT("equipment"));
+    Licenses = Strings(Ship, TEXT("licenses"));
+    const auto& Upgrades = Section(*Config, TEXT("upgrades"));
+    for (const auto& Purchase : State.Purchases)
+    {
+        const auto& Upgrade = Section(Upgrades, *Purchase.Key);
+        const FString EquipmentId = String(Upgrade, TEXT("equipment"));
+        const FString LicenseId = String(Upgrade, TEXT("license"));
+        if (!EquipmentId.IsEmpty()) Equipment.AddUnique(EquipmentId);
+        if (!LicenseId.IsEmpty()) Licenses.AddUnique(LicenseId);
+        MaxKg *= FMath::Max(1., Number(Upgrade, TEXT("massScale"), 1., 10.));
+        MaxM3 *= FMath::Max(1., Number(Upgrade, TEXT("volumeScale"), 1., 10.));
+    }
+}
+
+TArray<FString> FContractRuntime::OfferedUpgrades() const
+{
+    TArray<FString> Items;
+    if (!Config.IsValid()) return Items;
+    for (const auto& Entry : Section(*Config, TEXT("upgrades")).Values)
+    {
+        if (State.Purchases.Contains(Entry.Key)) continue;
+        const auto Upgrade = Entry.Value->AsObject();
+        const double Price = Number(Section(*Config, TEXT("pricesCR")), *Entry.Key, 0.);
+        if (Upgrade.IsValid() && Price > 0. && State.Deliveries >= Number(*Upgrade, TEXT("deliveries"), 0.) &&
+            State.Reputation >= Number(*Upgrade, TEXT("reputation"), 0.))
+            Items.Add(Entry.Key);
+    }
+    Items.Sort();
+    return Items;
+}
+
+int64 FContractRuntime::UpgradePrice(const FString& Id) const
+{
+    return Config.IsValid() ? LogisticsEconomy::Cents(Number(Section(*Config, TEXT("pricesCR")), *Id, 0.)) : 0;
+}
+
+bool FContractRuntime::BuyUpgrade(const FString& Node, const FString& Id, FString& Message)
+{
+    const auto* Site = Network.Find(Node);
+    if (!Site || Site->Type != EFreightScale::Hub || !OfferedUpgrades().Contains(Id))
+    {
+        Message = TEXT("This upgrade is unavailable at the terminal or at the current career rank.");
+        return false;
+    }
+    const int64 Price = UpgradePrice(Id);
+    if (Price <= 0 || State.Balance < Price)
+    {
+        Message = TEXT("Insufficient credits for the upgrade.");
+        return false;
+    }
+    State.Purchases.Add(Id, Price);
+    Post(TEXT("upgrade/") + Id, -Price);
+    UpdateShipConfiguration();
+    Message = TEXT("Upgrade installed.");
+    return true;
+}
+
+FString FContractRuntime::ProgressTitle() const
+{
+    FString Title;
+    if (Config.IsValid())
+        for (const auto& Record : Array(*Config, TEXT("levels")))
+        {
+            const auto Level = Record->AsObject();
+            if (Level.IsValid() && State.Deliveries >= Number(*Level, TEXT("deliveries"), 0.) &&
+                State.Reputation >= Number(*Level, TEXT("reputation"), 0.))
+            {
+                bool Qualified = true;
+                for (const FString& Item : Strings(*Level, TEXT("equipment"))) Qualified &= Equipment.Contains(Item);
+                for (const FString& Item : Strings(*Level, TEXT("licenses"))) Qualified &= Licenses.Contains(Item);
+                if (Qualified) Title = String(*Level, TEXT("title"));
+            }
+        }
+    return Title;
+}
+
+FString FContractRuntime::ExportTelemetry(const FString& Id) const
+{
+    const auto* Job = Find(Id);
+    if (!Job || (Job->Stage() != Stage::Settled && Job->Stage() != Stage::Failed)) return {};
+    const auto& T = Job->Terms;
+    const auto Data = MakeShared<FJsonObject>();
+    Data->SetStringField(TEXT("contract"), T.Id);
+    Data->SetStringField(TEXT("origin"), T.Origin);
+    Data->SetStringField(TEXT("destination"), T.Destination);
+    Data->SetStringField(TEXT("cargo"), T.CargoId);
+    Data->SetStringField(TEXT("service"), T.Service);
+    Data->SetStringField(TEXT("insurance"), T.Insurance);
+    Data->SetBoolField(TEXT("quantumEligible"), T.QuantumEligible);
+    auto Put = [&](const TCHAR* Key, double Value) { Data->SetNumberField(Key, Value); };
+    Put(TEXT("units"), T.Units); Put(TEXT("difficulty"), T.Difficulty); Put(TEXT("configVersion"), T.ConfigurationVersion);
+    Put(TEXT("physicalKm"), T.PhysicalKm); Put(TEXT("calibrationSeconds"), T.CalibrationSeconds);
+    Put(TEXT("referenceMinutes"), T.ReferenceMinutes); Put(TEXT("referenceCostCents"), T.ReferenceCost);
+    Put(TEXT("marketMultiplier"), T.MarketMultiplier);
+    if (T.TerminalFeesCR >= 0.) Put(TEXT("terminalFeesCR"), T.TerminalFeesCR);
+    Put(TEXT("allowedSeconds"), T.AllowedSeconds); Put(TEXT("rewardCents"), T.Reward);
+    Put(TEXT("elapsedSeconds"), Job->ClosedAt - Job->AcceptedAt);
+    Put(TEXT("realPlaySeconds"), Job->RealPlaySeconds);
+    Put(TEXT("pickupSeconds"), FMath::Max(0., Job->FirstPickupAt - Job->AcceptedAt));
+    Put(TEXT("loadingSpanSeconds"), FMath::Max(0., Job->LastPickupAt - Job->FirstPickupAt));
+    Put(TEXT("pickupAt"), Job->FirstPickupAt);
+    Put(TEXT("deliveryAt"), Job->LastHandoverAt);
+    Put(TEXT("approachSeconds"), Job->ApproachSeconds);
+    Put(TEXT("landingSeconds"), Job->LandingSeconds);
+    Put(TEXT("flightSeconds"), Job->OperatingSeconds);
+    Put(TEXT("quantumSeconds"), Job->QuantumSeconds);
+    Put(TEXT("manualFlightSeconds"), Job->OperatingSeconds - Job->QuantumSeconds);
+    Put(TEXT("manualKm"), Job->ManualKm);
+    Put(TEXT("localJumps"), Job->LocalJumps); Put(TEXT("interplanetaryJumps"), Job->InterplanetaryJumps);
+    Put(TEXT("tripCostCents"), Job->AllocatedCost); Put(TEXT("pickupFeesCents"), PickupCost(T));
+    Put(TEXT("delayCents"), Job->LateDeduction); Put(TEXT("damageCents"), Job->DamageDeduction);
+    Put(TEXT("insuranceCompensationCents"), Job->InsuranceCompensation);
+    Put(TEXT("profitCents"), T.Reward - Job->AllocatedCost - PickupCost(T) - Job->LateDeduction - Job->DamageDeduction);
+    TArray<TSharedPtr<FJsonValue>> Legs;
+    double EmptyReturnSeconds = 0.;
+    for (const auto& Trip : State.Trips)
+    {
+        if (EmptyReturnSeconds == 0. && Trip.Shares.IsEmpty() && Trip.Departure >= Job->ClosedAt &&
+            Trip.Origin == T.Destination && Trip.Destination == T.Origin)
+            EmptyReturnSeconds = Trip.OperatingSeconds;
+        double TotalWeight = 0.;
+        for (const auto& Share : Trip.Shares) TotalWeight += Share.Weight;
+        double WeightThrough = 0.;
+        for (const auto& Share : Trip.Shares)
+        {
+            const double Before = WeightThrough / TotalWeight;
+            WeightThrough += Share.Weight;
+            const double Through = WeightThrough / TotalWeight;
+            if (Share.ContractId == T.Id)
+            {
+                const auto Leg = MakeShared<FJsonObject>();
+                Leg->SetNumberField(TEXT("departure"), Trip.Departure);
+                Leg->SetNumberField(TEXT("arrival"), Trip.Arrival);
+                Leg->SetNumberField(TEXT("flightSeconds"), Trip.OperatingSeconds);
+                Leg->SetNumberField(TEXT("manualKm"), Trip.ManualKm);
+                Leg->SetNumberField(TEXT("localJumps"), Trip.LocalJumps);
+                Leg->SetNumberField(TEXT("interplanetaryJumps"), Trip.InterplanetaryJumps);
+                Leg->SetNumberField(TEXT("totalCents"), Trip.Cost);
+                Leg->SetNumberField(TEXT("allocatedCents"), Share.Cents);
+                Leg->SetNumberField(TEXT("shareBefore"), Before);
+                Leg->SetNumberField(TEXT("shareThrough"), &Share == &Trip.Shares.Last() ? 1. : Through);
+                Leg->SetNumberField(TEXT("participants"), Trip.Shares.Num());
+                Legs.Add(MakeShared<FJsonValueObject>(Leg));
+            }
+        }
+    }
+    Put(TEXT("emptyReturnSeconds"), EmptyReturnSeconds);
+    Put(TEXT("nonOperatingSeconds"), FMath::Max(0., Job->ClosedAt - Job->AcceptedAt - Job->OperatingSeconds));
+    Data->SetArrayField(TEXT("legs"), MoveTemp(Legs));
+    FString Text;
+    const auto Writer = TJsonWriterFactory<>::Create(&Text);
+    if (!FJsonSerializer::Serialize(Data, Writer)) return {};
+    const FString Directory = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logistics"));
+    IFileManager::Get().MakeDirectory(*Directory, true);
+    const FString Name = FPaths::MakeValidFileName(T.Id.Replace(TEXT("/"), TEXT("-"))) + TEXT("-") +
+        FGuid::NewGuid().ToString(EGuidFormats::Digits) + TEXT(".json");
+    const FString Path = FPaths::Combine(Directory, Name);
+    return FFileHelper::SaveStringToFile(Text, *Path) ? Path : FString();
+}

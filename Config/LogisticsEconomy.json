@@ -129,6 +129,9 @@
       "capCR": 100
     }
   ],
+  "cargoInspection": {
+    "minimumCondition": 0.2
+  },
   "delay": {
     "seconds": [
       0,
@@ -188,6 +191,7 @@
     },
     {
       "title": "Licensed Carrier",
+      "reputation": 30,
       "deliveries": 30
     },
     {
@@ -212,6 +216,8 @@
     },
     {
       "title": "Network Operator",
+      "reputation": 400,
+      "licenses": ["CommercialLogistics"],
       "deliveries": 400
     }
   ],
@@ -251,6 +257,103 @@
     "ProfessionalFreightLicense": 10000,
     "AutomatedHandling": 15000,
     "CommercialLogisticsLicense": 35000
+  },
+  "nodeProfiles": {
+    "Hub": {
+      "production": [
+        "Consumer goods",
+        "Electronics",
+        "Energy",
+        "Food",
+        "Industrial materials",
+        "Infrastructure",
+        "Mechanical",
+        "Medical",
+        "Postal",
+        "Scientific"
+      ],
+      "consumption": [
+        "Consumer goods",
+        "Electronics",
+        "Energy",
+        "Food",
+        "Industrial materials",
+        "Infrastructure",
+        "Mechanical",
+        "Medical",
+        "Postal",
+        "Scientific"
+      ],
+      "services": [
+        "Economy",
+        "Standard",
+        "Priority",
+        "Express",
+        "Critical",
+        "Scheduled",
+        "Dedicated"
+      ]
+    },
+    "Medium": {
+      "production": [
+        "Industrial materials",
+        "Energy",
+        "Infrastructure"
+      ],
+      "consumption": [
+        "Food",
+        "Mechanical",
+        "Medical",
+        "Electronics",
+        "Industrial materials",
+        "Postal",
+        "Consumer goods",
+        "Infrastructure"
+      ],
+      "services": [
+        "Economy",
+        "Standard",
+        "Priority",
+        "Express",
+        "Critical",
+        "Scheduled",
+        "Dedicated"
+      ]
+    },
+    "Small": {
+      "production": [
+        "Industrial materials",
+        "Scientific"
+      ],
+      "consumption": [
+        "Food",
+        "Mechanical",
+        "Medical",
+        "Electronics",
+        "Postal",
+        "Consumer goods",
+        "Energy",
+        "Infrastructure"
+      ],
+      "services": [
+        "Economy",
+        "Standard",
+        "Priority",
+        "Express",
+        "Critical",
+        "Scheduled",
+        "Dedicated"
+      ]
+    }
+  },
+  "upgrades": {
+    "ExpandedStorage": {"deliveries": 5, "reputation": 5, "massScale": 1.25, "volumeScale": 1.35},
+    "CargoSecuring": {"deliveries": 5, "reputation": 5, "equipment": "CargoSecuring"},
+    "Refrigeration": {"deliveries": 15, "reputation": 15, "equipment": "Refrigeration"},
+    "SecureStorage": {"deliveries": 30, "reputation": 30, "equipment": "SecureStorage"},
+    "ProfessionalFreightLicense": {"deliveries": 30, "reputation": 30, "license": "ControlledFreight"},
+    "AutomatedHandling": {"deliveries": 80, "reputation": 80, "equipment": "HeavyLoader"},
+    "CommercialLogisticsLicense": {"deliveries": 120, "reputation": 120, "license": "CommercialLogistics"}
   },
   "cargo": [
     {

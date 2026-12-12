@@ -83,10 +83,12 @@ public:
         case ELeg::Select:
             if (Delivery)
             {
-                const auto State = P->AsterDelivery().Get().Stage;
-                if (State == EDeliveryStage::Available) Click(TEXT("Accept Aster Regional Supply"));
-                else if (State == EDeliveryStage::Accepted) Click(TEXT("Collect Industrial Tools"));
-                Done = P->AsterDelivery().Get().Stage == EDeliveryStage::InTransit;
+                const auto* Contract = P->Contracts().Find(TEXT("SP-0001"));
+                if (!Contract) return End();
+                const auto State = Contract->Stage();
+                if (State == EContractStage::Available) Click(TEXT("Accept Aster Regional Supply"));
+                else if (State == EContractStage::Reserved) Click(TEXT("Collect Industrial Tools"));
+                Done = P->Contracts().Find(TEXT("SP-0001")) && P->Contracts().Find(TEXT("SP-0001"))->Stage() == EContractStage::InTransit;
             }
             else Done=Click(Mine.Code+TEXT("   "));
             if(Done)Test.TestTrue(TEXT("Dispatch plotted selected mine"),P->TargetLabel(P->Destination).StartsWith(Mine.Code));
@@ -174,7 +176,7 @@ public:
                     SavedAtArrival = true;
                 }
                 if (SavedAtArrival) Click(TEXT("Deliver and settle"));
-                Done = P->AsterDelivery().Get().Stage == EDeliveryStage::Settled;
+                Done = P->Contracts().Find(TEXT("SP-0001")) && P->Contracts().Find(TEXT("SP-0001"))->Stage() == EContractStage::Settled;
             }
             else Done=Click(TEXT("Return to  ")+Hub.Code);
             break;
@@ -183,17 +185,18 @@ public:
                 Test.TestTrue(TEXT("Pilot is standing at mine terminal"),!P->IsFlying() && !P->InCabin() && FVector::Dist(Eye,Mine.Desk())<350.);
                 if (Delivery)
                 {
-                    const auto& Job = P->AsterDelivery().Get();
-                    const int64 SettledBalance = Job.Balance;
-                    Test.TestTrue(TEXT("Applied pickup and settlement once"), Job.Valid() && Job.Ledger.Num() == 2 && Job.Deliveries == 1);
-                    Test.TestTrue(TEXT("Observed manual flight and one quantum leg"), Job.FlightSeconds > 0. && Job.ManualKm > 0. && Job.LocalJumps == 1);
-                    if (Film) P->AsterDelivery().ExportTelemetry();
+                    const auto& Economy = P->Contracts().Get();
+                    const auto* Job = P->Contracts().Find(TEXT("SP-0001"));
+                    const int64 SettledBalance = Economy.Balance;
+                    Test.TestTrue(TEXT("Applied pickup and settlement once"), Job && Economy.Valid() && Economy.Ledger.Num() == 2 && Economy.Deliveries == 1);
+                    Test.TestTrue(TEXT("Observed manual flight and one quantum leg"), Job && Job->OperatingSeconds > 0. && Job->ManualKm > 0. && Job->LocalJumps == 1);
+                    if (Film) P->Contracts().ExportTelemetry(TEXT("SP-0001"));
                     P->CloseNavigation();
                     if (!Test.TestTrue(TEXT("Saved the settled shipment"), P->WriteCheckpoint())) return End();
                     Test.TestTrue(TEXT("Older checkpoint restores cargo in transit"), P->ContinueCheckpoint(true) &&
-                        P->AsterDelivery().Get().Stage == EDeliveryStage::InTransit && P->AsterDelivery().Get().Ledger.Num() == 1);
+                        P->Contracts().Find(TEXT("SP-0001")) && P->Contracts().Find(TEXT("SP-0001"))->Stage() == EContractStage::InTransit && P->Contracts().Get().Ledger.Num() == 1);
                     Test.TestTrue(TEXT("Latest checkpoint restores the settlement"), P->ContinueCheckpoint() &&
-                        P->AsterDelivery().Get().Stage == EDeliveryStage::Settled && P->AsterDelivery().Get().Balance == SettledBalance);
+                        P->Contracts().Find(TEXT("SP-0001")) && P->Contracts().Find(TEXT("SP-0001"))->Stage() == EContractStage::Settled && P->Contracts().Get().Balance == SettledBalance);
                     return End();
                 }
                 Test.TestTrue(TEXT("Manifest sets original regional hub as return waypoint"),P->TargetLabel(P->Destination).StartsWith(Hub.Code));
@@ -374,9 +377,9 @@ bool FAsterDeliveryRoundTrip::RunTest(const FString&)
     const auto& Mine = N->Sites()[MineIndex];
     if (FParse::Param(FCommandLine::Get(), TEXT("VerifyDeliveryRestart")))
     {
-        const auto& Job = P->AsterDelivery().Get();
+        const auto* Job = P->Contracts().Find(TEXT("SP-0001"));
         return TestTrue(TEXT("Restart preserved the settled delivery, cargo custody, and accounting"),
-            Job.Stage == EDeliveryStage::Settled && Job.Valid() &&
+            Job && Job->Stage() == EContractStage::Settled && P->Contracts().Get().Valid() &&
             P->IsShipLanded() && FVector::Dist(P->GetActorLocation(), Mine.Desk()) < 350.);
     }
     const FVector Heading = FVector::VectorPlaneProject(Mine.Pad() - Hub.Pad(), Hub.Up).GetSafeNormal();
