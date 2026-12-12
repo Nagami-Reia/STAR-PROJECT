@@ -104,4 +104,12 @@ private:
     bool ImportStarter();
     bool Eligible(const FDeliveryTerms& Terms) const;
     void UpdateShipConfiguration();
+    void InitializeIndustry();
+    void AdvanceIndustry();
+    const FJsonObject& IndustryProfile(const FLogisticsNode& Node) const;
+    int32 DemandGap(const FString& Node, const FString& Cargo, bool CountOffers) const;
+    int32 FreeStorage(const FString& Node, const FString& Cargo) const;
+    void PostGoods(const FString& Node, const FString& Cargo, const TCHAR* Flow, int32 Delta);
+    TArray<FString> IndustryNodes;
+    double NextIndustryTime = 0.;
 };

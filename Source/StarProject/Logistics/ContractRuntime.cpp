@@ -217,6 +217,17 @@ bool FFreightEconomySave::Valid() const
         ExpectedLedger.Add(TEXT("upgrade/") + Purchase.Key, -Purchase.Value);
     }
     for (const auto& Entry : Stock) if (Entry.Value < 0) return false;
+    if (IndustryTick < 0 || NextNpcShipmentId < 1) return false;
+    for (const auto& Entry : IndustryFlows) if (Entry.Value < 0) return false;
+    TSet<int64> ShipmentIds;
+    for (const auto& Shipment : NpcShipments)
+    {
+        if (Shipment.Id < 1 || Shipment.Id >= NextNpcShipmentId || ShipmentIds.Contains(Shipment.Id) ||
+            Shipment.Origin.IsEmpty() || Shipment.Destination.IsEmpty() || Shipment.Origin == Shipment.Destination ||
+            Shipment.Cargo.IsEmpty() || Shipment.Units < 1 || !Nonnegative(Shipment.Departure, WorldSeconds) ||
+            !FMath::IsFinite(Shipment.Arrival) || Shipment.Arrival < Shipment.Departure) return false;
+        ShipmentIds.Add(Shipment.Id);
+    }
     for (const auto& Entry : GeneratedEpochs) if (Entry.Value < 0 || Entry.Value > StockEpoch) return false;
 
     TSet<int32> TripIds;
@@ -347,6 +358,7 @@ bool FContractRuntime::Initialize(const TArray<FFreightSite>& Sites, TSharedPtr<
     }
     if (State.MarketSeed == 0)
         State.MarketSeed = static_cast<int32>(Number(Section(*Config, TEXT("market")), TEXT("seed"), 84127., MAX_int32));
+    InitializeIndustry();
     ImportStarter();
     return !Network.IsEmpty();
 }
@@ -440,6 +452,8 @@ FString FContractRuntime::ExportNetwork() const
     Root->SetNumberField(TEXT("freightLayoutVersion"), 1);
     Root->SetNumberField(TEXT("economyConfigVersion"), Number(*Config, TEXT("version"), 1.));
     Root->SetNumberField(TEXT("worldSeconds"), State.WorldSeconds);
+    Root->SetNumberField(TEXT("industryTick"), State.IndustryTick);
+    Root->SetNumberField(TEXT("nextNpcShipmentId"), State.NextNpcShipmentId);
     Root->SetStringField(TEXT("generatedAt"), FDateTime::UtcNow().ToIso8601());
     Root->SetStringField(TEXT("coordinateConvention"), TEXT("Meridian globe, longitude east and latitude north in degrees, Unreal Cartesian cm"));
     Root->SetNumberField(TEXT("calibrationSeconds"), ASurveyPawn::CalibrationSeconds);
@@ -487,6 +501,19 @@ FString FContractRuntime::ExportNetwork() const
         for (const auto& Entry : State.Stock)
             if (Entry.Key.StartsWith(Prefix)) Inventory->SetNumberField(Entry.Key.Mid(Prefix.Len()), Entry.Value);
         Item->SetObjectField(TEXT("inventory"), Inventory);
+        const auto Flow = MakeShared<FJsonObject>();
+        for (const auto& Entry : State.IndustryFlows)
+            if (Entry.Key.StartsWith(Prefix)) Flow->SetNumberField(Entry.Key.Mid(Prefix.Len()), Entry.Value);
+        Item->SetObjectField(TEXT("flows"), Flow);
+        const auto Demand = MakeShared<FJsonObject>();
+        for (const auto& Entry : Section(IndustryProfile(Node), TEXT("targets")).Values)
+            Demand->SetNumberField(Entry.Key, DemandGap(Id, Entry.Key, true));
+        Item->SetObjectField(TEXT("demand"), Demand);
+        int32 Offers = 0;
+        for (const auto& Job : State.Contracts)
+            if (Job.Terms.Origin == Id && Job.Stage() == Stage::Available &&
+                (Job.OfferedUntil == 0. || Job.OfferedUntil > State.WorldSeconds)) ++Offers;
+        Item->SetNumberField(TEXT("offers"), Offers);
         Nodes.Add(MakeShared<FJsonValueObject>(Item));
         for (const auto& To : Ids)
         {
@@ -507,6 +534,20 @@ FString FContractRuntime::ExportNetwork() const
             Edges.Add(MakeShared<FJsonValueObject>(Edge));
         }
     }
+    TArray<TSharedPtr<FJsonValue>> Shipments;
+    for (const auto& Job : State.NpcShipments)
+    {
+        const auto Item = MakeShared<FJsonObject>();
+        Item->SetNumberField(TEXT("id"), Job.Id);
+        Item->SetStringField(TEXT("origin"), Job.Origin);
+        Item->SetStringField(TEXT("destination"), Job.Destination);
+        Item->SetStringField(TEXT("cargo"), Job.Cargo);
+        Item->SetNumberField(TEXT("units"), Job.Units);
+        Item->SetNumberField(TEXT("departure"), Job.Departure);
+        Item->SetNumberField(TEXT("arrival"), Job.Arrival);
+        Shipments.Add(MakeShared<FJsonValueObject>(Item));
+    }
+    Root->SetArrayField(TEXT("npcShipments"), MoveTemp(Shipments));
     Root->SetArrayField(TEXT("nodes"), MoveTemp(Nodes));
     Root->SetArrayField(TEXT("edges"), MoveTemp(Edges));
     FString Text;
@@ -635,13 +676,7 @@ void FContractRuntime::OpenMarket(const FString& Node, bool Parked)
     const auto& Market = Section(*Config, TEXT("market"));
     const double Refresh = FMath::Max(1., Number(Market, TEXT("refreshSeconds"), 600.));
     const int32 Epoch = FMath::FloorToInt(State.WorldSeconds / Refresh);
-    if (Epoch > State.StockEpoch)
-    {
-        const int32 Restock = static_cast<int32>(Number(Market, TEXT("defaultStock"), 16.));
-        for (auto& Entry : State.Stock)
-            if (Entry.Value < Restock) Entry.Value = FMath::Min(Restock, Entry.Value + Epoch - State.StockEpoch);
-        State.StockEpoch = Epoch;
-    }
+    State.StockEpoch = FMath::Max(Epoch, State.StockEpoch);
     for (auto& Job : State.Contracts)
         if (Job.Stage() == Stage::Available && Job.OfferedUntil > 0. && State.WorldSeconds >= Job.OfferedUntil)
             Job.Advance(Stage::Expired);
@@ -679,7 +714,6 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
         FCrc::StrCrc32(*Node) ^ (static_cast<uint32>(Epoch) * 2654435761u)));
     const int32 OfferCount = static_cast<int32>(Number(Market, TEXT("offersPerNode"), 8., 50.));
     const int32 MaxUnits = FMath::Max(1, static_cast<int32>(Number(Market, TEXT("maxUnits"), 4., 50.)));
-    const int32 DefaultStock = static_cast<int32>(Number(Market, TEXT("defaultStock"), 16.));
     FJsonObject QuoteConfig(*Config);
     auto ShipProfile = MakeShared<FJsonObject>(Section(*Config, TEXT("ship")));
     const auto Encode = [](const TArray<FString>& Items)
@@ -714,8 +748,8 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
             const auto Category = String(*Cargo, TEXT("category"));
             const auto Id = String(*Cargo, TEXT("id"));
             const auto* Stock = State.Stock.Find(Node + TEXT("/") + Id);
-            if (!From.Production.Contains(Category) || !To.Consumption.Contains(Category) ||
-                (Stock ? *Stock : DefaultStock) <= 0 ||
+            if (!To.Consumption.Contains(Category) || DemandGap(Destination, Id, true) <= 0 ||
+                !Stock || *Stock <= 0 ||
                 Number(*Cargo, TEXT("massKg"), 0.) > MaxKg || Number(*Cargo, TEXT("volumeM3"), 0.) > MaxM3)
                 continue;
             bool Equipped = true;
@@ -739,11 +773,11 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
         const auto& Cargo = *CargoOptions[Match];
         const FString CargoId = String(Cargo, TEXT("id"));
         const int32* CurrentStock = State.Stock.Find(Node + TEXT("/") + CargoId);
-        const int32 Supply = CurrentStock ? *CurrentStock : DefaultStock;
+        const int32 Supply = CurrentStock ? *CurrentStock : 0;
         const double Mass = FMath::Max(.001, Number(Cargo, TEXT("massKg"), MaxKg));
         const double Volume = FMath::Max(.001, Number(Cargo, TEXT("volumeM3"), MaxM3));
         const int32 Fitting = FMath::FloorToInt(FMath::Min3(static_cast<double>(MaxUnits), MaxKg / Mass, MaxM3 / Volume));
-        const int32 Units = Random.RandRange(1, FMath::Max(1, FMath::Min(Supply, Fitting)));
+        const int32 Units = Random.RandRange(1, FMath::Max(1, FMath::Min3(Supply, Fitting, DemandGap(Destination, CargoId, true))));
         FLogisticsRoute Route;
         if (!EstimateRoute(Node, Destination, ELogisticsTransportMode::SurfaceQuantumFlight, Route) &&
             !EstimateRoute(Node, Destination, ELogisticsTransportMode::SurfaceManualFlight, Route)) continue;
@@ -761,10 +795,15 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
         Definition.SetNumberField(TEXT("difficulty"), FMath::Clamp(1 + FMath::FloorToInt(DifficultyScore), 1, 5));
         const double MarketMin = Number(Pricing, TEXT("marketMin"), .85, 10.);
         const double MarketMax = Number(Pricing, TEXT("marketMax"), 1.5, 10.);
-        const double Demand = To.Type == EFreightScale::Hub ? .45 : .65;
-        const double Tightness = 1. - FMath::Clamp(Supply / FMath::Max(1., static_cast<double>(DefaultStock)), 0., 1.);
-        const double Multiplier = FMath::Lerp(MarketMin, MarketMax,
-            FMath::Clamp(.5 * Demand + .3 * Tightness + .2 * Random.FRand(), 0., 1.));
+        const auto& Rules = Section(*Config, TEXT("industry"));
+        const double Target = Number(Section(IndustryProfile(To), TEXT("targets")), *CargoId, 1.);
+        const double Need = DemandGap(Destination, CargoId, true);
+        const double Shortage = Need / FMath::Max(1., Target);
+        const double Backlog = 1. - FMath::Clamp(Units / FMath::Max(1., Need), 0., 1.);
+        const double CapacityPressure = 1. - FMath::Clamp(Supply / FMath::Max(1., Need), 0., 1.);
+        const double Multiplier = FMath::Clamp(1. + Number(Rules, TEXT("shortageWeight"), .35) * Shortage +
+            Number(Rules, TEXT("backlogWeight"), .12) * Backlog + Number(Rules, TEXT("capacityWeight"), .12) * CapacityPressure,
+            MarketMin, FMath::Max(MarketMin, MarketMax));
         FContractInstance Job;
         if (!LogisticsQuotes::Build(QuoteConfig, Definition, Km, Route.QuantumEligible,
             Multiplier, Job.Terms, NodeFee(From.Type) + NodeFee(To.Type))) continue;
@@ -792,7 +831,6 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
     const auto& T = Job->Terms;
     const FString Origin = PointId(T.Origin, TEXT("PICKUP"));
     const FString Destination = PointId(T.Destination, TEXT("DELIVERY"));
-    const int32 InitialStock = static_cast<int32>(Number(Section(*Config, TEXT("market")), TEXT("defaultStock"), 16.));
 
     if (Action == EFreightAction::Track && Job->Active())
     {
@@ -803,14 +841,15 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
     if (Action == EFreightAction::Accept && Job->Stage() == Stage::Available && Node == T.Origin)
     {
         const int32* Existing = State.Stock.Find(StockKey(T));
-        const int32 Available = Existing ? *Existing : InitialStock;
+        const int32 Available = Existing ? *Existing : 0;
         if (Job->OfferedUntil > 0. && State.WorldSeconds >= Job->OfferedUntil)
         {
             Job->Advance(Stage::Expired);
             Message = TEXT("This offer has expired.");
             return false;
         }
-        if (!Network.Contains(T.Destination) || !Eligible(T) || Available < T.Units)
+        if (!Network.Contains(T.Destination) || !Eligible(T) || Available < T.Units ||
+            (Job->OfferedUntil > 0. && DemandGap(T.Destination, T.CargoId, false) < T.Units))
         {
             Message = TEXT("The route, required equipment or stock is unavailable.");
             return false;
@@ -919,6 +958,11 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
         }
     }
 
+    if (Drop && Units > FreeStorage(Node, T.CargoId))
+    {
+        Message = TEXT("There is insufficient storage. Deliver fewer packages or wait for storage to clear.");
+        return false;
+    }
     CloseTrip(Node);
     // All validation precedes mutation. Cargo IDs are compared to their source
     // holder, so replays cannot move another package or create a second debit.
@@ -942,8 +986,7 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
     else if (Drop)
     {
         Job->LastHandoverAt = State.WorldSeconds;
-        const FString DestinationStock = T.Destination + TEXT("/") + T.CargoId;
-        State.Stock.FindOrAdd(DestinationStock) += Units;
+        PostGoods(T.Destination, T.CargoId, TEXT("playerArrivals"), Units);
         if (UnitsAt(*Job, Destination) == T.Units)
         {
             Finish(*Job, false);
@@ -954,7 +997,7 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
     }
     else
     {
-        (State.Stock.Contains(StockKey(T)) ? State.Stock.FindChecked(StockKey(T)) : State.Stock.Add(StockKey(T), InitialStock)) += Units;
+        PostGoods(T.Origin, T.CargoId, TEXT("playerReturns"), Units);
         if (UnitsAt(*Job, Vessel) == 0) Finish(*Job, true);
         Message = TEXT("Cargo returned to its origin.");
     }
@@ -1027,6 +1070,7 @@ void FContractRuntime::Observe(double SimulationSeconds, double RealSeconds, boo
         !Nonnegative(ManualKm)) return;
     State.WorldSeconds = FMath::Min(ClockLimit, State.WorldSeconds + SimulationSeconds);
     State.RealPlaySeconds = FMath::Min(ClockLimit, State.RealPlaySeconds + RealSeconds);
+    if (Config.IsValid() && State.WorldSeconds >= NextIndustryTime) AdvanceIndustry();
     if (!Operating)
     {
         if (Landed && State.ActiveTrip.Id != 0) CloseTrip(FString());
@@ -1319,3 +1363,5 @@ FString FContractRuntime::ExportTelemetry(const FString& Id) const
     const FString Path = FPaths::Combine(Directory, Name);
     return FFileHelper::SaveStringToFile(Text, *Path) ? Path : FString();
 }
+
+#include "RegionalIndustry.inl"

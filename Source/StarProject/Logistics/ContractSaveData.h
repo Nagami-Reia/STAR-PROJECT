@@ -113,6 +113,20 @@ struct FTransportTrip
 };
 
 USTRUCT()
+struct FNpcFreight
+{
+    GENERATED_BODY()
+
+    UPROPERTY() int64 Id = 0;
+    UPROPERTY() FString Origin;
+    UPROPERTY() FString Destination;
+    UPROPERTY() FString Cargo;
+    UPROPERTY() int32 Units = 0;
+    UPROPERTY() double Departure = 0.;
+    UPROPERTY() double Arrival = 0.;
+};
+
+USTRUCT()
 struct FFreightEconomySave
 {
     GENERATED_BODY()
@@ -133,6 +147,11 @@ struct FFreightEconomySave
     UPROPERTY() TArray<FContractInstance> Contracts;
     UPROPERTY() TMap<FString, int32> Stock;
     UPROPERTY() TMap<FString, int32> GeneratedEpochs;
+    UPROPERTY() bool IndustryInitialized = false;
+    UPROPERTY() int32 IndustryTick = 0;
+    UPROPERTY() int64 NextNpcShipmentId = 1;
+    UPROPERTY() TMap<FString, int64> IndustryFlows;
+    UPROPERTY() TArray<FNpcFreight> NpcShipments;
     UPROPERTY() FTransportTrip ActiveTrip;
     UPROPERTY() TArray<FTransportTrip> Trips;
 

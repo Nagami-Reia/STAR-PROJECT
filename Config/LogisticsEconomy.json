@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "startingBalanceCR": 2000,
   "tierMultiplier": [
     1,
@@ -129,6 +129,36 @@
       "capCR": 100
     }
   ],
+  "industry": {
+    "tickSeconds": 300,
+    "npcEveryTicks": 3,
+    "npcUnits": 2,
+    "shortageWeight": 0.35,
+    "backlogWeight": 0.12,
+    "capacityWeight": 0.12,
+    "profiles": {
+      "Hub": {
+        "seed": {"MEC02": 16, "FOD01": 16, "FOD02": 12, "ENE01": 10, "ENE02": 8, "MEC03": 8, "MED01": 8, "IND02": 8},
+        "imports": {"MEC02": 1, "FOD01": 2, "FOD02": 2, "ENE01": 1, "ENE02": 1, "MEC03": 1, "MED01": 1},
+        "targets": {"IND01": 18, "SCI01": 8, "IND02": 12, "IND03": 12, "MEC01": 12},
+        "consumption": {"IND01": 1, "SCI01": 1, "IND02": 1, "IND03": 1, "MEC01": 1}
+      },
+      "Small": {
+        "seed": {"IND01": 6, "SCI01": 2, "MEC02": 2, "ENE01": 2, "FOD01": 2},
+        "targets": {"MEC02": 8, "ENE01": 6, "ENE02": 4, "FOD01": 8, "FOD02": 7, "MED01": 4, "MEC01": 8},
+        "consumption": {"FOD01": 1, "FOD02": 1},
+        "recipes": [{"id": "extract", "cycles": 1, "inputs": {"MEC02": 1, "ENE01": 1},
+          "outputs": {"IND01": 4, "SCI01": 1}}]
+      },
+      "Medium": {
+        "seed": {"IND02": 6, "IND03": 4, "MEC01": 4, "IND01": 4, "ENE01": 2},
+        "targets": {"IND01": 18, "ENE01": 8, "ENE02": 5, "MEC02": 6, "MEC03": 5, "FOD01": 6, "FOD02": 6},
+        "consumption": {"FOD01": 1, "FOD02": 1},
+        "recipes": [{"id": "refine", "cycles": 1, "inputs": {"IND01": 2, "ENE01": 1},
+          "outputs": {"IND02": 2, "IND03": 1, "MEC01": 1}}]
+      }
+    }
+  },
   "cargoInspection": {
     "minimumCondition": 0.2
   },
