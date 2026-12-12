@@ -100,7 +100,7 @@ struct FConfigReader
 int64 TripCost(const FLogisticsSaveData& Save)
 {
     const FDeliveryTerms& T = Save.Terms;
-    const Rates RatesForTrip{T.BaseRate, T.TimeRate, T.ManualDistanceRate, T.LocalJumpRate, T.InterplanetaryJumpRate, 0.};
+    const Rates RatesForTrip{T.BaseRate, T.TimeRate, T.ManualDistanceRate, T.LocalJumpRate, T.InterplanetaryJumpRate, 0., Ship.HasField(TEXT("operatingCostCR")) ? R.Number(Ship, TEXT("operatingCostCR"), 0., 100000.) : 0.};
     return Cents(LogisticsEconomy::TripCost(RatesForTrip,
         {Save.FlightSeconds / 60., Save.ManualKm, Save.LocalJumps, Save.InterplanetaryJumps}));
 }
@@ -270,7 +270,7 @@ bool LogisticsQuotes::Build(const FJsonObject& Config, const FJsonObject& Defini
     else T.AllowedSeconds = T.ReferenceMinutes * 60. * R.Number(*Service, TEXT("deadline"), .01, 100.);
     if (!R.Valid || !InRange(T.ReferenceMinutes, MaximumObservation) || !InRange(Estimate.Flight.ManualKm, MaximumObservation))
         return false;
-    const Rates ReferenceRates{T.BaseRate, T.TimeRate, T.ManualDistanceRate, T.LocalJumpRate, T.InterplanetaryJumpRate, 0.};
+    const Rates ReferenceRates{T.BaseRate, T.TimeRate, T.ManualDistanceRate, T.LocalJumpRate, T.InterplanetaryJumpRate, 0., Ship.HasField(TEXT("operatingCostCR")) ? R.Number(Ship, TEXT("operatingCostCR"), 0., 100000.) : 0.};
     T.ReferenceCost = Cents(LogisticsEconomy::TripCost(ReferenceRates, Estimate.Flight)) + T.Handling + T.InsurancePremium + T.MassCost;
     double Premium = 0.;
     const auto& Handling = R.Object(Config, TEXT("handlingPremium"));

@@ -1,8 +1,8 @@
 const cents = credits => Math.round(100 * credits);
 
-function tripCost(rates, minutes, km, localJumps, interplanetaryJumps) {
+export function tripCost(rates, minutes, km, localJumps, interplanetaryJumps, vehicleRate = 0) {
     return rates.base + rates.time * minutes + rates.manualDistance * km +
-        rates.localJump * localJumps + rates.interplanetaryJump * interplanetaryJumps;
+        rates.localJump * localJumps + rates.interplanetaryJump * interplanetaryJumps + vehicleRate;
 }
 
 export function preview(config, route, telemetry = null, starter = config.starter) {
@@ -29,7 +29,7 @@ export function preview(config, route, telemetry = null, starter = config.starte
     const quantumMinutes = route.quantumEligible ? (r.localQuantumSeconds + route.calibrationSeconds) / 60 : 0;
     const flightMinutes = r.approachMinutes + manualKm / r.manualSpeedKmMinute + quantumMinutes;
     const referenceMinutes = flightMinutes + r.handlingMinutes;
-    const referenceCostCents = cents(tripCost(cost, flightMinutes, manualKm, Number(route.quantumEligible), 0)) + pickupFeesCents;
+    const referenceCostCents = cents(tripCost(cost, flightMinutes, manualKm, Number(route.quantumEligible), 0, ship.operatingCostCR ?? 0)) + pickupFeesCents;
     const earliestSeconds = service.id === 'Scheduled' ? referenceMinutes * 60 + r.windowWaitSeconds : 0;
     const allowedSeconds = service.id === 'Scheduled' ? earliestSeconds + r.windowDurationSeconds :
         referenceMinutes * 60 * service.deadline;
@@ -46,10 +46,10 @@ export function preview(config, route, telemetry = null, starter = config.starte
         const band = delay.seconds.findLastIndex(threshold => late > threshold);
         result.delayCents = band < 0 ? 0 : Math.round(rewardCents * delay.rates[band]);
         result.tripCostCents = telemetry.legs?.length && telemetry.legs.every(leg => Number.isFinite(leg.shareThrough)) ? telemetry.legs.reduce((sum, leg) => {
-            const total = cents(tripCost(cost, leg.flightSeconds / 60, leg.manualKm, leg.localJumps, leg.interplanetaryJumps));
+            const total = cents(tripCost(cost, leg.flightSeconds / 60, leg.manualKm, leg.localJumps, leg.interplanetaryJumps, ship.operatingCostCR ?? 0));
             return sum + Math.round(total * leg.shareThrough) - Math.round(total * leg.shareBefore);
         }, 0) : cents(tripCost(cost, telemetry.flightSeconds / 60, telemetry.manualKm,
-            telemetry.localJumps, telemetry.interplanetaryJumps));
+            telemetry.localJumps, telemetry.interplanetaryJumps, ship.operatingCostCR ?? 0));
         result.profitCents = rewardCents - pickupFeesCents - result.tripCostCents - result.delayCents - (telemetry.damageCents ?? 0);
     }
     if (!Object.values(result).every(Number.isFinite) || !(referenceMinutes > 0 && allowedSeconds > 0 && rewardCents > 0))

@@ -20,10 +20,14 @@ for (const result of results) {
 const batch = results.find(item => item.strategy === 'Batch Delivery');
 assert.deepEqual(batch, simulate(config, { seed, generated, strategy: 'Batch Delivery' }));
 assert.notDeepEqual(batch.summary, simulate(config, { seed: seed + 1, generated, strategy: 'Batch Delivery' }).summary);
-const broke = simulate({ ...config, startingBalanceCR: 0 }, { seed, generated, strategy: 'Conservative' });
+const broke = simulate({ ...config, accounting: { ...config.accounting, recoveryCredit: false }, startingBalanceCR: 0 }, { seed, generated, strategy: 'Conservative' });
 assert.equal(broke.summary.generated, generated);
 assert.equal(broke.summary.bankruptcyProbability, 1);
 assert.equal(broke.summary.attempted, 0);
+const recovery = simulate({ ...config, startingBalanceCR: 0 }, { seed, generated, strategy: 'Conservative' });
+assert.ok(recovery.summary.attempted > 0);
+assert.ok(batch.contracts.some(row => row.unallocatedCents > 0));
+assert.ok(batch.contracts.every(row => row.emptyReturn || row.unallocatedCents === 0));
 assert.throws(() => simulate(config, { generated: 9999 }), /10,000/);
 console.log('Verified 70,000 offers across seven strategies, seed replay, seed sensitivity and a zero-balance control.');
 

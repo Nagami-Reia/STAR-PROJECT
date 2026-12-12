@@ -1,4 +1,4 @@
-import { preview } from './model.mjs';
+import { preview, tripCost } from './model.mjs';
 
 export const strategies = Object.freeze({
     Beginner:              { speed: .65, capacity: .52, risk: .14, batch: false, returnRate: .52 },
@@ -100,17 +100,21 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
             let mass = 0;
             let volume = 0;
             let fees = 0;
+            let creditUsed = false;
             for (const item of options) {
                 const nextMass = mass + item.cargo.massKg * item.definition.units;
                 const nextVolume = volume + item.cargo.volumeM3 * item.definition.units;
-                if (nextMass > ship.massKg * behavior.capacity || nextVolume > ship.volumeM3 * behavior.capacity ||
-                    fees + item.quote.pickupFeesCents > balance) continue;
+                if (nextMass > ship.massKg * behavior.capacity || nextVolume > ship.volumeM3 * behavior.capacity) continue;
+                if (fees + item.quote.pickupFeesCents > balance) {
+                    if (!config.accounting?.recoveryCredit || creditUsed) continue;
+                    creditUsed = true;
+                }
                 chosen.push(item);
                 mass = nextMass; volume = nextVolume; fees += item.quote.pickupFeesCents;
                 if (!behavior.batch || chosen.length === 3) break;
             }
             if (!chosen.length) {
-                if (balance < Math.min(...options.map(item => item.quote.pickupFeesCents))) {
+                if (!config.accounting?.recoveryCredit && balance < Math.min(...options.map(item => item.quote.pickupFeesCents))) {
                     failed = true;
                     bankruptcyCount++;
                 }
@@ -127,10 +131,13 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
             const manualKm = (localJumps ? config.route.quantumManualKm : main.route.physicalKm) * (1 + .25 * random()) +
                 (chosen.length - 1) * 5;
             const emptyReturn = random() < behavior.returnRate;
-            const emptyMinutes = emptyReturn ? operatingMinutes * .65 : 0;
+            const emptyMinutes = emptyReturn ? baseFlight / behavior.speed : 0;
             const waitingMinutes = (1 - marketSupply) * 2 + random() * 1.6;
-            const flightCost = Math.round(100 * (config.cost.base + config.cost.time * operatingMinutes +
-                config.cost.manualDistance * manualKm + config.cost.localJump * localJumps) * (emptyReturn ? 1.65 : 1));
+            const flightCost = Math.round(100 * tripCost(config.cost, operatingMinutes, manualKm, localJumps, 0,
+                ship.operatingCostCR ?? 0));
+            const emptyKm = localJumps ? config.route.quantumManualKm : main.route.physicalKm;
+            const emptyLegCents = emptyReturn ? Math.round(100 * tripCost(config.cost, emptyMinutes, emptyKm, localJumps, 0,
+                ship.operatingCostCR ?? 0)) : 0;
             const weights = chosen.map(item => Math.max(item.cargo.massKg, item.cargo.volumeM3 * config.pricing.volumeDensity) * item.definition.units);
             const totalWeight = weights.reduce((sum, value) => sum + value, 0);
             let weightThrough = 0;
@@ -158,10 +165,11 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
                 returns.push({ career, order: n, cargo: cargo.id, tier: cargo.tier, difficulty: definition.difficulty,
                     service: definition.service, minutes, realMinutes: (minutes + emptyMinutes) * weights[i] / totalWeight,
                     rewardCents: quote.rewardCents, profitCents, delayCents, damageCents, share,
+                    unallocatedCents: i === 0 ? emptyLegCents : 0,
                     completed: delayCents < quote.rewardCents, emptyReturn, utilization: Math.max(mass / ship.massKg, volume / ship.volumeM3),
                     supply: marketSupply, demand: marketDemand });
             }
-            balance += tripNet;
+            balance += tripNet - emptyLegCents;
             if (!ownedUpgrade && balance >= beginning + 2 * config.pricesCR.ExpandedStorage * 100 &&
                 ['Profit Maximizer', 'Batch Delivery', 'Experienced'].includes(strategy)) {
                 balance -= config.pricesCR.ExpandedStorage * 100;
@@ -169,12 +177,13 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
                 ship.volumeM3 *= 1.35;
                 ownedUpgrade = true;
             }
-            if (balance < 0) { failed = true; bankruptcyCount++; }
+            if (balance < 0 && !config.accounting?.recoveryCredit) { failed = true; bankruptcyCount++; }
             snapshots.push({ career, order: n, balanceCents: balance, ownedUpgrade });
         }
+        if (!failed && balance < 0) bankruptcyCount++;
     }
 
-    const profit = returns.reduce((sum, row) => sum + row.profitCents, 0);
+    const profit = returns.reduce((sum, row) => sum + row.profitCents - row.unallocatedCents, 0);
     const minutes = returns.reduce((sum, row) => sum + row.realMinutes, 0);
     const length = returns.length;
     const summary = {

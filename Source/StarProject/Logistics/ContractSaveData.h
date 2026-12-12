@@ -48,6 +48,8 @@ struct FContractInstance
     UPROPERTY() int32 LocalJumps = 0;
     UPROPERTY() int32 InterplanetaryJumps = 0;
     UPROPERTY() int64 AllocatedCost = 0;
+    UPROPERTY() int64 PrepaidTravel = 0;
+    UPROPERTY() bool PickupOnCredit = false;
     UPROPERTY() int64 LateDeduction = 0;
     UPROPERTY() int64 DamageDeduction = 0;
     UPROPERTY() int64 InsuranceCompensation = 0;
@@ -71,6 +73,12 @@ struct FTransportShare
     UPROPERTY() TArray<FString> CargoIds;
     UPROPERTY() double Weight = 0.;
     UPROPERTY() int64 Cents = 0;
+};
+
+UENUM()
+enum class ETransportPurpose : uint8
+{
+    PersonalTravel, LoadedTransport, EmptyRepositioning, EmptyReturn, MaintenanceTravel, TestOrTutorialTravel
 };
 
 USTRUCT()
@@ -97,6 +105,10 @@ struct FTransportTrip
     UPROPERTY() double LocalRate = 0.;
     UPROPERTY() double InterplanetaryRate = 0.;
     UPROPERTY() int64 Cost = 0;
+    UPROPERTY() int64 UnallocatedCost = 0;
+    UPROPERTY() bool DirectDebit = false;
+    UPROPERTY() ETransportPurpose Purpose = ETransportPurpose::PersonalTravel;
+    UPROPERTY() double VehicleRate = 0.;
     UPROPERTY() TArray<FTransportShare> Shares;
 };
 

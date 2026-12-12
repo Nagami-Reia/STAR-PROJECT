@@ -16,6 +16,7 @@ inline Money Cents(double Credits)
 struct Rates
 {
     double Base, Time, ManualDistance, LocalJump, InterplanetaryJump, Mass;
+    double Vehicle = 0.0;
 };
 
 struct Travel
@@ -27,7 +28,7 @@ struct Travel
 inline double TripCost(const Rates& R, const Travel& T)
 {
     return R.Base + R.Time * T.Minutes + R.ManualDistance * T.ManualKm
-        + R.LocalJump * T.LocalJumps + R.InterplanetaryJump * T.InterplanetaryJumps;
+        + R.LocalJump * T.LocalJumps + R.InterplanetaryJump * T.InterplanetaryJumps + R.Vehicle;
 }
 
 struct RouteInputs
@@ -67,6 +68,11 @@ inline Money AlternateQuote(double ReferenceCost, double ChargeableMass, double 
     double WeightRate, double Tier, double Service, double Market, double Premium)
 {
     return Cents(ReferenceCost + (BaseMargin + WeightRate * ChargeableMass) * Tier * Service * Market + Premium);
+}
+
+inline Money SettlementCash(Money Reward, Money DelayCharge, Money LiabilityCharge, Money Allocated, Money Prepaid)
+{
+    return Reward - DelayCharge - LiabilityCharge - (Allocated - Prepaid);
 }
 
 inline Money ThroughShare(Money Total, double CumulativeWeight, double TotalWeight)

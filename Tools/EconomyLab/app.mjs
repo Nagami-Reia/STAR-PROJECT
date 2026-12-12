@@ -229,7 +229,7 @@ find('simulation-json').addEventListener('click', () => {
 });
 find('simulation-csv').addEventListener('click', () => {
     const columns = ['strategy', 'career', 'order', 'cargo', 'tier', 'difficulty', 'service', 'minutes', 'realMinutes',
-        'rewardCents', 'profitCents', 'delayCents', 'damageCents', 'share', 'completed', 'emptyReturn', 'utilization', 'supply', 'demand'];
+        'rewardCents', 'profitCents', 'delayCents', 'damageCents', 'share', 'unallocatedCents', 'completed', 'emptyReturn', 'utilization', 'supply', 'demand'];
     const escape = value => typeof value === 'string' ? '"' + value.replaceAll('"', '""') + '"' : String(value);
     const rows = experiments.flatMap(({ strategy, contracts }) =>
         contracts.map(record => columns.map(key => escape(key === 'strategy' ? strategy : record[key])).join(',')));

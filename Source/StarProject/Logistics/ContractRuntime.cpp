@@ -6,6 +6,8 @@
 #include "Dom/JsonObject.h"
 #include "HAL/FileManager.h"
 #include "Misc/Crc.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonSerializer.h"
@@ -109,10 +111,15 @@ int32 WeightedIndex(FRandomStream& Random, const TArray<double>& Choices)
     return INDEX_NONE;
 }
 
+FString LegChargeKey(int32 Id)
+{
+    return FString::Printf(TEXT("transport/%d/operating"), Id);
+}
+
 int64 OperatingCost(const FTransportTrip& Trip)
 {
     using namespace LogisticsEconomy;
-    return Cents(TripCost({Trip.BaseRate, Trip.TimeRate, Trip.DistanceRate, Trip.LocalRate, Trip.InterplanetaryRate, 0.},
+    return Cents(TripCost({Trip.BaseRate, Trip.TimeRate, Trip.DistanceRate, Trip.LocalRate, Trip.InterplanetaryRate, 0., Trip.VehicleRate},
         {Trip.OperatingSeconds / 60., Trip.ManualKm, Trip.LocalJumps, Trip.InterplanetaryJumps}));
 }
 }
@@ -133,7 +140,7 @@ bool FContractInstance::Advance(EContractStage Next)
 bool FFreightEconomySave::Valid() const
 {
     if (Schema == 0) return Contracts.IsEmpty() && Ledger.IsEmpty() && ActiveTrip.Id == 0 && Trips.IsEmpty();
-    if (Schema != 2 || OpeningBalance < 0 || OpeningBalance > MoneyLimit || Balance < -MoneyLimit || Balance > MoneyLimit ||
+    if ((Schema != 2 && Schema != 3) || OpeningBalance < 0 || OpeningBalance > MoneyLimit || Balance < -MoneyLimit || Balance > MoneyLimit ||
         !Nonnegative(WorldSeconds) || !Nonnegative(RealPlaySeconds) || StockEpoch < 0 ||
         Deliveries < 0 || Reputation < 0) return false;
 
@@ -151,7 +158,9 @@ bool FFreightEconomySave::Valid() const
             !Nonnegative(Job.OperatingSeconds) || !Nonnegative(Job.QuantumSeconds, Job.OperatingSeconds) ||
             !Nonnegative(Job.ApproachSeconds, Job.OperatingSeconds) || !Nonnegative(Job.LandingSeconds, Job.OperatingSeconds) ||
             !Nonnegative(Job.ManualKm) || Job.LocalJumps < 0 || Job.InterplanetaryJumps < 0 ||
-            Job.AllocatedCost < 0 || Job.AllocatedCost > MoneyLimit || Job.LateDeduction < 0 || Job.LateDeduction > T.Reward ||
+            Job.AllocatedCost < 0 || Job.AllocatedCost > MoneyLimit ||
+            Job.PrepaidTravel < 0 || Job.PrepaidTravel > Job.AllocatedCost ||
+            (Schema == 2 && (Job.PrepaidTravel != 0 || Job.PickupOnCredit)) || (Job.PickupOnCredit && !Job.PickupPaid) || Job.LateDeduction < 0 || Job.LateDeduction > T.Reward ||
             Job.DamageDeduction < 0 || Job.DamageDeduction > T.LiabilityCap ||
             Job.InsuranceCompensation < 0 || Job.InsuranceCompensation > T.DeclaredValue)
             return false;
@@ -191,37 +200,26 @@ bool FFreightEconomySave::Valid() const
         if (Job.Stage() == Stage::Settled || Job.Stage() == Stage::Failed)
         {
             if (!Job.PickupPaid) return false;
-            ExpectedLedger.Add(T.Id + TEXT("/settlement"), T.Reward - Job.LateDeduction - Job.DamageDeduction - Job.AllocatedCost);
+            ExpectedLedger.Add(T.Id + TEXT("/settlement"), LogisticsEconomy::SettlementCash(T.Reward, Job.LateDeduction, Job.DamageDeduction, Job.AllocatedCost, Job.PrepaidTravel));
             if (Job.Stage() == Stage::Settled)
             {
                 ++Successes;
                 EarnedReputation += T.DeliveryReputation;
             }
         }
-        if (Job.Stage() == Stage::Cancelled && Job.PickupPaid) ExpectedLedger.Add(T.Id + TEXT("/return"), -Job.AllocatedCost - Job.DamageDeduction);
+        if (Job.Stage() == Stage::Cancelled && Job.PickupPaid) ExpectedLedger.Add(T.Id + TEXT("/return"), -Job.AllocatedCost + Job.PrepaidTravel - Job.DamageDeduction);
     }
     for (const auto& Purchase : Purchases)
     {
         if (Purchase.Key.IsEmpty() || Purchase.Value <= 0 || Purchase.Value > MoneyLimit) return false;
         ExpectedLedger.Add(TEXT("upgrade/") + Purchase.Key, -Purchase.Value);
     }
-    if (Successes != Deliveries || EarnedReputation != Reputation || (!Tracked.IsEmpty() && !ContractIds.Contains(Tracked)) ||
-        ExpectedLedger.Num() != Ledger.Num()) return false;
-    int64 Running = OpeningBalance;
-    for (const auto& Entry : Ledger)
-    {
-        const int64* Expected = ExpectedLedger.Find(Entry.Key);
-        if (!Expected || *Expected != Entry.Amount || Entry.Amount < -MoneyLimit || Entry.Amount > MoneyLimit) return false;
-        Running += Entry.Amount;
-        if (Running < -MoneyLimit || Running > MoneyLimit || Running != Entry.BalanceAfter) return false;
-        ExpectedLedger.Remove(Entry.Key);
-    }
-    if (Running != Balance) return false;
     for (const auto& Entry : Stock) if (Entry.Value < 0) return false;
     for (const auto& Entry : GeneratedEpochs) if (Entry.Value < 0 || Entry.Value > StockEpoch) return false;
 
     TSet<int32> TripIds;
     TMap<FString, int64> Allocations;
+    TMap<FString, int64> Prepayments;
     auto CheckTrip = [&](const FTransportTrip& Trip, bool Closed)
     {
         if (Trip.Id <= 0 || TripIds.Contains(Trip.Id) || Trip.Vehicle.IsEmpty() ||
@@ -233,7 +231,9 @@ bool FFreightEconomySave::Valid() const
             Trip.LocalJumps < 0 || Trip.InterplanetaryJumps < 0 ||
             !Nonnegative(Trip.BaseRate, 100000.) || !Nonnegative(Trip.TimeRate, 100000.) ||
             !Nonnegative(Trip.DistanceRate, 100000.) || !Nonnegative(Trip.LocalRate, 100000.) ||
-            !Nonnegative(Trip.InterplanetaryRate, 100000.)) return false;
+            !Nonnegative(Trip.InterplanetaryRate, 100000.) || !Nonnegative(Trip.VehicleRate, 100000.) ||
+            (Schema == 2 && Trip.DirectDebit) || Trip.UnallocatedCost < 0 ||
+            static_cast<uint8>(Trip.Purpose) > static_cast<uint8>(ETransportPurpose::TestOrTutorialTravel)) return false;
         TripIds.Add(Trip.Id);
         if (Closed ? (Trip.Cost < 0 || Trip.Cost > MoneyLimit || Trip.Cost != OperatingCost(Trip)) : Trip.Cost != 0)
             return false;
@@ -256,13 +256,32 @@ bool FFreightEconomySave::Valid() const
             int64& Allocation = Allocations.FindOrAdd(Share.ContractId);
             if (Share.Cents > MoneyLimit - Allocation) return false;
             Allocation += Share.Cents;
+            if (Trip.DirectDebit) Prepayments.FindOrAdd(Share.ContractId) += Share.Cents;
+        }
+        if (Trip.DirectDebit)
+        {
+            if (Trip.UnallocatedCost != Trip.Cost - Sum) return false;
+            if (Closed) ExpectedLedger.Add(LegChargeKey(Trip.Id), -Trip.Cost);
         }
         return Trip.Shares.IsEmpty() || Sum == Trip.Cost;
     };
     for (const auto& Trip : Trips) if (!CheckTrip(Trip, true)) return false;
     if (ActiveTrip.Id != 0 && !CheckTrip(ActiveTrip, false)) return false;
     for (const auto& Job : Contracts)
-        if (!Job.Legacy && Job.AllocatedCost != Allocations.FindRef(Job.Terms.Id)) return false;
+        if ((!Job.Legacy && Job.AllocatedCost != Allocations.FindRef(Job.Terms.Id)) ||
+            Job.PrepaidTravel != Prepayments.FindRef(Job.Terms.Id)) return false;
+    if (Successes != Deliveries || EarnedReputation != Reputation || (!Tracked.IsEmpty() && !ContractIds.Contains(Tracked)) ||
+        ExpectedLedger.Num() != Ledger.Num()) return false;
+    int64 Running = OpeningBalance;
+    for (const auto& Entry : Ledger)
+    {
+        const int64* Expected = ExpectedLedger.Find(Entry.Key);
+        if (!Expected || *Expected != Entry.Amount || Entry.Amount < -MoneyLimit || Entry.Amount > MoneyLimit) return false;
+        Running += Entry.Amount;
+        if (Running < -MoneyLimit || Running > MoneyLimit || Running != Entry.BalanceAfter) return false;
+        ExpectedLedger.Remove(Entry.Key);
+    }
+    if (Running != Balance) return false;
     return true;
 }
 
@@ -314,7 +333,7 @@ bool FContractRuntime::Initialize(const TArray<FFreightSite>& Sites, TSharedPtr<
     }
     if (State.Schema == 0)
     {
-        State.Schema = 2;
+        State.Schema = 3;
         State.OpeningBalance = State.Balance = LogisticsEconomy::Cents(Number(*Config, TEXT("startingBalanceCR"), 0.));
         State.MarketSeed = static_cast<int32>(Number(Section(*Config, TEXT("market")), TEXT("seed"), 84127., MAX_int32));
     }
@@ -355,9 +374,13 @@ bool FContractRuntime::Eligible(const FDeliveryTerms& Terms) const
 void FContractRuntime::Restore(const FFreightEconomySave& Saved, const FLogisticsSaveData& Legacy)
 {
     State = Saved;
+    if (State.Schema == 2) State.Schema = 3;
+    // Completed Phase II trips retain their original settlement treatment.
+    // The legacy active leg closes under the rules it started with.
+
     if (State.Schema == 0 && Legacy.Schema == 1 && Legacy.Stage != EDeliveryStage::Available)
     {
-        State.Schema = 2;
+        State.Schema = 3;
         State.OpeningBalance = Legacy.OpeningBalance;
         State.Balance = Legacy.Balance;
         State.Deliveries = Legacy.Deliveries;
@@ -427,7 +450,16 @@ void FContractRuntime::OpenMarket(const FString& Node, bool Parked)
     if (Parked)
     {
         if (State.ActiveTrip.Id != 0) CloseTrip(Node);
-        if (!State.Trips.IsEmpty() && State.Trips.Last().Destination.IsEmpty()) State.Trips.Last().Destination = Node;
+        if (!State.Trips.IsEmpty() && State.Trips.Last().Destination.IsEmpty())
+        {
+            auto& Latest = State.Trips.Last();
+            Latest.Destination = Node;
+            const auto* Previous = State.Trips.Num() > 1 ? &State.Trips[State.Trips.Num() - 2] : nullptr;
+            if (Previous && Latest.Shares.IsEmpty() && Previous->Shares.Num() > 0 && !Latest.Origin.IsEmpty() &&
+                Previous->Destination == Latest.Origin && Previous->Origin == Node &&
+                (Latest.Purpose == ETransportPurpose::PersonalTravel || Latest.Purpose == ETransportPurpose::EmptyRepositioning))
+                Latest.Purpose = ETransportPurpose::EmptyReturn;
+        }
         State.LastTerminal = Node;
     }
     const auto& Market = Section(*Config, TEXT("market"));
@@ -685,10 +717,17 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
         Message = TEXT("The vessel has insufficient mass or volume capacity.");
         return false;
     }
-    if (Pickup && !Job->PickupPaid && State.Balance < PickupCost(T))
+    const bool NeedsCredit = Pickup && !Job->PickupPaid && State.Balance < PickupCost(T);
+    if (NeedsCredit)
     {
-        Message = TEXT("Insufficient credits for the pickup charges.");
-        return false;
+        bool CreditEnabled = true;
+        Section(*Config, TEXT("accounting")).TryGetBoolField(TEXT("recoveryCredit"), CreditEnabled);
+        const bool CreditInUse = State.Contracts.ContainsByPredicate([](const auto& Item) { return Item.Active() && Item.PickupOnCredit; });
+        if (!CreditEnabled || CreditInUse)
+        {
+            Message = TEXT("Pickup needs funds. Finish the current recovery contract before using more credit.");
+            return false;
+        }
     }
 
     if (Drop)
@@ -718,12 +757,14 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
         {
             Post(T.Id + TEXT("/pickup"), -PickupCost(T));
             Job->PickupPaid = true;
+            Job->PickupOnCredit = NeedsCredit;
             Job->FirstPickupAt = State.WorldSeconds;
             Job->Advance(Stage::PickedUp);
             Job->Advance(Stage::InTransit);
         }
         State.Tracked = T.Id;
-        Message = TEXT("Cargo loaded.");
+        Message = NeedsCredit ? TEXT("Cargo loaded on operator credit. The pickup charge is included in your balance.")
+                              : TEXT("Cargo loaded.");
     }
     else if (Drop)
     {
@@ -770,7 +811,7 @@ void FContractRuntime::Finish(FContractInstance& Job, bool Returning)
     if (Returning)
     {
         Job.Advance(Stage::Cancelled);
-        if (Job.PickupPaid) Post(T.Id + TEXT("/return"), -Job.AllocatedCost - Job.DamageDeduction);
+        if (Job.PickupPaid) Post(T.Id + TEXT("/return"), -Job.AllocatedCost + Job.PrepaidTravel - Job.DamageDeduction);
     }
     else
     {
@@ -785,7 +826,7 @@ void FContractRuntime::Finish(FContractInstance& Job, bool Returning)
             ++State.Deliveries;
             State.Reputation += T.DeliveryReputation;
         }
-        Post(T.Id + TEXT("/settlement"), T.Reward - Job.AllocatedCost - Job.LateDeduction - Job.DamageDeduction);
+        Post(T.Id + TEXT("/settlement"), LogisticsEconomy::SettlementCash(T.Reward, Job.LateDeduction, Job.DamageDeduction, Job.AllocatedCost, Job.PrepaidTravel));
     }
     if (State.Tracked == T.Id) State.Tracked.Reset();
 }
@@ -809,7 +850,7 @@ double FContractRuntime::LoadedM3() const
 void FContractRuntime::Observe(double SimulationSeconds, double RealSeconds, bool Operating, double ManualKm,
     bool Quantum, bool Jump, bool Interplanetary, bool Landed, bool Approach, bool Landing)
 {
-    if (State.Schema != 2 || !Nonnegative(SimulationSeconds, 60.) || !Nonnegative(RealSeconds, 60.) ||
+    if (State.Schema != 3 || !Nonnegative(SimulationSeconds, 60.) || !Nonnegative(RealSeconds, 60.) ||
         !Nonnegative(ManualKm)) return;
     State.WorldSeconds = FMath::Min(ClockLimit, State.WorldSeconds + SimulationSeconds);
     State.RealPlaySeconds = FMath::Min(ClockLimit, State.RealPlaySeconds + RealSeconds);
@@ -833,6 +874,12 @@ void FContractRuntime::Observe(double SimulationSeconds, double RealSeconds, boo
         Trip.DistanceRate = Number(Cost, TEXT("manualDistance"), .8, 100000.);
         Trip.LocalRate = Number(Cost, TEXT("localJump"), 35., 100000.);
         Trip.InterplanetaryRate = Number(Cost, TEXT("interplanetaryJump"), 180., 100000.);
+        Trip.VehicleRate = Number(Section(*Config, TEXT("ship")), TEXT("operatingCostCR"), 0., 100000.);
+        Trip.DirectDebit = true;
+        const auto* Tracked = Find(State.Tracked);
+        if (Tracked && Tracked->Active()) Trip.Purpose = ETransportPurpose::EmptyRepositioning;
+        if (FParse::Param(FCommandLine::Get(), TEXT("LogisticsMaintenanceTravel")))
+            Trip.Purpose = ETransportPurpose::MaintenanceTravel;
         for (const auto& Job : State.Contracts)
         {
             if (!Job.Active()) continue;
@@ -843,6 +890,15 @@ void FContractRuntime::Observe(double SimulationSeconds, double RealSeconds, boo
             Share.Weight = Job.Terms.ChargeableKg * Units / Job.Terms.Units;
             for (const auto& Cargo : Job.Cargo)
                 if (Cargo.Holder == Vessel) Share.CargoIds.Add(Cargo.Id);
+        }
+        if (!Trip.Shares.IsEmpty()) Trip.Purpose = ETransportPurpose::LoadedTransport;
+        if (FParse::Param(FCommandLine::Get(), TEXT("LogisticsTutorialTravel")))
+            Trip.Purpose = ETransportPurpose::TestOrTutorialTravel;
+        bool Exempt = false;
+        Section(*Config, TEXT("accounting")).TryGetBoolField(TEXT("exemptExplicitTestOrTutorial"), Exempt);
+        if (Exempt && Trip.Purpose == ETransportPurpose::TestOrTutorialTravel)
+        {
+            Trip.BaseRate = Trip.TimeRate = Trip.DistanceRate = Trip.LocalRate = Trip.InterplanetaryRate = Trip.VehicleRate = 0.;
         }
     }
     Trip.OperatingSeconds += SimulationSeconds;
@@ -878,6 +934,7 @@ void FContractRuntime::CloseTrip(const FString& Destination)
         auto* Job = State.Contracts.FindByPredicate([&](const auto& Item) { return Item.Terms.Id == Share.ContractId; });
         if (!Job) continue;
         Job->AllocatedCost += Share.Cents;
+        if (Trip.DirectDebit) Job->PrepaidTravel += Share.Cents;
         Job->OperatingSeconds += Trip.OperatingSeconds;
         Job->QuantumSeconds += Trip.QuantumSeconds;
         Job->ApproachSeconds += Trip.ApproachSeconds;
@@ -886,6 +943,8 @@ void FContractRuntime::CloseTrip(const FString& Destination)
         Job->LocalJumps += Trip.LocalJumps;
         Job->InterplanetaryJumps += Trip.InterplanetaryJumps;
     }
+    Trip.UnallocatedCost = Trip.Cost - Assigned;
+    if (Trip.DirectDebit) Post(LegChargeKey(Trip.Id), -Trip.Cost);
     State.Trips.Add(MoveTemp(Trip));
     Trip = FTransportTrip();
 }

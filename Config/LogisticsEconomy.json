@@ -167,7 +167,12 @@
     "defaultStock": 16,
     "minimumReputation": 0
   },
+  "accounting": {
+    "recoveryCredit": true,
+    "exemptExplicitTestOrTutorial": false
+  },
   "ship": {
+    "operatingCostCR": 0,
     "id": "SurveyVessel",
     "massKg": 750,
     "volumeM3": 4,
