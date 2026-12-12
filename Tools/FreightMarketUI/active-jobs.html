@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Active Jobs | STAR-PROJECT</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/market.css">
+  <link rel="stylesheet" href="styles/active-jobs.css">
+  <script type="module" src="src/active-jobs.mjs"></script>
+</head>
+<body class="active-jobs">
+  <header id="masthead"></header>
+  <nav id="market-nav"></nav>
+  <main class="jobs-layout">
+    <section class="jobs-grid" id="jobs-registry"></section>
+    <aside id="jobs-inspector"></aside>
+    <section id="jobs-plan"></section>
+  </main>
+  <input id="jobs-file" type="file" accept=".json,application/json" hidden>
+  <div id="announcement" role="status" aria-live="polite"></div>
+</body>
+</html>

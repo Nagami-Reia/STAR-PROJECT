@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Active Jobs Lab | STAR-PROJECT</title>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/lab.css">
+  <script type="module" src="/lab.mjs"></script>
+</head>
+<body>
+  <header>
+    <div><p class="kicker">STAR-PROJECT</p><h1>Active Jobs Lab</h1></div>
+    <span class="pill warning">Fixture mode · Shared C++ core</span>
+  </header>
+  <main>
+    <section class="controls" aria-label="Fixture controls">
+      <div class="action-row">
+        <label>Scenario <select id="scenario" aria-label="Scenario" disabled></select></label>
+        <button data-command="import">Import accepted assignment fixture</button>
+        <button data-command="optimize">Optimize draft stops</button>
+        <button data-command="candidate">Evaluate candidate</button>
+        <button data-command="reprice">Revise market quote</button>
+      </div>
+      <div class="action-row">
+        <label>Facility <select id="facility" aria-label="Simulation facility" disabled></select></label>
+        <button data-command="arrive">Simulate arrival</button>
+        <button data-command="advance">Advance 5 min</button>
+        <label>Units <input id="units" aria-label="Cargo units" type="number" min="1" max="20" value="2"></label>
+        <button data-command="pickup">Simulate pickup</button>
+        <button data-command="deliver">Simulate delivery</button>
+        <button data-command="inspect">Record inspection</button>
+        <button data-command="cancel">Cancel selected job</button>
+        <button data-command="return">Return loaded cargo</button>
+      </div>
+      <div class="action-row">
+        <button data-command="route">Inject route failure</button>
+        <button data-command="vehicle">Inject vehicle failure</button>
+        <button data-command="replay">Replay last cargo evidence</button>
+        <button data-local="save">Save snapshot</button>
+        <button data-local="restore" disabled>Restore saved snapshot</button>
+      </div>
+    </section>
+    <div id="report" class="report">
+      <p id="outcome" role="status" aria-live="polite">Starting fixture engine…</p>
+      <p id="environment"></p>
+    </div>
+    <div id="inspectors" aria-label="Active jobs state"></div>
+  </main>
+</body>
+</html>

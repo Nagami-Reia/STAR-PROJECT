@@ -136,7 +136,9 @@ bool FContractInstance::Advance(EContractStage Next)
 
 bool FFreightEconomySave::Valid() const
 {
-    if (Schema == 0) return Contracts.IsEmpty() && AcceptanceRecords.IsEmpty() && Ledger.IsEmpty() && ActiveTrip.Id == 0 && Trips.IsEmpty();
+    if (Schema == 0) return Contracts.IsEmpty() && AcceptanceRecords.IsEmpty() && Jobs.Events.IsEmpty() &&
+        Jobs.Plan.Actions.IsEmpty() && Jobs.Plan.Revision == 0 && Jobs.NextEventSequence == 1 &&
+        Jobs.Priorities.IsEmpty() && Jobs.Archived.IsEmpty() && Ledger.IsEmpty() && ActiveTrip.Id == 0 && Trips.IsEmpty();
     if ((Schema != 2 && Schema != 3) || OpeningBalance < 0 || OpeningBalance > MoneyLimit || Balance < -MoneyLimit || Balance > MoneyLimit ||
         !Nonnegative(WorldSeconds) || !Nonnegative(RealPlaySeconds) || StockEpoch < 0 ||
         Deliveries < 0 || Reputation < 0 || MarketRegistry.NextOfferSerial < 1 ||
@@ -235,6 +237,46 @@ bool FFreightEconomySave::Valid() const
             AcceptanceKeys.Contains(Entry.Key) || AcceptedContracts.Contains(Entry.ContractId)) return false;
         AcceptanceKeys.Add(Entry.Key);
         AcceptedContracts.Add(Entry.ContractId);
+    }
+    const auto IsKnownJob = [&](const FString& Id)
+    {
+        const auto* Job = ContractIds.FindRef(Id);
+        return Job && Job->History.Contains(Stage::Accepted);
+    };
+    if (Jobs.NextEventSequence < 1 || Jobs.Events.Num() > 128 || Jobs.Plan.Revision < 0 ||
+        Jobs.Plan.Actions.Num() > 512 || !Nonnegative(Jobs.Plan.CreatedAt, WorldSeconds) ||
+        (Jobs.Plan.Revision == 0 && (!Jobs.Plan.Actions.IsEmpty() || !Jobs.Plan.Id.IsEmpty())) ||
+        (Jobs.Plan.Revision > 0 && (Jobs.Plan.Id != TEXT("FreightPlan/") + Jobs.Plan.VehicleId ||
+            Jobs.Plan.VehicleId.IsEmpty()))) return false;
+    int64 JobSequence = 0;
+    double EventTime = 0.;
+    for (const auto& Event : Jobs.Events)
+    {
+        if (Event.Sequence <= JobSequence || Event.Sequence >= Jobs.NextEventSequence ||
+            !Nonnegative(Event.WorldTime, WorldSeconds) || Event.WorldTime < EventTime ||
+            Event.Kind.IsEmpty() || !IsKnownJob(Event.ContractId)) return false;
+        JobSequence = Event.Sequence;
+        EventTime = Event.WorldTime;
+        TSet<FString> References;
+        for (const FString& Id : Event.CargoIds)
+        {
+            if (References.Contains(Id) || CargoOwners.FindRef(Id) != Event.ContractId) return false;
+            References.Add(Id);
+        }
+    }
+    for (const auto& Priority : Jobs.Priorities)
+        if (!IsKnownJob(Priority.Key) || Priority.Value < 0 || Priority.Value > 2) return false;
+    for (const FString& Id : Jobs.Archived)
+    {
+        if (!IsKnownJob(Id)) return false;
+        const Stage Status = ContractIds.FindRef(Id)->Stage();
+        if (Status != Stage::Settled && Status != Stage::Failed && Status != Stage::Cancelled) return false;
+    }
+    for (const auto& Action : Jobs.Plan.Actions)
+    {
+        const auto* Job = ContractIds.FindRef(Action.ContractId);
+        if (!IsKnownJob(Action.ContractId) || Action.Quantity < 1 || Action.Quantity > Job->Terms.Units ||
+            (Action.Kind != TEXT("pickup") && Action.Kind != TEXT("deliver") && Action.Kind != TEXT("return"))) return false;
     }
     for (const auto& Purchase : Purchases)
     {
@@ -1484,6 +1526,7 @@ FFreightAcceptanceResult FContractRuntime::SubmitAcceptanceRequest(const FFreigh
             case Checkpoint::Registration:
                 Candidate.Tracked = Job.Terms.Id;
                 Candidate.AcceptanceRecords.Add(Receipt);
+                RecordJobEvent(Candidate, Job.Terms.Id, TEXT("jobCreated"), TEXT("accepted"));
                 RecordMarketEvent(Candidate, Job.Terms.Id, TEXT("assigned"), TEXT("playerAssigned"));
                 NotifyMarketChange(Candidate, Origin);
                 NotifyMarketChange(Candidate, Job.Terms.Destination);
@@ -1559,6 +1602,10 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
             if (BeforePickup) RecordMarketEvent(T.Id, TEXT("cancelled"), TEXT("cancelledBeforePickup"));
             Message = TEXT("Contract cancelled.");
         }
+        if (State.Jobs.Plan.Actions.RemoveAll([&](const auto& Item) { return Item.ContractId == T.Id; }) &&
+            State.Jobs.Plan.Revision < MAX_int32) ++State.Jobs.Plan.Revision;
+        RecordJobEvent(State, T.Id, Job->Stage() == Stage::Returning ? TEXT("recoveryRequired") : TEXT("jobCancelled"),
+            BeforePickup ? TEXT("beforePickup") : TEXT("carrierCancellation"));
         return true;
     }
 
@@ -1627,6 +1674,9 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
             Job->Advance(Stage::Returning);
             State.Tracked = T.Id;
             Message = TEXT("Cargo failed inspection. Return the shipment to its origin.");
+            if (State.Jobs.Plan.Actions.RemoveAll([&](const auto& Item) { return Item.ContractId == T.Id; }) &&
+                State.Jobs.Plan.Revision < MAX_int32) ++State.Jobs.Plan.Revision;
+            RecordJobEvent(State, T.Id, TEXT("cargoRejected"), TEXT("inspection"), CargoIds);
             return true;
         }
     }
@@ -1673,6 +1723,18 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
         PostGoods(T.Origin, T.CargoId, TEXT("playerReturns"), Units);
         if (UnitsAt(*Job, Vessel) == 0) Finish(*Job, true);
         Message = TEXT("Cargo returned to its origin.");
+    }
+    const TCHAR* Kind = Pickup ? TEXT("pickup") : Drop ? TEXT("deliver") : TEXT("return");
+    AdvancePlannedAction(T.Id, Kind, Units);
+    RecordJobEvent(State, T.Id, Pickup ? TEXT("cargoPickedUp") : Drop ? TEXT("cargoDelivered") : TEXT("cargoReturned"),
+        Drop && Job->Stage() == Stage::InTransit ? TEXT("partial") : TEXT(""), CargoIds);
+    if (!Job->Active())
+    {
+        if (State.Jobs.Plan.Actions.RemoveAll([&](const auto& Item) { return Item.ContractId == T.Id; }) &&
+            State.Jobs.Plan.Revision < MAX_int32) ++State.Jobs.Plan.Revision;
+        const TCHAR* End = Job->Stage() == Stage::Settled ? TEXT("jobCompleted") :
+            Job->Stage() == Stage::Failed ? TEXT("jobFailed") : TEXT("jobCancelled");
+        RecordJobEvent(State, T.Id, End);
     }
     return true;
 }
@@ -1887,6 +1949,7 @@ bool FContractRuntime::RecordDamage(const FString& ContractId, const FString& Ca
             Piece.Condition -= Applied;
             Piece.DamageCauses.Add(Cause);
             Piece.DamageAmounts.Add(Applied);
+            RecordJobEvent(State, ContractId, TEXT("cargoDamaged"), TEXT("damageReport"), {CargoId});
             return true;
         }
     }

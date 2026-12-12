@@ -1,4 +1,5 @@
 const entries = {
+    activeJobs:['Active jobs','进行中的任务'],
     upfront:['Due at acceptance','接单时应付'], pickupFee:['Due at pickup','提货时应付'],
     cancelled:['Cancelled','已取消'], cancelledBeforePickup:['Cancelled before pickup.','提货前已取消。'],
     OfferMissing:['Offer unavailable','报价不可用'], OfferExpired:['Offer expired','报价已过期'],

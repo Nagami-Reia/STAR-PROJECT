@@ -79,6 +79,7 @@ function uiHeader() {
       <div class="nav-actions">
         ${(preferences.filtersHidden||innerWidth<=650)?iconButton('toggle-filters','showFilters','sliders'):''}
         ${(preferences.inspectorHidden||innerWidth<=920)?iconButton('toggle-inspector','showDetails','box'):''}
+        <a class="jobs-link" href="active-jobs.html?lang=${preferences.language}">${t('activeJobs')}</a>
         ${button('import',t('import'),'upload')}${button('scenarios',t('demo'),'clock')}
         ${iconButton('settings','settings','sliders')}${button('language',preferences.language==='zh'?'EN':'中文','','mono','aria-label="Language / 语言"')}
       </div>`;

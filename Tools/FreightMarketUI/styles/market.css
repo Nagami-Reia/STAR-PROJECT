@@ -195,3 +195,6 @@ dialog::backdrop{background:#0b0e11b5}
   .ident{display:none}.brand strong{white-space:nowrap}.book-actions{gap:3px}
   .book-actions button{padding-inline:6px}.map-legend{gap:7px}.nav-actions button{min-height:27px}
 }
+
+.jobs-link{display:inline-flex;align-items:center;min-height:28px;padding-inline:5px;white-space:nowrap}
+@media(max-width:650px){#market-nav .nav-actions{flex-wrap:wrap;gap:4px}}

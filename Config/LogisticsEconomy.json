@@ -274,6 +274,10 @@
     "deliveryReputation": 1,
     "failureReputation": -1
   },
+  "activeJobs": {
+    "tightSeconds": 900,
+    "atRiskSeconds": 300
+  },
   "starter": {
     "id": "SP-0001",
     "title": "Aster Regional Supply",

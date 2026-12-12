@@ -69,6 +69,48 @@ int32 ASurveyPawn::DeliveryTerminalAtPilot() const
     return Freight->TerminalAt(GetActorLocation());
 }
 
+bool ASurveyPawn::SaveSuggestedFreightPlan(FString& Message)
+{
+    const int32 Index = DeliveryTerminalAtPilot();
+    if (Index == INDEX_NONE || !Delivery.Initialize(Freight->Sites()))
+    {
+        Message = TEXT("An operational plan requires a known starting terminal.");
+        return false;
+    }
+    const FString& Start = Freight->Sites()[Index].Code;
+    const auto Proposal = Delivery.SuggestActiveJobPlan(Start);
+    if (!Delivery.UpdateActiveJobPlan(Start, Proposal, Proposal.Revision, Message)) return false;
+    if (bCheckpointEnabled && !WriteCheckpoint()) Message += TEXT(" Checkpoint pending.");
+    return true;
+}
+
+bool ASurveyPawn::MoveFreightPlanStop(int32 From, int32 To, int32 ExpectedRevision, FString& Message)
+{
+    const int32 Index = DeliveryTerminalAtPilot();
+    auto Proposal = Delivery.Get().Jobs.Plan;
+    if (Index == INDEX_NONE || !Proposal.Actions.IsValidIndex(From) || !Proposal.Actions.IsValidIndex(To) ||
+        ExpectedRevision != Proposal.Revision)
+    {
+        Message = TEXT("Plan or terminal changed. Refresh the plan.");
+        return false;
+    }
+    Proposal.Actions.Swap(From, To);
+    if (!Delivery.UpdateActiveJobPlan(Freight->Sites()[Index].Code, Proposal, ExpectedRevision, Message)) return false;
+    if (bCheckpointEnabled && !WriteCheckpoint()) Message += TEXT(" Checkpoint pending.");
+    return true;
+}
+
+bool ASurveyPawn::PrioritizeFreightJob(const FString& Id, int32 Priority, FString& Message)
+{
+    if (!Delivery.SetActiveJobPriority(Id, Priority))
+    {
+        Message = TEXT("The requested active job or priority is unavailable.");
+        return false;
+    }
+    Message = Priority > 0 ? TEXT("Job marked high priority.") : TEXT("Job priority reset.");
+    return true;
+}
+
 bool ASurveyPawn::ConductFreightAcceptance(const FFreightAcceptanceRequest& Request, FString& Message)
 {
     const int32 Index = DeliveryTerminalAtPilot();

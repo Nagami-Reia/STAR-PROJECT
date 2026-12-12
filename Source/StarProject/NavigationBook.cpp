@@ -1,3 +1,5 @@
+#include "Logistics/ActiveJobPlanning.h"
+#include "Dom/JsonObject.h"
 #include "SurveyMode.h"
 #include "SurveyFreight.h"
 #include "SurveyOrbitalStation.h"
@@ -250,6 +252,17 @@ private:
                 (T.Reward - T.ReferenceCost) / (100. * T.ReferenceMinutes)));
             if (Job.Active())
             {
+                if (const auto JobStatus = Runtime.GetJob(T.Id, TerminalCode))
+                {
+                    Line(TEXT("Active job  /  ") + JobStatus->GetStringField(TEXT("lifecycle")));
+                    const TSharedPtr<FJsonObject>* Next = nullptr;
+                    if (JobStatus->TryGetObjectField(TEXT("nextAction"), Next) && Next && Next->IsValid())
+                    {
+                        const FString Target = (*Next)->GetStringField(TEXT("targetNode"));
+                        Line(TEXT("Next: ") + (*Next)->GetStringField(TEXT("type")) +
+                            (Target.IsEmpty() ? FString() : TEXT("  /  ") + SiteName(Target)));
+                    }
+                }
                 DeliveryForm->AddSlot().AutoHeight().Padding(0,2)[SNew(STextBlock).Text_Lambda([this, Id = T.Id]
                 {
                     if (!Pilot.IsValid()) return FText::GetEmpty();
@@ -297,6 +310,15 @@ private:
                 ShowReasons(TEXT("Blocked: "), Preview.blocking);
                 ShowReasons(TEXT("Warning: "), Preview.warnings);
                 ShowReasons(TEXT("Unknown: "), Preview.unknown);
+                if (Preview.CanAccept() && State.Contracts.ContainsByPredicate([](const auto& Item) { return Item.Active(); }))
+                {
+                    const auto Insertion = Runtime.EvaluateJobInsertion(TerminalCode, T.Id);
+                    Line(Insertion.found ? TEXT("Fits an estimated operational plan.") :
+                        TEXT("No feasible insertion found. Review capacity, timing, and route before accepting."));
+                    if (Insertion.comparable)
+                        Line(FString::Printf(TEXT("Estimated change: %+.1f km | %+.1f min | %+.2f CR"),
+                            Insertion.additionalDistanceKm, Insertion.additionalSeconds / 60., Insertion.additionalCostCents / 100.));
+                }
                 if (Preview.CanAccept())
                     Action(TEXT("Accept ") + T.Title, [this, Acceptance]
                     {
@@ -325,6 +347,13 @@ private:
                 if (AtOrigin && Job.Stage() != Stage::Returning)
                     Request(TEXT("Cancel contract"), EFreightAction::Cancel);
                 Request(TEXT("Track contract"), EFreightAction::Track);
+                const int32 Priority = State.Jobs.Priorities.FindRef(T.Id) > 0 ? 0 : 2;
+                Action(Priority ? TEXT("Mark high priority") : TEXT("Reset priority"), [this, Id = T.Id, Priority]
+                {
+                    FString Message;
+                    Pilot->PrioritizeFreightJob(Id, Priority, Message);
+                    return Message;
+                });
             }
             if (Job.Stage() == Stage::Settled || Job.Stage() == Stage::Failed)
             {
@@ -391,31 +420,41 @@ private:
                 return Pilot->Contracts().ExportNetwork().IsEmpty() ? FString(TEXT("Network export failed."))
                     : FString(TEXT("Network saved to Saved/Logistics/network.json."));
             });
-            TArray<FString> Stops;
-            for (const auto& Job : State.Contracts)
+            Action(TEXT("Export active jobs snapshot"), [this]
             {
-                if (!Job.Active()) continue;
-                const auto& T = Job.Terms;
-                const bool HasLoaded = Job.Cargo.ContainsByPredicate([&](const auto& Cargo) { return Cargo.Holder == Runtime.VesselId(); });
-                if (Job.Stage() == EContractStage::Returning) Stops.AddUnique(T.Origin);
-                else if (HasLoaded) Stops.AddUnique(T.Destination);
-                else if (T.Origin == TerminalCode) Stops.AddUnique(T.Destination);
-            }
-            const auto Plan = Runtime.PlanRoute(TerminalCode, Stops, true, false);
-            if (!Plan.IsEmpty())
+                return Pilot->Contracts().ExportActiveJobs(TerminalCode).IsEmpty()
+                    ? FString(TEXT("Active jobs export failed.")) : FString(TEXT("Active jobs saved to Saved/Logistics/active-jobs.json."));
+            });
+            if (State.Contracts.ContainsByPredicate([](const auto& Item) { return Item.Active(); }))
             {
-                FString Order = TerminalCode;
-                double Seconds = 0.;
-                int64 OperatingCost = 0;
-                for (const auto& Stop : Plan)
+                const auto Snapshot = Runtime.GetActiveJobsSnapshot(TerminalCode);
+                const auto Plan = Snapshot->GetObjectField(TEXT("plan"));
+                Line(Plan->GetBoolField(TEXT("saved")) ? TEXT("Saved operational plan") : TEXT("Suggested operational plan"));
+                if (!Plan->GetBoolField(TEXT("feasible")) || !Plan->GetBoolField(TEXT("complete")))
+                    Line(TEXT("The current plan needs review."));
+                const auto& PlannedStops = Plan->GetArrayField(TEXT("stops"));
+                const int32 PlanRevision = State.Jobs.Plan.Revision;
+                for (int32 I = 0; I < PlannedStops.Num(); ++I)
                 {
-                    Order += TEXT(" -> ") + Stop.Destination;
-                    Seconds += Stop.TravelSeconds + Stop.HandlingSeconds;
-                    OperatingCost += Stop.OperatingCost;
+                    const auto Stop = PlannedStops[I]->AsObject();
+                    Line(FString::Printf(TEXT("%s %d  /  %s  /  %s  /  %.0f kg after"),
+                        *Stop->GetStringField(TEXT("kind")), static_cast<int32>(Stop->GetNumberField(TEXT("units"))),
+                        *Stop->GetStringField(TEXT("jobId")), *SiteName(Stop->GetStringField(TEXT("node"))),
+                        Stop->GetNumberField(TEXT("kgAfter"))));
+                    if (I > 0 && Plan->GetBoolField(TEXT("saved")))
+                        Action(FString::Printf(TEXT("Move stop %d earlier"), I + 1), [this, I, PlanRevision]
+                        {
+                            FString Message;
+                            Pilot->MoveFreightPlanStop(I, I - 1, PlanRevision, Message);
+                            return Message;
+                        });
                 }
-                Line(TEXT("Suggested stops for local pickups and loaded cargo"));
-                Line(Order);
-                Line(FString::Printf(TEXT("%.1f min  |  %.2f CR estimated travel cost"), Seconds / 60., OperatingCost / 100.));
+                Action(TEXT("Save suggested operational plan"), [this]
+                {
+                    FString Message;
+                    Pilot->SaveSuggestedFreightPlan(Message);
+                    return Message;
+                });
             }
         }
         Action(TEXT("Save checkpoint"), [this]

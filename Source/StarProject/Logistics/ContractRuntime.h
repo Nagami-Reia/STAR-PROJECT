@@ -6,6 +6,7 @@
 #include "../FreightCatalog.h"
 
 class FJsonObject;
+namespace ActiveJobs { struct JobView; struct PlanInput; struct PlanResult; struct InsertionResult; }
 
 enum class EFreightAction { Accept, Collect, Deliver, Cancel, Return, Track };
 
@@ -130,6 +131,19 @@ public:
     FString ExportNetwork() const;
     FString ExportMarketSnapshot(const FString& Facility) const;
     TSharedPtr<FJsonObject> GetMarketSnapshot(const FString& Facility) const;
+    TSharedPtr<FJsonObject> GetActiveJobsSnapshot(const FString& AtNode) const;
+    TSharedPtr<FJsonObject> GetJob(const FString& ContractId, const FString& AtNode) const;
+    TSharedPtr<FJsonObject> GetJobsPage(const FString& AtNode, const FString& Facility, const FString& Status,
+        const FString& Vehicle, int32 Offset, int32 Limit, bool IncludeClosed = false) const;
+    ActiveJobs::JobView GetJobObjectives(const FContractInstance& Job, const FString& AtNode) const;
+    ActiveJobs::PlanResult EvaluateActiveJobPlan(const FString& Start, const FActiveJobPlanSave& Plan) const;
+    FActiveJobPlanSave SuggestActiveJobPlan(const FString& Start) const;
+    ActiveJobs::InsertionResult EvaluateJobInsertion(const FString& Start, const FString& CandidateContract) const;
+    bool UpdateActiveJobPlan(const FString& Start, const FActiveJobPlanSave& Plan, int32 ExpectedRevision, FString& Message);
+    bool SetActiveJobPriority(const FString& ContractId, int32 Priority);
+    bool ArchiveActiveJob(const FString& ContractId);
+    FString CheckActiveJobReassignment(const FString& ContractId, const FString& VehicleId) const;
+    FString ExportActiveJobs(const FString& AtNode) const;
     bool EstimateRoute(const FString& Origin, const FString& Destination,
         ELogisticsTransportMode Mode, FLogisticsRoute& Route) const;
     TArray<FLogisticsRoute> PlanRoute(const FString& Origin, const TArray<FString>& Stops, bool Optimize, bool ReturnToOrigin) const;
@@ -155,6 +169,11 @@ private:
     double MaxKg = 0.;
     double MaxM3 = 0.;
 
+    ActiveJobs::PlanInput BuildActiveJobPlanInput(const FString& Start, const FActiveJobPlanSave& Plan,
+        const FContractInstance* Candidate = nullptr) const;
+    static void RecordJobEvent(FFreightEconomySave& Target, const FString& ContractId, const TCHAR* Kind,
+        const TCHAR* Reason = TEXT(""), const TArray<FString>& CargoIds = {});
+    void AdvancePlannedAction(const FString& ContractId, const TCHAR* Kind, int32 Units);
     void RunMarket(const FString& Node, int32 Epoch);
     void ReviewMarket(const FString& Node, bool ListingsReconciled = false);
     void ReviewVisitedMarkets();
