@@ -86,10 +86,12 @@ function uiHeader() {
 
 function choiceList(key) {
     if(key==='returnLoad')return ['true','false'];
-    return [...new Set(Object.values(market.offers).flatMap(item=>{
+    const options = Object.values(market.offers).flatMap(item=>{
         const value=offerField(item,key,market);
         return (Array.isArray(value)?value:[value]).filter(value=>value!==undefined&&value!==null&&value!=='').map(String);
-    }))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+    });
+    if (preferences.filters[key]) options.push(String(preferences.filters[key]));
+    return [...new Set(options)].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
 }
 function filterSelect(key) {
     const label = value => key==='origin'||key==='destination'?name(value,true):
@@ -201,7 +203,7 @@ function inspect() {
       <section class="inspect-section"><h3>${t('requirements')}${pill(item.eligibility)}</h3>
       <dl>${definition('availableMass',unit(v?.availableMassKg,'kg'))}${definition('availableVolume',unit(v?.availableVolumeM3,'m³',2))}
       ${definition('equipment',values(item.equipment))}${definition('license',values(item.licenses))}</dl>
-      ${explain(item.blocking)}${explain(item.warnings)}</section>
+      ${explain(item.blocking)}${explain(item.warnings)}${explain(item.unknown)}</section>
       <section class="inspect-section"><h3>${t('rationale')}</h3><p class="note">${esc((preferences.language==='zh'&&item.marketReasonZh)||item.marketReason||translate('missing'))}</p></section>
       ${group('overview',facts,expandedKeys.has('overview'))}
       ${group('schedule',timeline,expandedKeys.has('schedule'))}
@@ -293,8 +295,10 @@ function assignmentDialog() {
       <dl>${definition('origin',name(item.origin))}${definition('destination',name(item.destination))}
       ${definition('client',esc(item.client??translate('missing')))}${definition('mass',unit(item.massKg,'kg',1))}
       ${definition('quote','v'+esc(item.quoteVersion??'—'))}${definition('reward',money(item.rewardCents))}
-      ${definition('estimated',money(item.costCents))}${definition('net',money(item.netCents))}${definition('eligibility',pill(item.eligibility))}</dl>
-      ${explain(item.blocking)}${explain(item.warnings)}
+      ${definition('estimated',money(item.costCents))}${definition('net',money(item.netCents))}${definition('eligibility',pill(item.eligibility))}
+      ${Number.isFinite(item.upfrontCents)?definition('upfront',money(item.upfrontCents)):''}
+      ${Number.isFinite(item.pickupFeeCents)?definition('pickupFee',money(item.pickupFeeCents)):''}</dl>
+      ${explain(item.blocking)}${explain(item.warnings)}${explain(item.unknown)}
       <div class="dialog-actions">${button('close-modal',t('back'))}${canConfirm?button('confirm',t('simulate'),'arrow','primary'):''}</div>`);
 }
 
@@ -424,10 +428,14 @@ $('snapshot-file').addEventListener('change',async event=>{
     input.value='';
     if(!file)return;
     try {
+        const refresh=market.mode==='snapshot';
         market=importSnapshot(JSON.parse(await file.text()),market);
         if(!market.facilities[market.currentFacility])preferences.scope='network';
-        preferences.filters={};
-        page=1;
+        if(!refresh){
+            preferences.filters={};
+            preferences.compare=[];
+            page=1;
+        }
         render({header:true,filters:true});
         announce(translate('snapshotLoaded'));
     } catch { announce(translate('snapshotInvalid')); }

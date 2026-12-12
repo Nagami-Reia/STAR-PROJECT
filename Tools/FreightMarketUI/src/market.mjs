@@ -1,6 +1,6 @@
 const number = value => typeof value === 'number' && Number.isFinite(value);
 const rows = value => Array.isArray(value) ? value : [];
-const terminal = new Set(['expired', 'withdrawn', 'assigned']);
+const terminal = new Set(['expired', 'withdrawn', 'assigned', 'cancelled']);
 export const available = (item, time) => item?.status === 'available' && (!number(item.expiresAt) || item.expiresAt > time);
 export const age = (item, time) => number(item.expiresAt) ? Math.max(0, item.expiresAt - time) : null;
 
@@ -12,14 +12,14 @@ export function readSnapshot(input, mode = 'snapshot') {
     const offers = {};
     for (const item of input.offers) {
         if (!item || typeof item.id !== 'string' || !item.id || Object.hasOwn(offers, item.id)) throw new Error('snapshotInvalid');
-        const status = ['available', 'expired', 'withdrawn', 'assigned'].includes(item.status) ? item.status : 'unknown';
+        const status = item.status === 'available' || terminal.has(item.status) ? item.status : 'unknown';
         const eligibility = ['compatible', 'warning', 'incompatible'].includes(item.eligibility) ? item.eligibility : 'unknown';
         Object.defineProperty(offers, item.id, { value: { ...item, status, eligibility, modes: rows(item.modes),
-            tags: rows(item.tags), blocking: rows(item.blocking), warnings: rows(item.warnings), equipment: rows(item.equipment),
+            tags: rows(item.tags), blocking: rows(item.blocking), warnings: rows(item.warnings), unknown: rows(item.unknown), equipment: rows(item.equipment),
             licenses: rows(item.licenses), difficultyFactors: rows(item.difficultyFactors), marketCategories: rows(item.marketCategories) }, enumerable: true });
     }
     const market = { mode, facilities, offers: { ...offers }, revision: number(input.revision) ? input.revision : 0,
-        eventSequence: number(input.eventSequence) ? input.eventSequence : 0, events: rows(input.events),
+        eventSequence: number(input.eventSequence) ? input.eventSequence : 0, events: rows(input.events).filter(event => event && typeof event.type === 'string').slice(-128),
         currentFacility: input.currentFacility ?? null, vehicle: input.vehicle ?? null, player: input.player,
         vesselPosition: input.vesselPosition, plannedRoute: rows(input.plannedRoute),
         worldTime: number(input.worldTime) ? input.worldTime : 0, connection: mode, caption: input.caption };

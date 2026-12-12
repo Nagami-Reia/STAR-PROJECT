@@ -78,6 +78,7 @@ public:
     bool SelectFreight(int Site);
     bool UseFreightTerminal();
     const FContractRuntime& Contracts() const { return Delivery; }
+    bool ConductFreightAcceptance(const FFreightAcceptanceRequest& Request, FString& Message);
     bool ConductDeliveryHandover(EFreightAction Action, const FString& Id, const TArray<FString>& CargoIds, FString& Message);
     bool TrackDelivery(const FString& Id, FString& Message);
     bool BuyFreightUpgrade(const FString& Id, FString& Message);

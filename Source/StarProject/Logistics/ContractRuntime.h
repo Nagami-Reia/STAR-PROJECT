@@ -1,5 +1,7 @@
 #pragma once
 
+#include "AcceptanceEligibility.h"
+#include "AcceptanceTransaction.h"
 #include "ContractSaveData.h"
 #include "../FreightCatalog.h"
 
@@ -73,6 +75,32 @@ struct FMarketGenerationReport
     int32 Published = 0;
 };
 
+struct FFreightAcceptanceRequest
+{
+    FString RequestId;
+    FString IdempotencyKey;
+    FString ContractId;
+    FString CarrierId = TEXT("player");
+    FString VehicleId;
+    FString InsurancePlan;
+    int32 ExpectedContractVersion = 0;
+    int32 ExpectedQuoteVersion = 0;
+};
+
+enum class EFreightAcceptanceOutcome { Accepted, Replayed, InvalidRequest, Ineligible, VersionConflict,
+    IdempotencyConflict, AlreadyAssigned, Aborted, ResponseLost };
+
+struct FFreightAcceptanceResult
+{
+    EFreightAcceptanceOutcome Outcome = EFreightAcceptanceOutcome::InvalidRequest;
+    FreightAcceptance::EligibilityResult Eligibility;
+    FString AcceptedContractId;
+    FString AssignmentId;
+    FString Message;
+
+    bool Success() const { return Outcome == EFreightAcceptanceOutcome::Accepted || Outcome == EFreightAcceptanceOutcome::Replayed; }
+};
+
 class FContractRuntime
 {
 public:
@@ -88,6 +116,11 @@ public:
     void NotifyMarketChange(const FString& Node);
     const FMarketGenerationReport* MarketReport(const FString& Node) const { return MarketReports.Find(Node); }
     bool Act(EFreightAction Action, const FString& Id, const FString& Node, bool Parked, const TArray<FString>& CargoIds, FString& Message);
+    FFreightAcceptanceRequest MakeAcceptanceRequest(const FString& ContractId) const;
+    FreightAcceptance::EligibilityResult PreviewAcceptance(const FFreightAcceptanceRequest& Request, const FString& Node) const;
+    FFreightAcceptanceResult SubmitAcceptanceRequest(const FFreightAcceptanceRequest& Request, const FString& Node,
+        FreightAcceptance::Checkpoint Failure = FreightAcceptance::Checkpoint::None);
+    const FFreightAcceptanceRecord* GetAssignmentResult(const FString& IdempotencyKey) const;
     void Observe(double SimulationSeconds, double RealSeconds, bool Operating, double ManualKm,
         bool Quantum, bool Jump, bool Interplanetary, bool Landed = false, bool Approach = false, bool Landing = false);
     void ObserveCargoAcceleration(double Seconds, double MetresPerSecondSquared);
@@ -126,7 +159,9 @@ private:
     void ReviewMarket(const FString& Node, bool ListingsReconciled = false);
     void ReviewVisitedMarkets();
     void ReconcileListings();
+    void NotifyMarketChange(FFreightEconomySave& Target, const FString& Node) const;
     void RecordMarketEvent(const FString& ContractId, const TCHAR* Kind, const TCHAR* Reason);
+    static void RecordMarketEvent(FFreightEconomySave& Target, const FString& ContractId, const TCHAR* Kind, const TCHAR* Reason);
     bool PublishMarketOffer(FQuotedMarketCandidate Candidate);
     TMap<FString, FMarketGenerationReport> MarketReports;
     void CloseTrip(const FString& Destination);

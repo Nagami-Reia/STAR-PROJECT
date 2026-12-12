@@ -136,7 +136,7 @@ bool FContractInstance::Advance(EContractStage Next)
 
 bool FFreightEconomySave::Valid() const
 {
-    if (Schema == 0) return Contracts.IsEmpty() && Ledger.IsEmpty() && ActiveTrip.Id == 0 && Trips.IsEmpty();
+    if (Schema == 0) return Contracts.IsEmpty() && AcceptanceRecords.IsEmpty() && Ledger.IsEmpty() && ActiveTrip.Id == 0 && Trips.IsEmpty();
     if ((Schema != 2 && Schema != 3) || OpeningBalance < 0 || OpeningBalance > MoneyLimit || Balance < -MoneyLimit || Balance > MoneyLimit ||
         !Nonnegative(WorldSeconds) || !Nonnegative(RealPlaySeconds) || StockEpoch < 0 ||
         Deliveries < 0 || Reputation < 0 || MarketRegistry.NextOfferSerial < 1 ||
@@ -153,7 +153,7 @@ bool FFreightEconomySave::Valid() const
     for (const auto& Dirty : MarketRegistry.DirtyOrigins)
         if (!MarketRegistry.VisitedOrigins.Contains(Dirty)) return false;
 
-    TSet<FString> ContractIds;
+    TMap<FString, const FContractInstance*> ContractIds;
     TMap<FString, FString> CargoOwners;
     TMap<FString, int64> ExpectedLedger;
     int64 Successes = 0;
@@ -176,7 +176,7 @@ bool FFreightEconomySave::Valid() const
         if (T.PublishedSerial < 0 || T.PublishedSerial >= MarketRegistry.NextOfferSerial ||
             (T.PublishedSerial > 0 && (T.Id != PublishedId(T.PublishedSerial) || T.PlanningId.IsEmpty() ||
                 T.DemandWorldVersion > MarketRegistry.Revision))) return false;
-        ContractIds.Add(T.Id);
+        ContractIds.Add(T.Id, &Job);
         for (int32 I = 1; I < Job.History.Num(); ++I)
             if (!Transition(Job.History[I-1], Job.History[I])) return false;
         int64 TotalUnits = 0;
@@ -220,6 +220,21 @@ bool FFreightEconomySave::Valid() const
             }
         }
         if (Job.Stage() == Stage::Cancelled && Job.PickupPaid) ExpectedLedger.Add(T.Id + TEXT("/return"), -Job.AllocatedCost + Job.PrepaidTravel - Job.DamageDeduction);
+    }
+    TSet<FString> AcceptanceKeys, AcceptedContracts;
+    for (const auto& Entry : AcceptanceRecords)
+    {
+        const auto* Job = ContractIds.FindRef(Entry.ContractId);
+        if (!Job || !Job->History.Contains(Stage::Accepted) || Entry.Key.IsEmpty() || Entry.Key.Len() > 160 ||
+            Entry.RequestId.IsEmpty() || Entry.RequestId.Len() > 160 ||
+            Entry.AssignmentId != Entry.ContractId + TEXT("/ASSIGNMENT") ||
+            Entry.CarrierId != TEXT("player") || Entry.VehicleId.IsEmpty() || Entry.VehicleId.Len() > 160 ||
+            Entry.ContractVersion != FMath::Max(1, Job->Terms.ContractVersion) ||
+            Entry.QuoteVersion != Job->Terms.ConfigurationVersion || Entry.AcceptedAt != Job->AcceptedAt ||
+            (!Entry.InsurancePlan.IsEmpty() && Entry.InsurancePlan != Job->Terms.Insurance) ||
+            AcceptanceKeys.Contains(Entry.Key) || AcceptedContracts.Contains(Entry.ContractId)) return false;
+        AcceptanceKeys.Add(Entry.Key);
+        AcceptedContracts.Add(Entry.ContractId);
     }
     for (const auto& Purchase : Purchases)
     {
@@ -682,23 +697,23 @@ TSharedPtr<FJsonObject> FContractRuntime::GetMarketSnapshot(const FString& Facil
         TArray<TSharedPtr<FJsonValue>> Factors;
         for (double Factor : T.DifficultyFactors) Factors.Add(MakeShared<FJsonValueNumber>(Factor));
         Item->SetArrayField(TEXT("difficultyFactors"), MoveTemp(Factors));
-        TArray<FString> Blocking, Warnings;
-        const int32 LoadUnits = Job.PartialDelivery ? 1 : T.Units;
-        if (T.MassKg * LoadUnits / T.Units > MaxKg + 1.e-6 || T.VolumeM3 * LoadUnits / T.Units > MaxM3 + 1.e-6)
-            Blocking.Add(TEXT("vehicleCapacity"));
-        else if (T.MassKg > FMath::Max(0., MaxKg - LoadedKg()) || T.VolumeM3 > FMath::Max(0., MaxM3 - LoadedM3()))
-            Warnings.Add(TEXT("partialOrClearHold"));
-        for (const auto& EquipmentId : T.RequiredEquipment)
-            if (!Equipment.Contains(EquipmentId)) Blocking.Add(TEXT("equipment/") + EquipmentId);
-        for (const auto& LicenseId : T.RequiredLicenses)
-            if (!Licenses.Contains(LicenseId)) Blocking.Add(TEXT("license/") + LicenseId);
-        if (Job.OfferedUntil > 0. && State.Reputation < Number(Section(*Config, TEXT("market")), TEXT("minimumReputation"), 0.))
-            Blocking.Add(TEXT("careerRequirement"));
-        if (State.Balance < PickupCost(T)) Warnings.Add(TEXT("pickupFunds"));
-        Item->SetArrayField(TEXT("blocking"), ToArray(Blocking));
-        Item->SetArrayField(TEXT("warnings"), ToArray(Warnings));
-        Str(TEXT("eligibility"), !Blocking.IsEmpty() ? TEXT("incompatible") :
-            !Warnings.IsEmpty() ? TEXT("warning") : TEXT("compatible"));
+        const auto Preview = PreviewAcceptance(MakeAcceptanceRequest(T.Id), T.Origin);
+        auto ReasonsToArray = [&](const std::vector<FreightAcceptance::Reason>& Reasons)
+        {
+            TArray<FString> Labels;
+            for (const auto Reason : Reasons) Labels.Add(UTF8_TO_TCHAR(FreightAcceptance::ReasonCode(Reason)));
+            return ToArray(Labels);
+        };
+        Item->SetArrayField(TEXT("blocking"), ReasonsToArray(Preview.blocking));
+        Item->SetArrayField(TEXT("warnings"), ReasonsToArray(Preview.warnings));
+        Item->SetArrayField(TEXT("unknown"), ReasonsToArray(Preview.unknown));
+        Item->SetNumberField(TEXT("upfrontCents"), Preview.upfrontCents);
+        Item->SetNumberField(TEXT("pickupFeeCents"), PickupCost(T));
+        Item->SetStringField(TEXT("insurancePlan"), T.Insurance);
+        using FreightAcceptance::Status;
+        Str(TEXT("eligibility"), Preview.status == Status::Eligible ? TEXT("compatible") :
+            Preview.status == Status::EligibleWithWarnings ? TEXT("warning") :
+            Preview.status == Status::Ineligible ? TEXT("incompatible") : TEXT("unknown"));
         Offers.Add(MakeShared<FJsonValueObject>(Item));
     }
     for (const auto& Event : State.MarketRegistry.Events)
@@ -851,9 +866,14 @@ void FContractRuntime::OpenMarket(const FString& Node, bool Parked)
 
 void FContractRuntime::NotifyMarketChange(const FString& Node)
 {
+    NotifyMarketChange(State, Node);
+}
+
+void FContractRuntime::NotifyMarketChange(FFreightEconomySave& Target, const FString& Node) const
+{
     const auto* Changed = Network.Find(Node);
     if (!Changed) return;
-    auto& Registry = State.MarketRegistry;
+    auto& Registry = Target.MarketRegistry;
     if (Registry.Revision < MAX_int32) ++Registry.Revision;
     for (const auto& Origin : Registry.VisitedOrigins)
         if (const auto* Site = Network.Find(Origin); Site && Site->Region == Changed->Region)
@@ -862,7 +882,12 @@ void FContractRuntime::NotifyMarketChange(const FString& Node)
 
 void FContractRuntime::RecordMarketEvent(const FString& ContractId, const TCHAR* Kind, const TCHAR* Reason)
 {
-    auto& Registry = State.MarketRegistry;
+    RecordMarketEvent(State, ContractId, Kind, Reason);
+}
+
+void FContractRuntime::RecordMarketEvent(FFreightEconomySave& Target, const FString& ContractId, const TCHAR* Kind, const TCHAR* Reason)
+{
+    auto& Registry = Target.MarketRegistry;
     if (Registry.NextEventSequence == MAX_int64) return;
     if (Registry.Events.Num() == 128) Registry.Events.RemoveAt(0);
     auto& Event = Registry.Events.AddDefaulted_GetRef();
@@ -870,7 +895,7 @@ void FContractRuntime::RecordMarketEvent(const FString& ContractId, const TCHAR*
     Event.ContractId = ContractId;
     Event.Kind = Kind;
     Event.Reason = Reason;
-    Event.WorldTime = State.WorldSeconds;
+    Event.WorldTime = Target.WorldSeconds;
 }
 
 void FContractRuntime::ReconcileListings()
@@ -1250,6 +1275,241 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
     if (!Report.Published && Report.QuoteRejected) Report.Reason = TEXT("quoteRejected");
 }
 
+FFreightAcceptanceRequest FContractRuntime::MakeAcceptanceRequest(const FString& ContractId) const
+{
+    FFreightAcceptanceRequest Request;
+    Request.IdempotencyKey = Request.RequestId = TEXT("Terminal/") + ContractId;
+    Request.ContractId = ContractId;
+    Request.VehicleId = Vessel;
+    if (const auto* Job = Find(ContractId))
+    {
+        Request.ExpectedContractVersion = FMath::Max(1, Job->Terms.ContractVersion);
+        Request.ExpectedQuoteVersion = Job->Terms.ConfigurationVersion;
+    }
+    return Request;
+}
+
+FreightAcceptance::EligibilityResult FContractRuntime::PreviewAcceptance(
+    const FFreightAcceptanceRequest& Request, const FString& Node) const
+{
+    using namespace FreightAcceptance;
+    EligibilityInput Input;
+    Input.now = State.WorldSeconds;
+    const auto* Job = Find(Request.ContractId);
+    const FMarketFeedEvent* LastEvent = nullptr;
+    for (int32 I = State.MarketRegistry.Events.Num() - 1; I >= 0; --I)
+        if (State.MarketRegistry.Events[I].ContractId == Request.ContractId)
+        {
+            LastEvent = &State.MarketRegistry.Events[I];
+            break;
+        }
+    if (!Job)
+    {
+        if (LastEvent && LastEvent->Kind == TEXT("withdrawn")) Input.offer = OfferState::Withdrawn;
+        else if (LastEvent && LastEvent->Kind == TEXT("expired")) Input.offer = OfferState::Expired;
+        return EvaluateEligibility(Input);
+    }
+
+    const auto& T = Job->Terms;
+    Input.offer = Job->Stage() == Stage::Available ? OfferState::Available :
+        Job->Stage() == Stage::Expired ? OfferState::Expired : OfferState::Assigned;
+    if (Input.offer == OfferState::Expired && LastEvent && LastEvent->Kind == TEXT("withdrawn"))
+        Input.offer = OfferState::Withdrawn;
+    Input.offerExpiresAt = Job->OfferedUntil;
+    Input.contractVersion = FMath::Max(1, T.ContractVersion);
+    Input.quoteVersion = T.ConfigurationVersion;
+    Input.expectedContractVersion = Request.ExpectedContractVersion;
+    Input.expectedQuoteVersion = Request.ExpectedQuoteVersion;
+    Input.carrierProfileVersion = State.Reputation;
+    Input.vehicleProfileVersion = State.Purchases.Num();
+    Input.validCarrier = Request.CarrierId == TEXT("player");
+    Input.validVehicle = !Vessel.IsEmpty() && Request.VehicleId == Vessel;
+    Input.equipment = !T.RequiredEquipment.ContainsByPredicate([&](const FString& Id) { return !Equipment.Contains(Id); });
+    Input.licenses = !T.RequiredLicenses.ContainsByPredicate([&](const FString& Id) { return !Licenses.Contains(Id); });
+    Input.insurance = Request.InsurancePlan.IsEmpty() || Request.InsurancePlan == T.Insurance;
+    Input.career = Job->OfferedUntil <= 0. || (Config.IsValid() &&
+        State.Reputation >= Number(Section(*Config, TEXT("market")), TEXT("minimumReputation"), 0.));
+    Input.facilities = Node == T.Origin && PointsById.Contains(PointId(T.Origin, TEXT("PICKUP"))) &&
+        PointsById.Contains(PointId(T.Destination, TEXT("DELIVERY")));
+    Input.inventory = State.Stock.FindRef(StockKey(T));
+    Input.demand = Job->OfferedUntil > 0. && Config.IsValid() ? DemandGap(T.Destination, T.CargoId, false) : T.Units;
+    Input.units = T.Units;
+    Input.partial = Job->PartialDelivery;
+    Input.massKg = T.MassKg;
+    Input.volumeM3 = T.VolumeM3;
+    Input.maxKg = MaxKg;
+    Input.maxM3 = MaxM3;
+    Input.walletCents = State.Balance;
+    Input.estimatedCostCents = T.ReferenceCost;
+    Input.rewardCents = T.Reward;
+    Input.futurePaymentCents = PickupCost(T);
+
+    const bool Manual = T.TransportModes.IsEmpty() || T.TransportModes.Contains(TEXT("SurfaceManualFlight"));
+    const bool Quantum = (T.TransportModes.IsEmpty() && T.QuantumEligible) ||
+        T.TransportModes.Contains(TEXT("SurfaceQuantumFlight"));
+    Input.transportMode = Manual || Quantum;
+    FLogisticsRoute Route;
+    const bool Reachable = (Quantum && EstimateRoute(T.Origin, T.Destination, ELogisticsTransportMode::SurfaceQuantumFlight, Route)) ||
+        (Manual && EstimateRoute(T.Origin, T.Destination, ELogisticsTransportMode::SurfaceManualFlight, Route));
+    Input.route = Reachable ? Check::Pass : Check::Fail;
+    if (Reachable)
+    {
+        Input.secondsToDeliver = Route.TravelSeconds + Route.HandlingSeconds;
+        Input.deliveryDeadline = T.AllowedSeconds > 0. ? State.WorldSeconds + T.AllowedSeconds : 0.;
+        Input.scheduledDeliveryStart = T.EarliestSeconds > 0. ? State.WorldSeconds + T.EarliestSeconds : 0.;
+    }
+    auto Result = EvaluateEligibility(Input);
+    // Reservations do not reserve a flight leg or share payload with another job.
+    // The carrier can clear the hold before collecting. Actual custody enforces
+    // the loaded mass and volume at the existing Collect entry point.
+    if (Result.CanAccept() && ((T.MassKg > FMath::Max(0., MaxKg - LoadedKg())) ||
+        (T.VolumeM3 > FMath::Max(0., MaxM3 - LoadedM3()))))
+    {
+        if (std::find(Result.warnings.begin(), Result.warnings.end(), Reason::EstimatedCapacityNearLimit) == Result.warnings.end())
+            Result.warnings.push_back(Reason::EstimatedCapacityNearLimit);
+        Result.status = Status::EligibleWithWarnings;
+    }
+    return Result;
+}
+
+const FFreightAcceptanceRecord* FContractRuntime::GetAssignmentResult(const FString& IdempotencyKey) const
+{
+    return State.AcceptanceRecords.FindByPredicate([&](const auto& Entry) { return Entry.Key == IdempotencyKey; });
+}
+
+FFreightAcceptanceResult FContractRuntime::SubmitAcceptanceRequest(const FFreightAcceptanceRequest& Request,
+    const FString& Node, FreightAcceptance::Checkpoint Failure)
+{
+    using namespace FreightAcceptance;
+    check(IsInGameThread());
+    FFreightAcceptanceResult Result;
+    if (Request.RequestId.IsEmpty() || Request.RequestId.Len() > 160 || Request.IdempotencyKey.IsEmpty() ||
+        Request.IdempotencyKey.Len() > 160 || Request.ContractId.IsEmpty() || !Config.IsValid())
+    {
+        Result.Message = TEXT("Invalid acceptance request.");
+        return Result;
+    }
+    const auto ReportReceipt = [&](const FFreightAcceptanceRecord& Entry, EFreightAcceptanceOutcome Outcome)
+    {
+        Result.Outcome = Outcome;
+        Result.AcceptedContractId = Entry.ContractId;
+        Result.AssignmentId = Entry.AssignmentId;
+        Result.Message = Outcome == EFreightAcceptanceOutcome::Replayed ?
+            TEXT("Acceptance already recorded: ") + Entry.ContractId :
+            TEXT("Accepted: ") + Entry.ContractId + TEXT(". Next action: collect the reserved cargo.");
+    };
+    if (const auto* Entry = GetAssignmentResult(Request.IdempotencyKey))
+    {
+        if (Entry->RequestId == Request.RequestId && Entry->ContractId == Request.ContractId &&
+            Entry->CarrierId == Request.CarrierId && Entry->VehicleId == Request.VehicleId &&
+            Entry->ContractVersion == Request.ExpectedContractVersion && Entry->QuoteVersion == Request.ExpectedQuoteVersion &&
+            Entry->InsurancePlan == Request.InsurancePlan)
+            ReportReceipt(*Entry, EFreightAcceptanceOutcome::Replayed);
+        else
+        {
+            Result.Outcome = EFreightAcceptanceOutcome::IdempotencyConflict;
+            Result.Message = TEXT("This request key belongs to a different acceptance.");
+        }
+        return Result;
+    }
+
+    Result.Eligibility = PreviewAcceptance(Request, Node);
+    if (!Result.Eligibility.CanAccept())
+    {
+        const auto& Reasons = Result.Eligibility.blocking;
+        const auto Has = [&](Reason Value) { return std::find(Reasons.begin(), Reasons.end(), Value) != Reasons.end(); };
+        if (Has(Reason::ContractVersionMismatch) || Has(Reason::QuoteVersionMismatch))
+        {
+            Result.Outcome = EFreightAcceptanceOutcome::VersionConflict;
+            Result.Message = TEXT("The quote changed. Refresh the offer and review its terms.");
+        }
+        else
+        {
+            Result.Outcome = Has(Reason::AlreadyAssigned) ? EFreightAcceptanceOutcome::AlreadyAssigned : EFreightAcceptanceOutcome::Ineligible;
+            const auto& Details = Reasons.empty() ? Result.Eligibility.unknown : Reasons;
+            Result.Message = TEXT("Acceptance unavailable");
+            if (!Details.empty()) Result.Message += FString(TEXT(": ")) + UTF8_TO_TCHAR(ReasonCode(Details.front()));
+        }
+        return Result;
+    }
+
+    const int32 Index = State.Contracts.IndexOfByPredicate([&](const auto& Job) { return Job.Terms.Id == Request.ContractId; });
+    const auto& Terms = State.Contracts[Index].Terms;
+    const FString Origin = Terms.Origin;
+    const FString Key = StockKey(Terms);
+    const FString Pickup = PointId(Origin, TEXT("PICKUP"));
+    FFreightAcceptanceRecord Receipt;
+    Receipt.Key = Request.IdempotencyKey;
+    Receipt.ContractId = Request.ContractId;
+    Receipt.CarrierId = Request.CarrierId;
+    Receipt.VehicleId = Request.VehicleId;
+    Receipt.RequestId = Request.RequestId;
+    Receipt.AssignmentId = Request.ContractId + TEXT("/ASSIGNMENT");
+    Receipt.InsurancePlan = Request.InsurancePlan;
+    Receipt.ContractVersion = Request.ExpectedContractVersion;
+    Receipt.QuoteVersion = Request.ExpectedQuoteVersion;
+    Receipt.AcceptedAt = State.WorldSeconds;
+
+    const auto Prepare = [&](FFreightEconomySave& Candidate, Checkpoint Phase)
+    {
+        auto& Job = Candidate.Contracts[Index];
+        switch (Phase)
+        {
+            case Checkpoint::Validated:
+                return Job.Stage() == Stage::Available;
+            case Checkpoint::Inventory:
+                Candidate.Stock.FindChecked(Key) -= Job.Terms.Units;
+                Job.StockReserved = true;
+                return true;
+            case Checkpoint::Demand:
+                // CommittedDemand derives its commitment from this transition.
+                return Job.Advance(Stage::Accepted) && Job.Advance(Stage::Reserved);
+            case Checkpoint::Finance:
+                // This model charges the agreed pickup fee at physical collection.
+                Job.WalletObserved = true;
+                Job.OpeningWallet = Candidate.Balance;
+                return true;
+            case Checkpoint::Snapshot:
+                // Terms already belong to this instance. Market reviews can no longer replace them.
+                Job.AcceptedAt = Candidate.WorldSeconds;
+                Job.AcceptedRealAt = Candidate.RealPlaySeconds;
+                for (int32 I = 0; I < Job.Terms.Units; ++I)
+                {
+                    auto& Cargo = Job.Cargo.AddDefaulted_GetRef();
+                    Cargo.Id = Job.Terms.Id + FString::Printf(TEXT("/CARGO/%02d"), I + 1);
+                    Cargo.Holder = Pickup;
+                    Cargo.Units = 1;
+                }
+                return true;
+            case Checkpoint::Registration:
+                Candidate.Tracked = Job.Terms.Id;
+                Candidate.AcceptanceRecords.Add(Receipt);
+                RecordMarketEvent(Candidate, Job.Terms.Id, TEXT("assigned"), TEXT("playerAssigned"));
+                NotifyMarketChange(Candidate, Origin);
+                NotifyMarketChange(Candidate, Job.Terms.Destination);
+                return true;
+            case Checkpoint::BeforeCommit:
+                return Candidate.Valid();
+            default:
+                return false;
+        }
+    };
+    const auto Outcome = CommitAcceptance(State, Prepare,
+        [](FFreightEconomySave& Current, FFreightEconomySave&& Candidate) { Current = MoveTemp(Candidate); }, Failure);
+    if (Outcome == CommitOutcome::Committed) ReportReceipt(Receipt, EFreightAcceptanceOutcome::Accepted);
+    else if (Outcome == CommitOutcome::ResponseLost)
+    {
+        Result.Outcome = EFreightAcceptanceOutcome::ResponseLost;
+        Result.Message = TEXT("Acceptance response interrupted. Retry with the same request key.");
+    }
+    else
+    {
+        Result.Outcome = EFreightAcceptanceOutcome::Aborted;
+        Result.Message = TEXT("Acceptance stopped before commit. No stock or funds were changed.");
+    }
+    return Result;
+}
+
 bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FString& Node, bool Parked,
     const TArray<FString>& CargoIds, FString& Message)
 {
@@ -1257,6 +1517,12 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
     {
         Message = TEXT("Logistics terminal unavailable.");
         return false;
+    }
+    if (Action == EFreightAction::Accept)
+    {
+        const auto Result = SubmitAcceptanceRequest(MakeAcceptanceRequest(Id), Node);
+        Message = Result.Message;
+        return Result.Outcome == EFreightAcceptanceOutcome::Accepted;
     }
     auto* Job = State.Contracts.FindByPredicate([&](const auto& Item) { return Item.Terms.Id == Id; });
     if (!Job)
@@ -1274,55 +1540,9 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
         Message = TEXT("Contract tracked.");
         return true;
     }
-    if (Action == EFreightAction::Accept && Job->Stage() == Stage::Available && Node == T.Origin)
-    {
-        const int32* Existing = State.Stock.Find(StockKey(T));
-        const int32 Available = Existing ? *Existing : 0;
-        if (Job->OfferedUntil > 0. && State.WorldSeconds >= Job->OfferedUntil)
-        {
-            Job->Advance(Stage::Expired);
-            RecordMarketEvent(T.Id, TEXT("expired"), TEXT("offerWindowClosed"));
-            NotifyMarketChange(T.Origin);
-            Message = TEXT("This offer has expired.");
-            return false;
-        }
-        const int32 LoadUnits = Job->PartialDelivery ? 1 : T.Units;
-        if (!Eligible(T) || T.MassKg * LoadUnits / T.Units > MaxKg + 1.e-6 ||
-            T.VolumeM3 * LoadUnits / T.Units > MaxM3 + 1.e-6 ||
-            (Job->OfferedUntil > 0. && State.Reputation < Number(Section(*Config, TEXT("market")), TEXT("minimumReputation"), 0.)))
-        {
-            Message = TEXT("This vehicle or career profile does not meet the offer requirements.");
-            return false;
-        }
-        if (!Network.Contains(T.Destination) || Available < T.Units ||
-            (Job->OfferedUntil > 0. && DemandGap(T.Destination, T.CargoId, false) < T.Units))
-        {
-            Message = TEXT("The route, required equipment or stock is unavailable.");
-            return false;
-        }
-        State.Stock.Add(StockKey(T), Available - T.Units);
-        Job->StockReserved = true;
-        Job->AcceptedAt = State.WorldSeconds;
-        Job->WalletObserved = true;
-        Job->OpeningWallet = State.Balance;
-        Job->AcceptedRealAt = State.RealPlaySeconds;
-        Job->Advance(Stage::Accepted);
-        Job->Advance(Stage::Reserved);
-        for (int32 I = 0; I < T.Units; ++I)
-        {
-            auto& Cargo = Job->Cargo.AddDefaulted_GetRef();
-            Cargo.Id = T.Id + FString::Printf(TEXT("/CARGO/%02d"), I + 1);
-            Cargo.Holder = Origin;
-            Cargo.Units = 1;
-        }
-        State.Tracked = T.Id;
-        RecordMarketEvent(T.Id, TEXT("assigned"), TEXT("playerAssigned"));
-        NotifyMarketChange(T.Origin);
-        Message = TEXT("Contract accepted. Stock reserved for collection.");
-        return true;
-    }
     if (Action == EFreightAction::Cancel && Job->Active() && Job->Stage() != Stage::Returning && Node == T.Origin)
     {
+        const bool BeforePickup = Job->Stage() == Stage::Reserved;
         if (Job->StockReserved) State.Stock.FindChecked(StockKey(T)) += UnitsAt(*Job, Origin);
         Job->StockReserved = false;
         NotifyMarketChange(T.Origin);
@@ -1336,6 +1556,7 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
         {
             if (Job->Stage() == Stage::InTransit) Job->Advance(Stage::Returning);
             Finish(*Job, true);
+            if (BeforePickup) RecordMarketEvent(T.Id, TEXT("cancelled"), TEXT("cancelledBeforePickup"));
             Message = TEXT("Contract cancelled.");
         }
         return true;

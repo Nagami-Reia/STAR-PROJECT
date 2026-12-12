@@ -1,6 +1,7 @@
 #pragma once
 
 #include "LogisticsSaveData.h"
+#include "AcceptanceSaveData.h"
 #include "ContractSaveData.generated.h"
 
 UENUM()
@@ -178,6 +179,7 @@ struct FFreightEconomySave
     UPROPERTY() TMap<FString, int32> Stock;
     UPROPERTY() TMap<FString, int32> GeneratedEpochs;
     UPROPERTY() FMarketRegistrySave MarketRegistry;
+    UPROPERTY() TArray<FFreightAcceptanceRecord> AcceptanceRecords;
     UPROPERTY() bool IndustryInitialized = false;
     UPROPERTY() int32 IndustryTick = 0;
     UPROPERTY() int64 NextNpcShipmentId = 1;

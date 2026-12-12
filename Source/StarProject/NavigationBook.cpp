@@ -284,7 +284,27 @@ private:
                 });
             };
             if (Job.Stage() == Stage::Available && AtOrigin)
-                Request(TEXT("Accept ") + T.Title, EFreightAction::Accept);
+            {
+                const auto Acceptance = Runtime.MakeAcceptanceRequest(T.Id);
+                const auto Preview = Runtime.PreviewAcceptance(Acceptance, TerminalCode);
+                Line(FString::Printf(TEXT("Acceptance preview  |  Quote v%d  |  Upfront %.2f CR  |  Next: collect at origin"),
+                    Acceptance.ExpectedQuoteVersion, Preview.upfrontCents / 100.));
+                const auto ShowReasons = [&](const TCHAR* Name, const std::vector<FreightAcceptance::Reason>& Reasons)
+                {
+                    for (const auto Reason : Reasons)
+                        Line(FString(Name) + UTF8_TO_TCHAR(FreightAcceptance::ReasonCode(Reason)));
+                };
+                ShowReasons(TEXT("Blocked: "), Preview.blocking);
+                ShowReasons(TEXT("Warning: "), Preview.warnings);
+                ShowReasons(TEXT("Unknown: "), Preview.unknown);
+                if (Preview.CanAccept())
+                    Action(TEXT("Accept ") + T.Title, [this, Acceptance]
+                    {
+                        FString Message;
+                        Pilot->ConductFreightAcceptance(Acceptance, Message);
+                        return Message;
+                    });
+            }
             if (Job.Active())
             {
                 if (AtOrigin && Job.Stage() != Stage::Returning && !Waiting.IsEmpty())

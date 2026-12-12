@@ -69,6 +69,22 @@ int32 ASurveyPawn::DeliveryTerminalAtPilot() const
     return Freight->TerminalAt(GetActorLocation());
 }
 
+bool ASurveyPawn::ConductFreightAcceptance(const FFreightAcceptanceRequest& Request, FString& Message)
+{
+    const int32 Index = DeliveryTerminalAtPilot();
+    if (Index == INDEX_NONE || !Delivery.Initialize(Freight->Sites()))
+    {
+        Message = TEXT("Delivery service is unavailable at this terminal.");
+        return false;
+    }
+    const auto Result = Delivery.SubmitAcceptanceRequest(Request, Freight->Sites()[Index].Code);
+    Message = Result.Message;
+    if (!Result.Success()) return false;
+    if (bCheckpointEnabled && !WriteCheckpoint())
+        Message += TEXT(" Checkpoint pending. The assignment is active in this session.");
+    return true;
+}
+
 bool ASurveyPawn::ConductDeliveryHandover(EFreightAction Action, const FString& Id, const TArray<FString>& CargoIds, FString& Message)
 {
     const int32 Index = DeliveryTerminalAtPilot();
@@ -82,6 +98,8 @@ bool ASurveyPawn::ConductDeliveryHandover(EFreightAction Action, const FString& 
         FVector::Dist(ShipPosition(), Site.Desk()) <= Delivery.Radius() * 1.e5;
     if (!Delivery.Act(Action, Id, Site.Code, Parked, CargoIds, Message)) return false;
     if (Action == EFreightAction::Collect) TrackDelivery(Id, Message);
+    if (Action == EFreightAction::Cancel && bCheckpointEnabled && !WriteCheckpoint())
+        Message += TEXT(" Checkpoint pending.");
     return true;
 }
 
