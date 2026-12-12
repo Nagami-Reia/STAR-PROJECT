@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { preview } from './model.mjs';
+import { difficulty, preview, settlementCash, tripCost } from './model.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../../Config/LogisticsEconomy.json', import.meta.url), 'utf8'));
 assert.equal(config.cargo.length, 50);
@@ -96,6 +96,17 @@ try {
     const actual = run.stdout.trim().split('\n').map(line => line.split(/\s+/).map(Number));
     assert.deepEqual(actual, expected);
     console.log(`Matched C++ and Economy Lab across ${rows.length} scenarios.`);
+    const replay = spawnSync(executable, ['accounting'], { encoding: 'utf8' });
+    assert.equal(replay.status, 0, replay.stderr);
+    const empty = Math.round(tripCost(config.cost, .5, 4, 0, 0) * 100);
+    const loaded = Math.round(tripCost(config.cost, 1, 10, 1, 0) * 100);
+    const paid = settlementCash(33793, 0, 0, loaded, loaded);
+    const legacy = settlementCash(33793, 0, 0, loaded, 0);
+    const { score, tier } = difficulty([.65, .25, .6, .3, .15], config.difficulty);
+    const comparable = [empty, loaded, paid, legacy, paid - empty - loaded - 3540, Number(score.toFixed(5)), tier];
+    assert.deepEqual(replay.stdout.trim().split(/\s+/).map(Number), comparable);
+    assert.deepEqual(comparable.slice(0, 5), [2020, 6200, 33793, 27593, 22033]);
+    console.log('Matched transport debit and legacy settlement replay, and the five-variable difficulty score.');
 } finally {
     rmSync(temp, { recursive: true, force: true });
 }

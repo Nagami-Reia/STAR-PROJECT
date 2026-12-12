@@ -41,6 +41,7 @@ export function createIndustry(document, config) {
     const capacity = node => node.storagePerCargo ?? 32;
     const space = (node, cargo) => Math.max(0, capacity(node) - quantity(node.id, cargo));
     const post = (node, cargo, flow, amount) => {
+        if (!amount) return;
         const store = stores.get(node.id);
         const log = flows.get(node.id);
         store[cargo] = (store[cargo] ?? 0) + amount;

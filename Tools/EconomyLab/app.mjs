@@ -1,5 +1,5 @@
 import { preview } from './model.mjs';
-import { simulate, strategies } from './simulation.mjs';
+import { sensitivity, simulate, strategies } from './simulation.mjs';
 import { prepareNetwork } from './network.mjs';
 
 const find = id => document.getElementById(id);
@@ -251,4 +251,18 @@ find('simulation-csv').addEventListener('click', () => {
     const rows = experiments.flatMap(({ strategy, contracts }) =>
         contracts.map(record => columns.map(key => escape(key === 'strategy' ? strategy : record[key])).join(',')));
     download('freight-simulation.csv', [columns.join(','), ...rows].join('\n') + '\n', 'text/csv');
+});
+
+find('sensitivity-run').addEventListener('click', () => {
+    const status = find('sensitivity-results');
+    try {
+        const strategy = find('simulation-strategy').value;
+        const options = { strategy: strategy === 'all' ? 'Experienced' : strategy,
+            seed: find('simulation-seed').valueAsNumber, generated: find('simulation-count').valueAsNumber,
+            careers: Number(find('simulation-careers').value), networkDocument };
+        status.textContent = sensitivity(configuration(), options, find('sensitivity').value)
+            .map(row => `${Math.round(row.ratio * 100)}%: ${cr(row.summary.profitPerRealHourCents)}/h`).join(' · ');
+    } catch (error) {
+        status.textContent = error.message;
+    }
 });

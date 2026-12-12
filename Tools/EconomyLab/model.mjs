@@ -1,5 +1,9 @@
 const cents = credits => Math.round(100 * credits);
 
+export function settlementCash(reward, delay, liability, allocated, prepaid) {
+    return reward - delay - liability - (allocated - prepaid);
+}
+
 export function tripCost(rates, minutes, km, localJumps, interplanetaryJumps, vehicleRate = 0) {
     return rates.base + rates.time * minutes + rates.manualDistance * km +
         rates.localJump * localJumps + rates.interplanetaryJump * interplanetaryJumps + vehicleRate;

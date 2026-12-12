@@ -2,10 +2,26 @@
 
 #include <iomanip>
 #include <iostream>
+#include <string_view>
 
-int main()
+int main(int Argc, char** Argv)
 {
     using namespace LogisticsEconomy;
+    if (Argc == 2 && std::string_view(Argv[1]) == "accounting")
+    {
+        const Rates Fees{15.0, 4.0, .8, 35., 180., .015};
+        const auto Empty = Cents(TripCost(Fees, {.5, 4., 0, 0}));
+        const auto Loaded = Cents(TripCost(Fees, {1., 10., 1, 0}));
+        const auto Payment = SettlementCash(33793, 0, 0, Loaded, Loaded);
+        const auto LegacyPayment = SettlementCash(33793, 0, 0, Loaded, 0);
+        const double Factors[5]{.65, .25, .6, .3, .15};
+        const double Weights[5]{.30, .25, .20, .15, .10};
+        const double Bands[4]{20., 40., 60., 80.};
+        const auto Score = DifficultyScore(Factors, Weights);
+        std::cout << Empty << ' ' << Loaded << ' ' << Payment << ' ' << LegacyPayment << ' '
+            << Payment - Empty - Loaded - 3540 << ' ' << Score << ' ' << DifficultyTier(Score, Bands) << '\n';
+        return 0;
+    }
     Rates RatesForTrip{};
     RouteInputs Route{};
     Travel Observed{};

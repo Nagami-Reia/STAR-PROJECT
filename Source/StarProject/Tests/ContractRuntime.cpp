@@ -264,4 +264,77 @@ bool FLogisticsCapacity::RunTest(const FString&)
     return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLogisticsEmptyLegAccounting, "StarProject.Logistics.EmptyLegAccounting",
+    EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FLogisticsEmptyLegAccounting::RunTest(const FString&)
+{
+    auto Config = StandardMarket();
+    if (!Config.IsValid()) return false;
+    Config->SetNumberField(TEXT("startingBalanceCR"), 0.);
+    FContractRuntime Runtime;
+    if (!Runtime.Initialize(Route(), Config)) return false;
+    Runtime.Observe(30., 30., true, 4., false, false, false);
+    Runtime.Observe(0., 0., false, 0., false, false, false, true);
+    TestEqual(TEXT("An empty leg debits the entire 20.20 CR exactly once"), Runtime.Get().Balance, int64(-2020));
+    if (!TestEqual(TEXT("One unallocated leg"), Runtime.Get().Trips.Num(), 1)) return false;
+    TestEqual(TEXT("No contract received the empty leg"), Runtime.Get().Trips[0].UnallocatedCost, int64(2020));
+    Runtime.OpenMarket(Hub);
+    FString Message;
+    if (!Runtime.Act(EFreightAction::Accept, Starter, Hub, true, {}, Message)) return false;
+    const auto Packages = PackagesAt(*Runtime.Find(Starter), TEXT("RF-01/PICKUP/01"));
+    if (!TestTrue(TEXT("A low-balance player can undertake a recovery delivery"),
+        Runtime.Act(EFreightAction::Collect, Starter, Hub, true, Packages, Message))) return false;
+    Runtime.Observe(60., 60., true, 10., false, true, false);
+    Runtime.Observe(0., 0., false, 0., false, false, false, true);
+    TestEqual(TEXT("Loaded leg was already debited"), Runtime.Find(Starter)->PrepaidTravel, int64(6200));
+    TestTrue(TEXT("Settlement pays the agreed reward without a second trip debit"),
+        Runtime.Act(EFreightAction::Deliver, Starter, FirstMine, true, Packages, Message));
+    TestEqual(TEXT("Empty and loaded transport reconcile with payout"), Runtime.Get().Balance, int64(22033));
+    TestTrue(TEXT("The save validates its ledger and reconciles distributions"), Runtime.Get().Valid());
+    FFreightEconomySave Tampered = Runtime.Get();
+    Tampered.Trips[0].UnallocatedCost = 0;
+    TestFalse(TEXT("Reject a save that loses unallocated transport cost"), Tampered.Valid());
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLogisticsSurfaceRoute, "StarProject.Logistics.RouteNetwork",
+    EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FLogisticsSurfaceRoute::RunTest(const FString&)
+{
+    FContractRuntime Runtime;
+    if (!Runtime.Initialize(Route(), StandardMarket())) return false;
+    FLogisticsRoute Manual, Quantum;
+    TestTrue(TEXT("The catalog supports both surface flight modes"), Runtime.EstimateRoute(Hub, FirstMine,
+        ELogisticsTransportMode::SurfaceManualFlight, Manual) && Runtime.EstimateRoute(Hub, FirstMine,
+        ELogisticsTransportMode::SurfaceQuantumFlight, Quantum));
+    TestTrue(TEXT("Quantum retains the catalog geodesic but reduces manual travel"), Manual.PhysicalKm == Quantum.PhysicalKm &&
+        Manual.ManualKm > Quantum.ManualKm && Manual.TravelSeconds > Quantum.TravelSeconds);
+    TestFalse(TEXT("Unproven surface ground routes are unavailable"), Runtime.EstimateRoute(Hub, FirstMine,
+        ELogisticsTransportMode::GroundTransport, Manual));
+    const auto Plan = Runtime.PlanRoute(Hub, {FirstMine, TEXT("R01-D1-S002")}, false, true);
+    TestTrue(TEXT("Ordered stops include a priced return"), Plan.Num() == 3 && Plan[0].Destination == FirstMine &&
+        Plan[1].Origin == FirstMine && Plan.Last().Destination == Hub);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLogisticsProductionRecipes, "StarProject.Logistics.ProductionRecipes",
+    EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FLogisticsProductionRecipes::RunTest(const FString&)
+{
+    FContractRuntime Runtime;
+    if (!Runtime.Initialize(Route(), StandardMarket())) return false;
+    const FString Ore = FirstMine + TEXT("/IND01");
+    const FString Tools = FirstMine + TEXT("/MEC02");
+    const int32 StartingOre = Runtime.Get().Stock.FindRef(Ore);
+    const int32 StartingTools = Runtime.Get().Stock.FindRef(Tools);
+    for (int32 I = 0; I < 5; ++I) Runtime.Observe(60., 60., false, 0., false, false, false);
+    TestEqual(TEXT("Recipe creates four units in one complete cycle"), Runtime.Get().Stock.FindRef(Ore), StartingOre + 4);
+    TestEqual(TEXT("Recipe consumed the input"), Runtime.Get().Stock.FindRef(Tools), StartingTools - 1);
+    TestEqual(TEXT("Production is explicit in the flow ledger"), Runtime.Get().IndustryFlows.FindRef(Ore + TEXT("/produced")), int64(4));
+    for (int32 I = 0; I < 10; ++I) Runtime.Observe(60., 60., false, 0., false, false, false);
+    TestEqual(TEXT("Production stops at missing input"), Runtime.Get().IndustryFlows.FindRef(Ore + TEXT("/produced")), int64(8));
+    TestTrue(TEXT("NPC stock in transit and free inventory validate together"), Runtime.Get().Valid());
+    return true;
+}
+
 #endif

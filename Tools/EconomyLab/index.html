@@ -56,6 +56,13 @@
       <button id="simulate" type="button">Run experiment</button>
       <button id="simulation-csv" type="button" disabled>Export simulation CSV</button>
       <button id="simulation-json" type="button" disabled>Export simulation JSON</button>
+      <label>Sensitivity parameter <select id="sensitivity">
+        <option value="labor">Labor rate</option><option value="quantum">Quantum cost</option>
+        <option value="timeCost">Operating time cost</option><option value="balance">Initial balance</option>
+        <option value="capacity">Mass capacity</option><option value="haulMultiplier">Market multiplier maximum</option>
+      </select></label>
+      <button id="sensitivity-run" type="button">Compare ±20%</button>
+      <p id="sensitivity-results" role="status"></p>
       <p id="simulation-status" role="status"></p>
       <div class="table-wrap">
         <table id="simulation-comparison" hidden>

@@ -32,6 +32,15 @@ void FContractRuntime::InitializeIndustry()
             }
         }
     }
+    for (auto& Job : State.Contracts)
+    {
+        if (!Job.Legacy || Job.Stage() != Stage::Reserved || Job.StockReserved || !Network.Contains(Job.Terms.Origin)) continue;
+        const auto& T = Job.Terms;
+        const int32 Missing = FMath::Max(0, T.Units - State.Stock.FindRef(StockKey(T)));
+        if (Missing) PostGoods(T.Origin, T.CargoId, TEXT("legacyReservedSupply"), Missing);
+        State.Stock.FindChecked(StockKey(T)) -= T.Units;
+        Job.StockReserved = true;
+    }
     NextIndustryTime = (State.IndustryTick + 1.) * TickSeconds;
 }
 
