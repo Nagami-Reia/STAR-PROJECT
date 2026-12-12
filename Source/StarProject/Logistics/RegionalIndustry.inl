@@ -68,8 +68,8 @@ int32 FContractRuntime::DemandGap(const FString& Id, const FString& Cargo, bool 
             (CountOffers && Job.Stage() == Stage::Available &&
                 (Job.OfferedUntil == 0. || Job.OfferedUntil > State.WorldSeconds))))
             Incoming += Job.Terms.Units - UnitsAt(Job, DeliveredHolder);
-    return FMath::Max(0, FMath::Min(FreeStorage(Id, Cargo),
-        Target - State.Stock.FindRef(Id + TEXT("/") + Cargo)) - Incoming);
+    return LogisticsEconomy::InventoryNeed(Target, State.Stock.FindRef(Id + TEXT("/") + Cargo),
+        Incoming, FreeStorage(Id, Cargo));
 }
 
 void FContractRuntime::AdvanceIndustry()

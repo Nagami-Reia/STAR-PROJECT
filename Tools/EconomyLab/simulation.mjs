@@ -1,4 +1,4 @@
-import { preview, tripCost } from './model.mjs';
+import { difficulty, preview, tripCost } from './model.mjs';
 import { orderStops, prepareNetwork } from './network.mjs';
 
 export const strategies = Object.freeze({
@@ -90,15 +90,30 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
                 if (originNode?.productionCategories?.length && !originNode.productionCategories.includes(cargo.category)) continue;
                 if (destinationNode?.consumptionCategories?.length && !destinationNode.consumptionCategories.includes(cargo.category)) continue;
                 const physicalKm = edge?.physicalKm ?? (8 + random() * 650);
-                const difficulty = Math.min(5, 1 + Math.floor(physicalKm / 190 + .28 * (cargo.tier - 1)));
+                const difficultyTier = network ? 1 : Math.min(5, 1 + Math.floor(physicalKm / 190 + .28 * (cargo.tier - 1)));
                 const insurance = strategy === 'Conservative' ? 'Premium' : strategy === 'Profit Maximizer' ? 'Basic' : 'Standard';
-                const definition = { cargo: cargo.id, units, difficulty, service: service.id, insurance };
+                const definition = { cargo: cargo.id, units, difficulty: difficultyTier, service: service.id, insurance };
                 const marketMultiplier = config.pricing.marketMin + (config.pricing.marketMax - config.pricing.marketMin) *
                     (.45 * marketDemand + .35 * (1 - marketSupply) + .2 * random());
                 const route = { physicalKm, quantumEligible: edge?.quantumEligible ?? physicalKm >= 25,
                     calibrationSeconds: network?.document.calibrationSeconds ?? 6, marketMultiplier,
                     terminalFeesCR: network ? [originNode, destinationNode].reduce((sum, node) =>
                         sum + (node.type === 'Distribution' ? config.cost.hub : config.cost.ordinary), 0) : undefined };
+                if (network) {
+                    const initial = preview(game, route, null, definition);
+                    const clamp = value => Math.max(0, Math.min(1, value));
+                    const policy = config.insurance.find(row => row.id === insurance);
+                    definition.difficulty = difficulty([
+                        .45 * clamp(Math.max(originNode.terrainGrade ?? 0, destinationNode.terrainGrade ?? 0) / 5) +
+                            .30 * clamp(1 - Math.min(originNode.approachMarginM ?? 5, destinationNode.approachMarginM ?? 5) / 5) +
+                            .25 * clamp(edge.manualKm / 35),
+                        clamp(initial.referenceMinutes * 60 / initial.allowedSeconds),
+                        clamp((initial.pickupFeesCents + policy.capCR * 100) / Math.max(100, config.route.exposureScaleCR * 100)),
+                        clamp(.2 + .12 * (cargo.requiredEquipment.length + cargo.requiredLicenses.length) +
+                            (service.id === 'Scheduled' ? .25 : 0)),
+                        .5 * clamp(Math.max(cargo.massKg * units / ship.massKg, cargo.volumeM3 * units / ship.volumeM3)) + .5 * cargo.fragility
+                    ], config.difficulty).tier;
+                }
                 options.push({ cargo, route, edge, definition, quote: preview(game, route, null, definition) });
             }
             if (failed || !options.length) continue;
@@ -225,11 +240,28 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
         if (!failed && balance < 0) bankruptcyCount++;
     }
 
+    const careerRates = Array.from({ length: careers }, () => ({ cents: 0, minutes: 0 }));
+    for (const row of returns) {
+        const career = careerRates[row.career];
+        career.cents += row.profitCents - row.unallocatedCents;
+        career.minutes += row.realMinutes;
+    }
+    const rates = careerRates.map(row => row.minutes ? row.cents * 60 / row.minutes / 100 : 0).sort((a, b) => a - b);
+    const mean = rates.reduce((sum, point) => sum + point, 0) / careers;
+    const deviation = Math.sqrt(rates.reduce((sum, point) => sum + (point - mean) ** 2, 0) / Math.max(1, careers - 1));
+    const quantile = p => {
+        const index = p * (rates.length - 1);
+        const low = Math.floor(index);
+        return rates[low] + ((rates[low + 1] ?? rates[low]) - rates[low]) * (index - low);
+    };
     const profit = returns.reduce((sum, row) => sum + row.profitCents - row.unallocatedCents, 0);
     const minutes = returns.reduce((sum, row) => sum + row.realMinutes, 0);
     const length = returns.length;
     const summary = {
         generated: generatedCount, attempted: length,
+        distributionCRPerHour: { mean, standardDeviation: deviation, median: quantile(.5),
+            p5: quantile(.05), p25: quantile(.25), p75: quantile(.75), p95: quantile(.95),
+            approximateMean95: [mean - 1.96 * deviation / Math.sqrt(careers), mean + 1.96 * deviation / Math.sqrt(careers)] },
         completionRate: length ? returns.filter(row => row.completed).length / length : 0,
         bankruptcyProbability: bankruptcyCount / careers,
         profitPerRealHourCents: minutes ? Math.round(profit * 60 / minutes) : 0,
@@ -241,4 +273,19 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
         incomeByDifficulty: stats(returns, 'difficulty')
     };
     return { seed, strategy, careers, source: network ? 'exported-network' : 'synthetic', summary, contracts: returns, balances: snapshots };
+}
+
+export function sensitivity(config, options, parameter, ratios = [.8, 1, 1.2]) {
+    const profiles = {
+        labor: ['pricing', 'labor'], quantum: ['cost', 'localJump'], timeCost: ['cost', 'time'],
+        balance: ['', 'startingBalanceCR'], capacity: ['ship', 'massKg'], haulMultiplier: ['pricing', 'marketMax']
+    };
+    const path = profiles[parameter];
+    if (!path) throw new Error('Unsupported sensitivity parameter.');
+    return ratios.map(ratio => {
+        const draft = structuredClone(config);
+        const parent = path[0] ? draft[path[0]] : draft;
+        parent[path[1]] *= ratio;
+        return { parameter, ratio, value: parent[path[1]], summary: simulate(draft, options).summary };
+    });
 }

@@ -31,6 +31,7 @@ struct FLogisticsNode
     double ElevationM = 0.;
     double StorageUnitsPerCargo = 0.;
     double ApproachMargin = 0.;
+    double TerrainGrade = 0.;
     int32 Berths = 0;
     TArray<FString> InteractionPointIds;
     TArray<FString> Production;

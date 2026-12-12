@@ -56,3 +56,13 @@ export function preview(config, route, telemetry = null, starter = config.starte
         throw new Error('The route or pricing configuration contains invalid values.');
     return result;
 }
+
+export function difficulty(dimensions, settings) {
+    const clamp = value => Math.max(0, Math.min(1, value));
+    const weights = settings.weights.map(clamp);
+    const total = weights.reduce((sum, value) => sum + value, 0);
+    const score = total ? (100 * dimensions.reduce((sum, value, i) => sum + clamp(value) * weights[i], 0)) / total : 0;
+    const boundaries = [];
+    for (const boundary of settings.thresholds) boundaries.push(Math.max(boundaries.at(-1) ?? 0, Math.min(100, boundary)));
+    return { score, tier: 1 + boundaries.filter(boundary => score > boundary).length };
+}

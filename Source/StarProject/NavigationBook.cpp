@@ -239,6 +239,15 @@ private:
                 T.MassKg, T.VolumeM3, *T.Service, T.Difficulty));
             Line(FString::Printf(TEXT("%.1f km  |  Ref. %.1f min  |  Reward %.2f CR  |  Est. cost %.2f CR  |  Est. net %.2f CR"),
                 T.PhysicalKm, T.ReferenceMinutes, T.Reward / 100., T.ReferenceCost / 100., (T.Reward - T.ReferenceCost) / 100.));
+            if (!T.MarketReason.IsEmpty()) Line(T.MarketReason);
+            if (T.DifficultyFactors.Num() == 5)
+                Line(FString::Printf(TEXT("Difficulty %.0f/100 | Operations %.0f | Time %.0f | Financial %.0f | Planning %.0f | Handling %.0f"),
+                    T.DifficultyScore, 100. * T.DifficultyFactors[0], 100. * T.DifficultyFactors[1], 100. * T.DifficultyFactors[2],
+                    100. * T.DifficultyFactors[3], 100. * T.DifficultyFactors[4]));
+            Line(FString::Printf(TEXT("Operating estimate %.2f CR | Pickup %.2f CR | %.2f CR/min"),
+                (T.ReferenceCost - T.Handling - T.InsurancePremium - T.MassCost) / 100.,
+                (T.Handling + T.InsurancePremium + T.MassCost) / 100.,
+                (T.Reward - T.ReferenceCost) / (100. * T.ReferenceMinutes)));
             if (Job.Active())
             {
                 DeliveryForm->AddSlot().AutoHeight().Padding(0,2)[SNew(STextBlock).Text_Lambda([this, Id = T.Id]

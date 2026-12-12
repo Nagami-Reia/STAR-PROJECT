@@ -57,6 +57,31 @@ inline double ChargeableKg(double Mass, double Volume, double VolumeDensity)
     return std::max(Mass, Volume * VolumeDensity);
 }
 
+inline double DifficultyScore(const double* Dimensions, const double* Weights)
+{
+    double Score = 0.0;
+    double Total = 0.0;
+    for (int I = 0; I < 5; ++I)
+    {
+        const double Weight = std::max(0.0, Weights[I]);
+        Score += Weight * std::clamp(Dimensions[I], 0.0, 1.0);
+        Total += Weight;
+    }
+    return Total > 0.0 ? 100.0 * Score / Total : 0.0;
+}
+
+inline int DifficultyTier(double Score, const double* Thresholds)
+{
+    int Tier = 1;
+    while (Tier < 5 && Score > Thresholds[Tier - 1]) ++Tier;
+    return Tier;
+}
+
+inline int InventoryNeed(int Target, int Current, int Incoming, int Space)
+{
+    return std::max(0, std::min(Space, Target - Current) - Incoming);
+}
+
 inline Money Quote(double ReferenceCost, double Minutes, int Difficulty, double Labor, double DifficultyStep,
     double Tier, double Service, double Market, double Premium)
 {

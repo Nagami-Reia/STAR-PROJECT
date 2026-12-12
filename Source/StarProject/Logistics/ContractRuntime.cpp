@@ -325,6 +325,7 @@ bool FContractRuntime::Initialize(const TArray<FFreightSite>& Sites, TSharedPtr<
         Node.WorldPosition = Site.Frame.GetLocation();
         Node.ElevationM = (Node.WorldPosition.Size() - SurveyTerrain::MeanRadius) * .01;
         Node.ApproachMargin = Site.ApproachMargin;
+        Node.TerrainGrade = Site.MaxGrade;
         Node.Berths = Site.Berths().Num();
         Node.NavigationTargetId = TEXT("Freight/") + Site.Code;
         Node.ReferenceFrameId = Node.NavigationTargetId;
@@ -481,6 +482,8 @@ FString FContractRuntime::ExportNetwork() const
         Item->SetNumberField(TEXT("elevationM"), Node.ElevationM);
         Item->SetNumberField(TEXT("storagePerCargo"), Node.StorageUnitsPerCargo);
         Item->SetNumberField(TEXT("landingBerths"), Node.Berths);
+        Item->SetNumberField(TEXT("approachMarginM"), Node.ApproachMargin);
+        Item->SetNumberField(TEXT("terrainGrade"), Node.TerrainGrade);
         const auto Position = MakeShared<FJsonObject>();
         Position->SetNumberField(TEXT("x"), Node.WorldPosition.X);
         Position->SetNumberField(TEXT("y"), Node.WorldPosition.Y);
@@ -782,7 +785,6 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
         if (!EstimateRoute(Node, Destination, ELogisticsTransportMode::SurfaceQuantumFlight, Route) &&
             !EstimateRoute(Node, Destination, ELogisticsTransportMode::SurfaceManualFlight, Route)) continue;
         const double Km = Route.PhysicalKm;
-        const double DifficultyScore = Km / 400. + .4 * Tiers[Match] + (From.Type == To.Type ? .4 : 0.);
         FJsonObject Definition;
         Definition.SetStringField(TEXT("id"), FString::Printf(TEXT("FR/%s/%d/%02d"), *Node, Epoch, Slot));
         Definition.SetStringField(TEXT("title"), String(Cargo, TEXT("name")) + TEXT(" freight"));
@@ -792,7 +794,7 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
         Definition.SetStringField(TEXT("service"), AllServices[ServiceIndex]);
         Definition.SetStringField(TEXT("insurance"), TEXT("Standard"));
         Definition.SetNumberField(TEXT("units"), Units);
-        Definition.SetNumberField(TEXT("difficulty"), FMath::Clamp(1 + FMath::FloorToInt(DifficultyScore), 1, 5));
+        Definition.SetNumberField(TEXT("difficulty"), 1);
         const double MarketMin = Number(Pricing, TEXT("marketMin"), .85, 10.);
         const double MarketMax = Number(Pricing, TEXT("marketMax"), 1.5, 10.);
         const auto& Rules = Section(*Config, TEXT("industry"));
@@ -807,6 +809,37 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
         FContractInstance Job;
         if (!LogisticsQuotes::Build(QuoteConfig, Definition, Km, Route.QuantumEligible,
             Multiplier, Job.Terms, NodeFee(From.Type) + NodeFee(To.Type))) continue;
+        const auto& Difficulty = Section(*Config, TEXT("difficulty"));
+        const double ExposureScale = Number(Section(*Config, TEXT("route")), TEXT("exposureScaleCR"), 5000.);
+        const auto& T = Job.Terms;
+        const double Limits[5] = {
+            .45 * FMath::Clamp(FMath::Max(From.TerrainGrade, To.TerrainGrade) / 5., 0., 1.) +
+                .30 * FMath::Clamp(1. - FMath::Min(From.ApproachMargin, To.ApproachMargin) / 5., 0., 1.) +
+                .25 * FMath::Clamp(Route.ManualKm / 35., 0., 1.),
+            FMath::Clamp(T.ReferenceMinutes * 60. / T.AllowedSeconds, 0., 1.),
+            FMath::Clamp((T.Handling + T.InsurancePremium + T.MassCost + T.LiabilityCap) /
+                FMath::Max(100., ExposureScale * 100.), 0., 1.),
+            FMath::Clamp(.2 + .12 * (T.RequiredEquipment.Num() + T.RequiredLicenses.Num()) +
+                (T.Service == TEXT("Scheduled") ? .25 : 0.), 0., 1.),
+            .5 * FMath::Clamp(FMath::Max(T.MassKg / MaxKg, T.VolumeM3 / MaxM3), 0., 1.) +
+                .5 * Number(Cargo, TEXT("fragility"), .1, 1.)
+        };
+        double Weights[5] = {.30, .25, .20, .15, .10};
+        double Thresholds[4] = {20., 40., 60., 80.};
+        const auto& ConfigWeights = Array(Difficulty, TEXT("weights"));
+        const auto& ConfigThresholds = Array(Difficulty, TEXT("thresholds"));
+        if (ConfigWeights.Num() == 5)
+            for (int32 I = 0; I < 5; ++I) Weights[I] = FMath::Clamp(ConfigWeights[I]->AsNumber(), 0., 1.);
+        if (ConfigThresholds.Num() == 4)
+            for (int32 I = 0; I < 4; ++I) Thresholds[I] = FMath::Clamp(ConfigThresholds[I]->AsNumber(), I ? Thresholds[I-1] : 0., 100.);
+        const double Score = LogisticsEconomy::DifficultyScore(Limits, Weights);
+        Definition.SetNumberField(TEXT("difficulty"), LogisticsEconomy::DifficultyTier(Score, Thresholds));
+        if (!LogisticsQuotes::Build(QuoteConfig, Definition, Km, Route.QuantumEligible,
+            Multiplier, Job.Terms, NodeFee(From.Type) + NodeFee(To.Type))) continue;
+        Job.Terms.DifficultyScore = Score;
+        Job.Terms.DifficultyFactors.Append(Limits, UE_ARRAY_COUNT(Limits));
+        Job.Terms.MarketReason = FString::Printf(TEXT("%s needs %d more units of %s."), *To.Name,
+            static_cast<int32>(Need), *Job.Terms.CargoName);
         Job.OfferedUntil = State.WorldSeconds + FMath::Max(1., Number(Market, TEXT("offerLifetimeSeconds"), 720.));
         Job.PartialDelivery = Job.Terms.Service != TEXT("Dedicated") && Job.Terms.Service != TEXT("Critical");
         Job.Advance(Stage::Available);
