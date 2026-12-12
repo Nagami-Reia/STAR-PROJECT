@@ -142,6 +142,14 @@ bool FFreightEconomySave::Valid() const
         Deliveries < 0 || Reputation < 0 || MarketRegistry.NextOfferSerial < 1 ||
         MarketRegistry.Revision < 0 || !Nonnegative(MarketRegistry.NextReviewAt, ClockLimit + 60.)) return false;
 
+    int64 LastEvent = 0;
+    if (MarketRegistry.NextEventSequence < 1 || MarketRegistry.Events.Num() > 128) return false;
+    for (const auto& Event : MarketRegistry.Events)
+    {
+        if (Event.Sequence <= LastEvent || Event.Sequence >= MarketRegistry.NextEventSequence ||
+            Event.Kind.IsEmpty() || Event.ContractId.IsEmpty() || !Nonnegative(Event.WorldTime, WorldSeconds)) return false;
+        LastEvent = Event.Sequence;
+    }
     for (const auto& Dirty : MarketRegistry.DirtyOrigins)
         if (!MarketRegistry.VisitedOrigins.Contains(Dirty)) return false;
 
@@ -574,6 +582,154 @@ FString FContractRuntime::ExportNetwork() const
     return FFileHelper::SaveStringToFile(Text, *Path) ? Path : FString();
 }
 
+TSharedPtr<FJsonObject> FContractRuntime::GetMarketSnapshot(const FString& Facility) const
+{
+    if (!Config.IsValid() || Network.IsEmpty()) return nullptr;
+    auto Root = MakeShared<FJsonObject>();
+    Root->SetNumberField(TEXT("schemaVersion"), 1);
+    Root->SetNumberField(TEXT("worldTime"), State.WorldSeconds);
+    Root->SetNumberField(TEXT("revision"), State.MarketRegistry.Revision);
+    Root->SetNumberField(TEXT("eventSequence"), State.MarketRegistry.NextEventSequence - 1);
+    Root->SetStringField(TEXT("source"), TEXT("snapshot"));
+    const FString Location = Network.Contains(Facility) ? Facility : State.LastTerminal;
+    Root->SetStringField(TEXT("currentFacility"), Location);
+    auto ToArray = [](const TArray<FString>& Values)
+    {
+        TArray<TSharedPtr<FJsonValue>> Result;
+        for (const auto& Value : Values) Result.Add(MakeShared<FJsonValueString>(Value));
+        return Result;
+    };
+
+    auto Vehicle = MakeShared<FJsonObject>();
+    Vehicle->SetStringField(TEXT("name"), Vessel);
+    Vehicle->SetNumberField(TEXT("balanceCents"), State.Balance);
+    Vehicle->SetNumberField(TEXT("maxMassKg"), MaxKg);
+    Vehicle->SetNumberField(TEXT("availableMassKg"), FMath::Max(0., MaxKg - LoadedKg()));
+    Vehicle->SetNumberField(TEXT("maxVolumeM3"), MaxM3);
+    Vehicle->SetNumberField(TEXT("availableVolumeM3"), FMath::Max(0., MaxM3 - LoadedM3()));
+    Vehicle->SetArrayField(TEXT("equipment"), ToArray(Equipment));
+    Vehicle->SetArrayField(TEXT("licenses"), ToArray(Licenses));
+    Vehicle->SetArrayField(TEXT("modes"), ToArray({TEXT("SurfaceManualFlight"), TEXT("SurfaceQuantumFlight")}));
+    Root->SetObjectField(TEXT("vehicle"), Vehicle);
+
+    TArray<FString> FacilityIds;
+    Network.GetKeys(FacilityIds);
+    FacilityIds.Sort();
+    TArray<TSharedPtr<FJsonValue>> Nodes, Offers, Events;
+    for (const auto& Id : FacilityIds)
+    {
+        const auto& Node = Network.FindChecked(Id);
+        auto Item = MakeShared<FJsonObject>();
+        Item->SetStringField(TEXT("id"), Id);
+        Item->SetStringField(TEXT("name"), Node.Name);
+        Item->SetStringField(TEXT("type"), Node.Type == EFreightScale::Hub ? TEXT("Distribution") :
+            Node.Type == EFreightScale::Medium ? TEXT("Processing") : TEXT("Extraction"));
+        Item->SetStringField(TEXT("planet"), TEXT("Meridian"));
+        Item->SetNumberField(TEXT("region"), Node.Region);
+        Item->SetNumberField(TEXT("longitude"), FMath::RadiansToDegrees(FMath::Atan2(Node.Up.Y, Node.Up.X)));
+        Item->SetNumberField(TEXT("latitude"), FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(Node.Up.Z, -1., 1.))));
+        Nodes.Add(MakeShared<FJsonValueObject>(Item));
+    }
+    for (const auto& Job : State.Contracts)
+    {
+        if (Job.Stage() != Stage::Available || (Job.OfferedUntil > 0. && State.WorldSeconds >= Job.OfferedUntil)) continue;
+        const auto& T = Job.Terms;
+        if (!Network.Contains(T.Origin) || !Network.Contains(T.Destination)) continue;
+        auto Item = MakeShared<FJsonObject>();
+        auto Num = [&](const TCHAR* Key, double Value) { Item->SetNumberField(Key, Value); };
+        auto Str = [&](const TCHAR* Key, const FString& Value) { if (!Value.IsEmpty()) Item->SetStringField(Key, Value); };
+        Str(TEXT("id"), T.Id); Str(TEXT("displayCode"), T.Id);
+        Str(TEXT("cargoId"), T.CargoId); Str(TEXT("cargoName"), T.CargoName);
+        if (const auto* Cargo = Array(*Config, TEXT("cargo")).FindByPredicate([&](const auto& Value) {
+            const auto Row = Value->AsObject();
+            return Row.IsValid() && String(*Row, TEXT("id")) == T.CargoId;
+        }))
+        {
+            Str(TEXT("category"), String(*(*Cargo)->AsObject(), TEXT("category")));
+            Num(TEXT("tier"), Number(*(*Cargo)->AsObject(), TEXT("tier"), 0.));
+        }
+        Str(TEXT("client"), Network.FindChecked(T.Destination).Name);
+        Str(TEXT("origin"), T.Origin); Str(TEXT("destination"), T.Destination);
+        Str(TEXT("pickup"), PointId(T.Origin, TEXT("PICKUP")));
+        Str(TEXT("delivery"), PointId(T.Destination, TEXT("DELIVERY")));
+        Str(TEXT("service"), T.Service); Str(TEXT("size"), T.ShipmentSize);
+        Str(TEXT("marketReason"), T.MarketReason); Str(TEXT("status"), TEXT("available"));
+        Num(TEXT("quantity"), T.Units); Num(TEXT("massKg"), T.MassKg); Num(TEXT("volumeM3"), T.VolumeM3);
+        Num(TEXT("declaredCents"), T.DeclaredValue); Num(TEXT("rewardCents"), T.Reward);
+        Num(TEXT("costCents"), T.ReferenceCost); Num(TEXT("netCents"), T.Reward - T.ReferenceCost);
+        Num(TEXT("handlingCents"), T.Handling + T.MassCost); Num(TEXT("insuranceCents"), T.InsurancePremium);
+        Num(TEXT("transportCents"), T.ReferenceCost - PickupCost(T));
+        Num(TEXT("distanceKm"), T.PhysicalKm); Num(TEXT("durationMinutes"), T.ReferenceMinutes);
+        Num(TEXT("contractVersion"), FMath::Max(1, T.ContractVersion)); Num(TEXT("quoteVersion"), T.ConfigurationVersion);
+        Num(TEXT("difficulty"), T.Difficulty); Num(TEXT("deliveryAllowanceSeconds"), T.AllowedSeconds);
+        if (T.EarliestSeconds > 0.) Num(TEXT("deliveryWindowStartsAfterSeconds"), T.EarliestSeconds);
+        if (Job.OfferedUntil > 0.) Num(TEXT("expiresAt"), Job.OfferedUntil);
+        if (T.CreatedAt > 0.) Num(TEXT("createdAt"), T.CreatedAt);
+        if (Location == T.Origin) Num(TEXT("pickupDistanceKm"), 0.);
+        else if (const auto* From = Network.Find(Location))
+            Num(TEXT("pickupDistanceKm"), FreightCatalog::DistanceKm(From->Up, Network.FindChecked(T.Origin).Up));
+        TArray<FString> Modes = T.TransportModes;
+        if (Modes.IsEmpty())
+        {
+            Modes.Add(TEXT("SurfaceManualFlight"));
+            if (T.QuantumEligible) Modes.Add(TEXT("SurfaceQuantumFlight"));
+        }
+        Item->SetArrayField(TEXT("modes"), ToArray(Modes));
+        Item->SetArrayField(TEXT("marketCategories"), ToArray(T.MarketCategories));
+        Item->SetArrayField(TEXT("tags"), ToArray(T.HandlingTags));
+        Item->SetArrayField(TEXT("equipment"), ToArray(T.RequiredEquipment));
+        Item->SetArrayField(TEXT("licenses"), ToArray(T.RequiredLicenses));
+        TArray<TSharedPtr<FJsonValue>> Factors;
+        for (double Factor : T.DifficultyFactors) Factors.Add(MakeShared<FJsonValueNumber>(Factor));
+        Item->SetArrayField(TEXT("difficultyFactors"), MoveTemp(Factors));
+        TArray<FString> Blocking, Warnings;
+        const int32 LoadUnits = Job.PartialDelivery ? 1 : T.Units;
+        if (T.MassKg * LoadUnits / T.Units > MaxKg + 1.e-6 || T.VolumeM3 * LoadUnits / T.Units > MaxM3 + 1.e-6)
+            Blocking.Add(TEXT("vehicleCapacity"));
+        else if (T.MassKg > FMath::Max(0., MaxKg - LoadedKg()) || T.VolumeM3 > FMath::Max(0., MaxM3 - LoadedM3()))
+            Warnings.Add(TEXT("partialOrClearHold"));
+        for (const auto& EquipmentId : T.RequiredEquipment)
+            if (!Equipment.Contains(EquipmentId)) Blocking.Add(TEXT("equipment/") + EquipmentId);
+        for (const auto& LicenseId : T.RequiredLicenses)
+            if (!Licenses.Contains(LicenseId)) Blocking.Add(TEXT("license/") + LicenseId);
+        if (Job.OfferedUntil > 0. && State.Reputation < Number(Section(*Config, TEXT("market")), TEXT("minimumReputation"), 0.))
+            Blocking.Add(TEXT("careerRequirement"));
+        if (State.Balance < PickupCost(T)) Warnings.Add(TEXT("pickupFunds"));
+        Item->SetArrayField(TEXT("blocking"), ToArray(Blocking));
+        Item->SetArrayField(TEXT("warnings"), ToArray(Warnings));
+        Str(TEXT("eligibility"), !Blocking.IsEmpty() ? TEXT("incompatible") :
+            !Warnings.IsEmpty() ? TEXT("warning") : TEXT("compatible"));
+        Offers.Add(MakeShared<FJsonValueObject>(Item));
+    }
+    for (const auto& Event : State.MarketRegistry.Events)
+    {
+        auto Item = MakeShared<FJsonObject>();
+        Item->SetNumberField(TEXT("sequence"), Event.Sequence);
+        Item->SetNumberField(TEXT("time"), Event.WorldTime);
+        Item->SetStringField(TEXT("id"), Event.ContractId);
+        Item->SetStringField(TEXT("type"), Event.Kind);
+        Item->SetStringField(TEXT("reason"), Event.Reason);
+        Events.Add(MakeShared<FJsonValueObject>(Item));
+    }
+    Root->SetArrayField(TEXT("facilities"), MoveTemp(Nodes));
+    Root->SetArrayField(TEXT("offers"), MoveTemp(Offers));
+    Root->SetArrayField(TEXT("events"), MoveTemp(Events));
+    return Root;
+}
+
+FString FContractRuntime::ExportMarketSnapshot(const FString& Facility) const
+{
+    const auto Snapshot = GetMarketSnapshot(Facility);
+    if (!Snapshot.IsValid()) return {};
+    FString Text;
+    const auto Writer = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Text);
+    if (!FJsonSerializer::Serialize(Snapshot, Writer)) return {};
+    const FString Directory = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logistics"));
+    IFileManager::Get().MakeDirectory(*Directory, true);
+    const FString Path = FPaths::Combine(Directory, TEXT("market.json"));
+    return FFileHelper::SaveStringToFile(Text, *Path) ? Path : FString();
+}
+
 bool FContractRuntime::ImportStarter()
 {
     const auto& D = Section(*Config, TEXT("starter"));
@@ -704,6 +860,19 @@ void FContractRuntime::NotifyMarketChange(const FString& Node)
             Registry.DirtyOrigins.Add(Origin);
 }
 
+void FContractRuntime::RecordMarketEvent(const FString& ContractId, const TCHAR* Kind, const TCHAR* Reason)
+{
+    auto& Registry = State.MarketRegistry;
+    if (Registry.NextEventSequence == MAX_int64) return;
+    if (Registry.Events.Num() == 128) Registry.Events.RemoveAt(0);
+    auto& Event = Registry.Events.AddDefaulted_GetRef();
+    Event.Sequence = Registry.NextEventSequence++;
+    Event.ContractId = ContractId;
+    Event.Kind = Kind;
+    Event.Reason = Reason;
+    Event.WorldTime = State.WorldSeconds;
+}
+
 void FContractRuntime::ReconcileListings()
 {
     // Published offers hold listing budgets only. Earlier listings keep
@@ -731,6 +900,9 @@ void FContractRuntime::ReconcileListings()
              !EstimateRoute(Terms.Origin, Terms.Destination, ELogisticsTransportMode::SurfaceManualFlight, Route)))
         {
             Job.Advance(Stage::Expired);
+            const bool TimedOut = Job.OfferedUntil <= State.WorldSeconds;
+            RecordMarketEvent(Terms.Id, TimedOut ? TEXT("expired") : TEXT("withdrawn"),
+                TimedOut ? TEXT("offerWindowClosed") : TEXT("worldConditionsChanged"));
             ChangedRegions.Add(Terms.Origin);
             continue;
         }
@@ -801,6 +973,7 @@ bool FContractRuntime::PublishMarketOffer(FQuotedMarketCandidate Candidate)
     Offer.OfferedUntil = Candidate.OfferExpiresAt;
     Offer.PartialDelivery = Candidate.PartialDelivery;
     if (!Offer.Advance(Stage::Available)) return false;
+    RecordMarketEvent(Offer.Terms.Id, TEXT("published"), TEXT("newOffer"));
     State.Contracts.Add(MoveTemp(Offer));
     return true;
 }
@@ -1108,6 +1281,7 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
         if (Job->OfferedUntil > 0. && State.WorldSeconds >= Job->OfferedUntil)
         {
             Job->Advance(Stage::Expired);
+            RecordMarketEvent(T.Id, TEXT("expired"), TEXT("offerWindowClosed"));
             NotifyMarketChange(T.Origin);
             Message = TEXT("This offer has expired.");
             return false;
@@ -1142,6 +1316,7 @@ bool FContractRuntime::Act(EFreightAction Action, const FString& Id, const FStri
             Cargo.Units = 1;
         }
         State.Tracked = T.Id;
+        RecordMarketEvent(T.Id, TEXT("assigned"), TEXT("playerAssigned"));
         NotifyMarketChange(T.Origin);
         Message = TEXT("Contract accepted. Stock reserved for collection.");
         return true;

@@ -360,6 +360,12 @@ private:
                 });
         if (Terminal)
         {
+            Action(TEXT("Export market snapshot"), [this]
+            {
+                return Pilot->Contracts().ExportMarketSnapshot(TerminalCode).IsEmpty()
+                    ? FString(TEXT("Market snapshot export failed."))
+                    : FString(TEXT("Market snapshot saved to Saved/Logistics/market.json."));
+            });
             Action(TEXT("Export logistics network"), [this]
             {
                 return Pilot->Contracts().ExportNetwork().IsEmpty() ? FString(TEXT("Network export failed."))

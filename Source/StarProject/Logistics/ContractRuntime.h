@@ -95,6 +95,8 @@ public:
     FString Objective() const;
     FString ExportTelemetry(const FString& Id) const;
     FString ExportNetwork() const;
+    FString ExportMarketSnapshot(const FString& Facility) const;
+    TSharedPtr<FJsonObject> GetMarketSnapshot(const FString& Facility) const;
     bool EstimateRoute(const FString& Origin, const FString& Destination,
         ELogisticsTransportMode Mode, FLogisticsRoute& Route) const;
     TArray<FLogisticsRoute> PlanRoute(const FString& Origin, const TArray<FString>& Stops, bool Optimize, bool ReturnToOrigin) const;
@@ -124,6 +126,7 @@ private:
     void ReviewMarket(const FString& Node, bool ListingsReconciled = false);
     void ReviewVisitedMarkets();
     void ReconcileListings();
+    void RecordMarketEvent(const FString& ContractId, const TCHAR* Kind, const TCHAR* Reason);
     bool PublishMarketOffer(FQuotedMarketCandidate Candidate);
     TMap<FString, FMarketGenerationReport> MarketReports;
     void CloseTrip(const FString& Destination);

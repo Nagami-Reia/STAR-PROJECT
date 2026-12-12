@@ -131,11 +131,25 @@ struct FNpcFreight
 };
 
 USTRUCT()
+struct FMarketFeedEvent
+{
+    GENERATED_BODY()
+
+    UPROPERTY() int64 Sequence = 0;
+    UPROPERTY() FString ContractId;
+    UPROPERTY() FString Kind;
+    UPROPERTY() FString Reason;
+    UPROPERTY() double WorldTime = 0.;
+};
+
+USTRUCT()
 struct FMarketRegistrySave
 {
     GENERATED_BODY()
 
     UPROPERTY() int64 NextOfferSerial = 1;
+    UPROPERTY() int64 NextEventSequence = 1;
+    UPROPERTY() TArray<FMarketFeedEvent> Events;
     UPROPERTY() int32 Revision = 0;
     UPROPERTY() double NextReviewAt = 0.;
     UPROPERTY() TSet<FString> VisitedOrigins;
