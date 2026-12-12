@@ -54,6 +54,25 @@ struct FLogisticsRoute
     bool QuantumEligible = false;
 };
 
+struct FQuotedMarketCandidate
+{
+    FDeliveryTerms Terms;
+    double OfferExpiresAt = 0.;
+    bool PartialDelivery = true;
+};
+
+struct FMarketGenerationReport
+{
+    FString Reason;
+    int32 DemandsWithWork = 0;
+    int32 StockBlocked = 0;
+    int32 RouteBlocked = 0;
+    int32 ServiceBlocked = 0;
+    int32 CapacityBlocked = 0;
+    int32 QuoteRejected = 0;
+    int32 Published = 0;
+};
+
 class FContractRuntime
 {
 public:
@@ -66,6 +85,8 @@ public:
     const TMap<FString, FLogisticsNode>& Nodes() const { return Network; }
     const TMap<FString, FLogisticsPoint>& Points() const { return PointsById; }
     void OpenMarket(const FString& Node, bool Parked = true);
+    void NotifyMarketChange(const FString& Node);
+    const FMarketGenerationReport* MarketReport(const FString& Node) const { return MarketReports.Find(Node); }
     bool Act(EFreightAction Action, const FString& Id, const FString& Node, bool Parked, const TArray<FString>& CargoIds, FString& Message);
     void Observe(double SimulationSeconds, double RealSeconds, bool Operating, double ManualKm,
         bool Quantum, bool Jump, bool Interplanetary, bool Landed = false, bool Approach = false, bool Landing = false);
@@ -100,6 +121,11 @@ private:
     double MaxM3 = 0.;
 
     void RunMarket(const FString& Node, int32 Epoch);
+    void ReviewMarket(const FString& Node, bool ListingsReconciled = false);
+    void ReviewVisitedMarkets();
+    void ReconcileListings();
+    bool PublishMarketOffer(FQuotedMarketCandidate Candidate);
+    TMap<FString, FMarketGenerationReport> MarketReports;
     void CloseTrip(const FString& Destination);
     void Post(const FString& Key, int64 Amount);
     void Finish(FContractInstance& Job, bool Returning);

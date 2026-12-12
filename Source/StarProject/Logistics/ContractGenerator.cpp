@@ -74,24 +74,50 @@ int PackagingLimit(const Lane& Candidate, int Outstanding, int Supply, int MaxSh
     return Fits - (Fits % Candidate.PackageUnits);
 }
 
-std::vector<PlannedOffer> Generate(const Snapshot& Input)
+const char* ReasonName(GenerationReason Reason)
 {
-    if (Input.OfferLimit <= 0 || Input.MarketEpoch < 0 || !std::isfinite(Input.Now) || Input.Now < 0) return {};
+    switch (Reason)
+    {
+        case GenerationReason::Planned: return "planned";
+        case GenerationReason::NoDemand: return "noDemand";
+        case GenerationReason::InsufficientStock: return "insufficientStock";
+        case GenerationReason::NoFeasibleRoute: return "noFeasibleRoute";
+        case GenerationReason::NoEligibleService: return "noEligibleService";
+        case GenerationReason::CapacityLimited: return "capacityLimited";
+        case GenerationReason::InvalidConfiguration: return "invalidConfiguration";
+        case GenerationReason::InvalidInput: return "invalidInput";
+    }
+    return "invalidInput";
+}
+
+GenerationResult GenerateDetailed(const Snapshot& Input)
+{
+    GenerationResult Result;
+    auto Stop = [&](GenerationReason Reason) { Result.Reason = Reason; return std::move(Result); };
+    if (Input.MarketEpoch < 0 || !std::isfinite(Input.Now) || Input.Now < 0)
+        return Stop(GenerationReason::InvalidInput);
+    if (Input.OfferLimit < 0 || Input.MaxShipmentUnits <= 0)
+        return Stop(GenerationReason::InvalidConfiguration);
     for (int I = 0; I < 5; ++I)
-        if (!PositiveFinite(Input.SizeLimitsKg[I]) || (I && Input.SizeLimitsKg[I] <= Input.SizeLimitsKg[I-1])) return {};
+        if (!PositiveFinite(Input.SizeLimitsKg[I]) || (I && Input.SizeLimitsKg[I] <= Input.SizeLimitsKg[I-1]) ||
+            Input.TierWeights[I] < 0) return Stop(GenerationReason::InvalidConfiguration);
 
     std::set<std::string> DemandIds;
     std::set<std::pair<std::string, std::string>> StockKeys;
     std::vector<int> Need, Supply;
     for (const auto& Demand : Input.Demands)
     {
-        if (Demand.Id.empty() || !DemandIds.insert(Demand.Id).second) return {};
+        if (Demand.Id.empty() || Demand.Cargo.empty() || Demand.Destination.empty() || Demand.Requested < 0 ||
+            Demand.Reserved < 0 || Demand.Offered < 0 || !std::isfinite(Demand.EarliestPickup) || !std::isfinite(Demand.RequiredDelivery) ||
+            Demand.EarliestPickup < 0 || Demand.RequiredDelivery < 0 || !DemandIds.insert(Demand.Id).second)
+            return Stop(GenerationReason::InvalidInput);
         Need.push_back(Demand.Outstanding());
+        if (Need.back() > 0) ++Result.DemandsWithWork;
     }
     for (const auto& Stock : Input.Stocks)
     {
         if (Stock.Origin.empty() || Stock.Cargo.empty() || Stock.Available < 0 || Stock.Offered < 0 ||
-            !StockKeys.emplace(Stock.Origin, Stock.Cargo).second) return {};
+            !StockKeys.emplace(Stock.Origin, Stock.Cargo).second) return Stop(GenerationReason::InvalidInput);
         Supply.push_back(std::max(0, Stock.Available - Stock.Offered));
     }
 
@@ -101,18 +127,36 @@ std::vector<PlannedOffer> Generate(const Snapshot& Input)
     {
         const auto& Candidate = Input.Lanes[I];
         if (Candidate.Demand >= Need.size() || Candidate.Stock >= Supply.size() ||
-            Candidate.Tier < 1 || Candidate.Tier > 5 || Input.TierWeights[Candidate.Tier - 1] <= 0 ||
-            !PositiveFinite(Candidate.DurationSeconds)) continue;
+            Candidate.Tier < 1 || Candidate.Tier > 5)
+            return Stop(GenerationReason::InvalidInput);
         const auto& Demand = Input.Demands[Candidate.Demand];
         const auto& Stock = Input.Stocks[Candidate.Stock];
-        if (Demand.Cargo != Stock.Cargo || Demand.Destination.empty() || Demand.Destination == Stock.Origin ||
-            !std::isfinite(Demand.EarliestPickup) || !std::isfinite(Demand.RequiredDelivery) ||
-            Demand.EarliestPickup < 0 || Demand.RequiredDelivery < 0 ||
+        if (Demand.Cargo != Stock.Cargo || Demand.Destination == Stock.Origin ||
+            !Lanes.emplace(Candidate.Demand, Candidate.Stock).second) return Stop(GenerationReason::InvalidInput);
+        if (!Need[Candidate.Demand] || Input.TierWeights[Candidate.Tier - 1] <= 0) continue;
+        if (!Candidate.Feasible || !PositiveFinite(Candidate.DurationSeconds) ||
             (Demand.RequiredDelivery > 0 && std::max(Input.Now, Demand.EarliestPickup) +
-                Candidate.DurationSeconds > Demand.RequiredDelivery) ||
-            !PackagingLimit(Candidate, Need[Candidate.Demand], Supply[Candidate.Stock], Input.MaxShipmentUnits))
+                Candidate.DurationSeconds > Demand.RequiredDelivery))
+        {
+            ++Result.RouteBlocked;
             continue;
-        if (!Lanes.emplace(Candidate.Demand, Candidate.Stock).second) return {};
+        }
+        if (Supply[Candidate.Stock] <= 0)
+        {
+            ++Result.StockBlocked;
+            continue;
+        }
+        if (std::none_of(Candidate.Services.begin(), Candidate.Services.end(),
+            [](const auto& Choice) { return !Choice.Id.empty() && Choice.Weight > 0; }))
+        {
+            ++Result.ServiceBlocked;
+            continue;
+        }
+        if (!PackagingLimit(Candidate, Need[Candidate.Demand], Supply[Candidate.Stock], Input.MaxShipmentUnits))
+        {
+            ++Result.CapacityBlocked;
+            continue;
+        }
         Options[Candidate.Demand].push_back(I);
     }
 
@@ -140,7 +184,7 @@ std::vector<PlannedOffer> Generate(const Snapshot& Input)
     });
 
     std::map<std::string, int> NextOrdinal;
-    std::vector<PlannedOffer> Out;
+    auto& Out = Result.Plans;
     while (!Active.empty() && Out.size() < static_cast<std::size_t>(Input.OfferLimit))
     {
         std::vector<std::size_t> Next;
@@ -174,6 +218,19 @@ std::vector<PlannedOffer> Generate(const Snapshot& Input)
         }
         Active = std::move(Next);
     }
-    return Out;
+    if (!Out.empty()) Result.Reason = GenerationReason::Planned;
+    else if (Result.DemandsWithWork > 0 && Input.OfferLimit > 0)
+    {
+        if (Result.CapacityBlocked) Result.Reason = GenerationReason::CapacityLimited;
+        else if (Result.ServiceBlocked) Result.Reason = GenerationReason::NoEligibleService;
+        else if (Result.StockBlocked || Input.Stocks.empty()) Result.Reason = GenerationReason::InsufficientStock;
+        else if (Result.RouteBlocked || Input.Lanes.empty()) Result.Reason = GenerationReason::NoFeasibleRoute;
+    }
+    return Result;
+}
+
+std::vector<PlannedOffer> Generate(const Snapshot& Input)
+{
+    return GenerateDetailed(Input).Plans;
 }
 }

@@ -37,7 +37,10 @@ int main()
         for (auto& Service : Candidate.Services) std::cin >> Service.Id >> Service.Weight;
     }
     if (!std::cin) return 2;
-    for (const auto& Offer : Generate(Input))
+    const auto Result = GenerateDetailed(Input);
+    std::cout << ReasonName(Result.Reason) << ' ' << Result.DemandsWithWork << ' ' << Result.StockBlocked <<
+        ' ' << Result.RouteBlocked << ' ' << Result.ServiceBlocked << ' ' << Result.CapacityBlocked << '\n';
+    for (const auto& Offer : Result.Plans)
         std::cout << Offer.Id << ' ' << Offer.Service << ' ' << Offer.LaneIndex << ' ' << Offer.Quantity <<
             ' ' << Offer.SizeIndex << ' ' << Offer.OutstandingBefore << ' ' << Offer.OriginBefore << '\n';
 }

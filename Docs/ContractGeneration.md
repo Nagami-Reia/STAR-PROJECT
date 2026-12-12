@@ -19,8 +19,10 @@ The example snapshot uses fictional sites. Twelve units are requested,
 two are committed and one is already offered. The origin has eight free
 units, including one already listed. The generator lists two shipments
 of four and three units. Two units of open demand remain without stock.
-The CLI publishes planning quantities and IDs. The runtime publishes the
-financial quote using the existing quote builder. The CLI compiles the
+The CLI returns provisional quantities, planning IDs and diagnostics in a
+version 2 shipment-plan batch. The runtime publishes the financial quote
+through the existing quote builder and assigns a separate contract ID in
+the [Market Registry](FreightMarketRuntime.md). The CLI compiles the
 same planner that the game source calls.
 
 Input and output contracts are versioned in the two JSON Schema files under
@@ -53,9 +55,9 @@ the required delivery time, when present.
   drawn from the eligible configured choices and weights. The configured
   weights remain unchanged. The resulting frequency depends on available
   cargo, routes and demand.
-- Offer IDs are deterministic for the same snapshot and use the existing
-  origin, market epoch and ordinal namespace. The live board publishes once
-  per origin and epoch. Previously quoted terms and historic save records
+- Planning IDs are deterministic for the same snapshot and use the
+  origin, market epoch and ordinal namespace. A published offer receives
+  its own persistent identity from the registry. Previously quoted terms and historic save records
   retain their values. New offers include schema, demand and client IDs,
   route modes, size, handling tags and market categories. No new save file
   is introduced.
@@ -66,14 +68,13 @@ The current Meridian adapter supplies measured inventory-resupply needs
 and existing surface routes. The portable input also represents provider
 labels for production, consumer, scheduled, maintenance, emergency,
 redistribution and return demand. Those labels do not imply that a live
-provider exists for these sources. The runtime uses the configured vessel
-with owned upgrades to estimate hold capacity and mandatory equipment and
-license eligibility. Quotes use the existing difficulty and payout rules.
+provider exists for these sources. The runtime uses the market reference fleet for
+planning, with the player profile evaluated at acceptance. Quotes use the existing difficulty and payout rules.
 
-The selected stage covers offer generation and shipment packaging. Market
-Studio UI, event-driven board revisions, a standalone eligibility service
-and shared NPC/player offer acceptance are separate stages. The running
-market still uses the existing periodic review and acceptance flow.
+This stage covers offer generation and shipment packaging. The market
+runtime also reviews dirty boards and preserves its publication serial in
+the existing save. The dedicated Studio UI and shared NPC/player offer
+acceptance remain separate stages.
 
 ## Verification
 

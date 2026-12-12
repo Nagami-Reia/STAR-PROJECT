@@ -69,6 +69,25 @@ struct PlannedOffer
     int Quantity = 0, SizeIndex = 0, OutstandingBefore = 0, OriginBefore = 0;
 };
 
+enum class GenerationReason
+{
+    Planned, NoDemand, InsufficientStock, NoFeasibleRoute, NoEligibleService, CapacityLimited,
+    InvalidConfiguration, InvalidInput
+};
+
+struct GenerationResult
+{
+    std::vector<PlannedOffer> Plans;
+    GenerationReason Reason = GenerationReason::NoDemand;
+    int DemandsWithWork = 0;
+    int StockBlocked = 0;
+    int RouteBlocked = 0;
+    int ServiceBlocked = 0;
+    int CapacityBlocked = 0;
+};
+
+const char* ReasonName(GenerationReason Reason);
+GenerationResult GenerateDetailed(const Snapshot& Input);
 int PackagingLimit(const Lane& Candidate, int Outstanding, int Supply, int MaxShipmentUnits);
 std::vector<PlannedOffer> Generate(const Snapshot& Input);
 }

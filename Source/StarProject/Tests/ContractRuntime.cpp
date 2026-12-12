@@ -375,4 +375,84 @@ bool FLogisticsContractGenerator::RunTest(const FString&)
     return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLogisticsMarketEventReplay, "StarProject.Logistics.MarketEventReplay",
+    EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FLogisticsMarketEventReplay::RunTest(const FString&)
+{
+    auto Config = StandardMarket();
+    if (!Config.IsValid()) return false;
+    Config->GetObjectField(TEXT("market"))->SetNumberField(TEXT("offersPerNode"), 1.);
+    const auto Sites = Route();
+    FContractRuntime Runtime;
+    if (!Runtime.Initialize(Sites, Config)) return false;
+    Runtime.OpenMarket(Hub);
+    const auto* Initial = Runtime.Get().Contracts.FindByPredicate([](const auto& Job) { return Job.Terms.PublishedSerial > 0; });
+    if (!TestNotNull(TEXT("Initial board published one registered offer"), Initial)) return false;
+    const auto AcceptedTerms = Initial->Terms;
+    const int64 InitialSerial = Runtime.Get().MarketRegistry.NextOfferSerial;
+    Runtime.OpenMarket(Hub);
+    TestEqual(TEXT("An unchanged refresh does not issue another identity"), Runtime.Get().MarketRegistry.NextOfferSerial, InitialSerial);
+
+    FString Message;
+    if (!TestTrue(TEXT("Accept the first market offer"), Runtime.Act(EFreightAction::Accept, AcceptedTerms.Id, Hub, true, {}, Message)))
+        return false;
+    auto* Journal = NewObject<USurveyJournal>();
+    Journal->FreightEconomy = Runtime.Get();
+    TArray<uint8> Bytes;
+    if (!UGameplayStatics::SaveGameToMemory(Journal, Bytes)) return false;
+    const auto* Loaded = Cast<USurveyJournal>(UGameplayStatics::LoadGameFromMemory(Bytes));
+    if (!TestTrue(TEXT("The pending review and serial survive journal deserialization"),
+        Loaded && Loaded->FreightEconomy.MarketRegistry.DirtyOrigins.Contains(Hub) &&
+        Loaded->FreightEconomy.MarketRegistry.NextOfferSerial == InitialSerial && Loaded->FreightEconomy.Valid())) return false;
+
+    FContractRuntime Restored;
+    Restored.Restore(Loaded->FreightEconomy, {});
+    Restored.Initialize(Sites, Config);
+    Runtime.Observe(1., 1., false, 0., false, false, false);
+    Restored.Observe(1., 1., false, 0., false, false, false);
+    const auto* NewOffer = Runtime.Get().Contracts.FindByPredicate([](const auto& Job) {
+        return Job.Terms.PublishedSerial > 0 && Job.Stage() == EContractStage::Available;
+    });
+    if (!TestNotNull(TEXT("Accepting an offer triggers a second publication in the same epoch"), NewOffer)) return false;
+    const auto* Replayed = Restored.Find(NewOffer->Terms.Id);
+    TestTrue(TEXT("Same-epoch replay reproduces the new ID, plan and quote"),
+        Replayed && NewOffer->Terms.Id != AcceptedTerms.Id && Replayed->Terms.PlanningId == NewOffer->Terms.PlanningId &&
+        Replayed->Terms.Reward == NewOffer->Terms.Reward && Replayed->Terms.DemandWorldVersion == NewOffer->Terms.DemandWorldVersion &&
+        NewOffer->Terms.DemandWorldVersion > AcceptedTerms.DemandWorldVersion);
+    TestTrue(TEXT("The economic event did not change accepted terms"),
+        Restored.Find(AcceptedTerms.Id)->Terms.Reward == AcceptedTerms.Reward &&
+        Restored.Find(AcceptedTerms.Id)->Terms.DemandWorldVersion == AcceptedTerms.DemandWorldVersion);
+    TestTrue(TEXT("Journal validates the reloaded market"), Restored.Get().Valid());
+    FFreightEconomySave Tampered = Restored.Get();
+    Tampered.MarketRegistry.NextOfferSerial = 1;
+    TestFalse(TEXT("Reject a save whose registry would reissue old identities"), Tampered.Valid());
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLogisticsWorldVsPlayerEligibility, "StarProject.Logistics.WorldOfferEligibility",
+    EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FLogisticsWorldVsPlayerEligibility::RunTest(const FString&)
+{
+    auto Config = StandardMarket();
+    if (!Config.IsValid()) return false;
+    TArray<TSharedPtr<FJsonValue>> CargoCatalog;
+    for (const auto& Row : Config->GetArrayField(TEXT("cargo")))
+        if (Row->AsObject()->GetStringField(TEXT("id")) == TEXT("FOD04")) CargoCatalog.Add(Row);
+    Config->SetArrayField(TEXT("cargo"), MoveTemp(CargoCatalog));
+    const auto Profiles = Config->GetObjectField(TEXT("industry"))->GetObjectField(TEXT("profiles"));
+    Profiles->GetObjectField(TEXT("Hub"))->GetObjectField(TEXT("seed"))->SetNumberField(TEXT("FOD04"), 16.);
+    Profiles->GetObjectField(TEXT("Small"))->GetObjectField(TEXT("targets"))->SetNumberField(TEXT("FOD04"), 8.);
+    FContractRuntime Runtime;
+    if (!Runtime.Initialize(Route(), Config)) return false;
+    Runtime.OpenMarket(Hub);
+    const auto* Cold = Runtime.Get().Contracts.FindByPredicate([](const auto& Job) { return Job.Terms.CargoId == TEXT("FOD04"); });
+    if (!TestNotNull(TEXT("The world publishes cold freight without player refrigeration"), Cold)) return false;
+    FString Message;
+    TestTrue(TEXT("The quote advertises the unmet requirement"), Cold->Terms.RequiredEquipment.Contains(TEXT("Refrigeration")));
+    TestFalse(TEXT("Player acceptance still checks the player's equipment"),
+        Runtime.Act(EFreightAction::Accept, Cold->Terms.Id, Hub, true, {}, Message));
+    TestEqual(TEXT("Failed acceptance leaves all origin stock free"), Runtime.Get().Stock.FindRef(TEXT("RF-01/FOD04")), 16);
+    return true;
+}
+
 #endif

@@ -8,6 +8,7 @@ void FContractRuntime::PostGoods(const FString& Node, const FString& Cargo, cons
 {
     State.Stock.FindOrAdd(Node + TEXT("/") + Cargo) += Delta;
     State.IndustryFlows.FindOrAdd(Node + TEXT("/") + Cargo + TEXT("/") + Flow) += FMath::Abs(Delta);
+    if (Delta) NotifyMarketChange(Node);
 }
 
 void FContractRuntime::InitializeIndustry()

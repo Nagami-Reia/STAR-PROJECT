@@ -131,6 +131,18 @@ struct FNpcFreight
 };
 
 USTRUCT()
+struct FMarketRegistrySave
+{
+    GENERATED_BODY()
+
+    UPROPERTY() int64 NextOfferSerial = 1;
+    UPROPERTY() int32 Revision = 0;
+    UPROPERTY() double NextReviewAt = 0.;
+    UPROPERTY() TSet<FString> VisitedOrigins;
+    UPROPERTY() TSet<FString> DirtyOrigins;
+};
+
+USTRUCT()
 struct FFreightEconomySave
 {
     GENERATED_BODY()
@@ -151,6 +163,7 @@ struct FFreightEconomySave
     UPROPERTY() TArray<FContractInstance> Contracts;
     UPROPERTY() TMap<FString, int32> Stock;
     UPROPERTY() TMap<FString, int32> GeneratedEpochs;
+    UPROPERTY() FMarketRegistrySave MarketRegistry;
     UPROPERTY() bool IndustryInitialized = false;
     UPROPERTY() int32 IndustryTick = 0;
     UPROPERTY() int64 NextNpcShipmentId = 1;

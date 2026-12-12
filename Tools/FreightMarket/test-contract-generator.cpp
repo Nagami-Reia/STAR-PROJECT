@@ -1,4 +1,5 @@
 #include "../../Source/StarProject/Logistics/ContractGenerator.h"
+#include "../../Source/StarProject/Logistics/MarketRegistry.h"
 
 #include <algorithm>
 #include <cassert>
@@ -145,6 +146,52 @@ int main()
     Data = Example();
     Data.Demands[0].EarliestPickup = 1000;
     for (const auto& Offer : Generate(Data)) assert(Data.Lanes[Offer.LaneIndex].Demand != 0);
+    {
+        auto Diagnostic = Example();
+        for (auto& Demand : Diagnostic.Demands) Demand.Requested = Demand.Reserved;
+        assert(GenerateDetailed(Diagnostic).Reason == GenerationReason::NoDemand);
+        Diagnostic = Example();
+        for (auto& Stock : Diagnostic.Stocks) Stock.Available = Stock.Offered;
+        assert(GenerateDetailed(Diagnostic).Reason == GenerationReason::InsufficientStock);
+        Diagnostic = Example();
+        for (auto& Candidate : Diagnostic.Lanes) Candidate.Feasible = false;
+        assert(GenerateDetailed(Diagnostic).Reason == GenerationReason::NoFeasibleRoute);
+        Diagnostic = Example();
+        for (auto& Candidate : Diagnostic.Lanes) Candidate.Services.clear();
+        assert(GenerateDetailed(Diagnostic).Reason == GenerationReason::NoEligibleService);
+        Diagnostic = Example();
+        for (auto& Candidate : Diagnostic.Lanes) Candidate.VehicleM3 = .01;
+        assert(GenerateDetailed(Diagnostic).Reason == GenerationReason::CapacityLimited);
+        Diagnostic = Example();
+        Diagnostic.SizeLimitsKg[0] = 60;
+        assert(GenerateDetailed(Diagnostic).Reason == GenerationReason::InvalidConfiguration);
+        Diagnostic = Example();
+        Diagnostic.Demands.push_back(Diagnostic.Demands[0]);
+        assert(GenerateDetailed(Diagnostic).Reason == GenerationReason::InvalidInput);
+    }
+
+    auto RegistryReplay = [](long long NextSerial) {
+        std::vector<std::string> Ids;
+        int LastEpoch = -1;
+        const auto Snapshot = Example();
+        for (bool Dirty : {true, false, true, true}) {
+            if (!NeedsMarketReview(LastEpoch, Snapshot.MarketEpoch, Dirty)) continue;
+            LastEpoch = Snapshot.MarketEpoch;
+            const auto Plans = Generate(Snapshot);
+            assert(!Plans.empty());
+            long long Serial = 0;
+            assert(AllocatePublishedSerial(NextSerial, Serial));
+            assert(Plans[0].Id != PublishedOfferId(Serial));
+            Ids.push_back(PublishedOfferId(Serial));
+        }
+        return Ids;
+    };
+    assert((RegistryReplay(16) == std::vector<std::string>{"FMR/16", "FMR/17", "FMR/18"}));
+    assert(RegistryReplay(16) == RegistryReplay(16));
+    assert(RegistryReplay(19).front() == "FMR/19");
+    long long NextSerial = std::numeric_limits<long long>::max(), Serial = 0;
+    assert(!AllocatePublishedSerial(NextSerial, Serial));
+    std::cout << "Structured diagnostics and portable market scheduling / identity replay passed.\n";
     std::cout << "Contract generator replay, demand, stock, packaging, timing and route gates passed.\n";
     for (const int Count : {100, 1000, 10000}) Stress(Count);
 }

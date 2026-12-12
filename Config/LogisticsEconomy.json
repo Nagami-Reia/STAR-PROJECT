@@ -198,6 +198,13 @@
     "refreshSeconds": 600,
     "offerLifetimeSeconds": 720,
     "offersPerNode": 8,
+    "eventReviewSeconds": 2,
+    "referenceFleet": {
+      "massKg": 750,
+      "volumeM3": 4,
+      "equipment": ["Refrigeration", "SecureStorage", "HeavyLoader"],
+      "licenses": ["ControlledFreight"]
+    },
     "localDeliveryKm": 50,
     "shipmentSizeLimitsKg": [5, 25, 100, 500, 2000],
     "maxUnits": 4,

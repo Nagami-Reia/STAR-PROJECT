@@ -18,6 +18,8 @@ struct FDeliveryTerms
     UPROPERTY() FString Title;
     UPROPERTY() int32 ContractSchemaVersion = 0;
     UPROPERTY() int32 ContractVersion = 0;
+    UPROPERTY() int64 PublishedSerial = 0;
+    UPROPERTY() FString PlanningId;
     UPROPERTY() FString DemandId;
     UPROPERTY() FString DemandSource;
     UPROPERTY() FString ClientId;

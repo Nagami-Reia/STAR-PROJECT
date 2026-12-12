@@ -1,28 +1,78 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Contract generator offer batch v1",
+  "title": "Contract generator shipment plan batch v2",
   "type": "object",
   "required": [
     "schemaVersion",
     "marketEpoch",
-    "offers"
+    "kind",
+    "plans",
+    "diagnostics"
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "marketEpoch": {
       "type": "integer",
       "minimum": 0,
       "maximum": 2147483647
     },
-    "offers": {
+    "kind": {
+      "const": "shipmentPlans"
+    },
+    "plans": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/offer"
       },
       "minItems": 0,
       "maxItems": 10000
+    },
+    "diagnostics": {
+      "type": "object",
+      "required": [
+        "reason",
+        "demandsWithWork",
+        "stockBlocked",
+        "routeBlocked",
+        "serviceBlocked",
+        "capacityBlocked"
+      ],
+      "properties": {
+        "reason": {
+          "enum": [
+            "planned",
+            "noDemand",
+            "insufficientStock",
+            "noFeasibleRoute",
+            "noEligibleService",
+            "capacityLimited",
+            "invalidConfiguration",
+            "invalidInput"
+          ]
+        },
+        "demandsWithWork": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stockBlocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "routeBlocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "serviceBlocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "capacityBlocked": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
     }
   },
   "$defs": {
@@ -33,7 +83,6 @@
     "offer": {
       "type": "object",
       "required": [
-        "contractId",
         "serviceType",
         "quantity",
         "shipmentSize",
@@ -44,13 +93,10 @@
         "originNodeId",
         "destinationNodeId",
         "outstandingBefore",
-        "originAvailableBefore"
+        "originAvailableBefore",
+        "planningId"
       ],
       "properties": {
-        "contractId": {
-          "type": "string",
-          "pattern": "^FR/[A-Za-z0-9._:/-]+/[0-9]+/[0-9]+$"
-        },
         "serviceType": {
           "enum": [
             "Economy",
@@ -115,6 +161,10 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 2147483647
+        },
+        "planningId": {
+          "type": "string",
+          "pattern": "^FR/[A-Za-z0-9._:/-]+/[0-9]+/[0-9]+$"
         }
       }
     }

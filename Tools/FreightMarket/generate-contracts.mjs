@@ -80,17 +80,21 @@ try {
     if (build.error || build.status !== 0) throw new Error(build.error?.message ?? build.stderr);
     const answer = spawnSync(binary, [], { encoding: 'utf8', input: text, maxBuffer: 8 * 1024 * 1024 });
     if (answer.error || answer.status !== 0) throw new Error(answer.error?.message ?? 'Could not read the generator snapshot.');
-    const offers = answer.stdout.trim().split('\n').filter(Boolean).map(row => {
-        const [contractId, serviceType, laneIndex, quantity, size, outstanding, supply] = row.trim().split(/\s+/);
+    const [diagnosticRow, ...planRows] = answer.stdout.trim().split('\n');
+    const [reason, demands, stock, route, service, capacity] = diagnosticRow.trim().split(/\s+/);
+    const diagnostics = { reason, demandsWithWork: Number(demands), stockBlocked: Number(stock),
+        routeBlocked: Number(route), serviceBlocked: Number(service), capacityBlocked: Number(capacity) };
+    const plans = planRows.filter(Boolean).map(row => {
+        const [planningId, serviceType, laneIndex, quantity, size, outstanding, supply] = row.trim().split(/\s+/);
         const lane = snapshot.lanes[Number(laneIndex)];
         const need = snapshot.demands[demandIndex.get(lane.demandId)];
         const stock = snapshot.stocks[stockIndex.get(lane.stockId)];
-        return { contractId, serviceType, quantity: Number(quantity), shipmentSize: sizes[Number(size)],
+        return { planningId, serviceType, quantity: Number(quantity), shipmentSize: sizes[Number(size)],
             demandId: need.demandId, sourceType: need.sourceType, worldStateVersion: need.worldStateVersion,
             cargoId: need.cargoId, originNodeId: stock.originNodeId, destinationNodeId: need.destinationNodeId,
             outstandingBefore: Number(outstanding), originAvailableBefore: Number(supply) };
     });
-    process.stdout.write(JSON.stringify({ schemaVersion: 1, marketEpoch: snapshot.marketEpoch, offers }, null, 2) + '\n');
+    process.stdout.write(JSON.stringify({ schemaVersion: 2, kind: "shipmentPlans", marketEpoch: snapshot.marketEpoch, diagnostics, plans }, null, 2) + '\n');
 } catch (error) {
     process.stderr.write(error.message + '\n');
     process.exitCode = 1;
