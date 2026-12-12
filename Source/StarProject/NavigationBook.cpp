@@ -53,6 +53,23 @@ public:
         FreightForm->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(230)[SAssignNew(FreightList,SScrollBox)]];
         FreightForm->AddSlot().AutoHeight().Padding(0,6)[Button(TEXT("Regional freight stations"),[this]{
             Region=INDEX_NONE;Pilot->FreightContext=INDEX_NONE;Search->SetText(FText::GetEmpty());RefreshFreight();return FReply::Handled();})];
+        if (Pilot->Freight && Pilot->Freight->Sites().IsValidIndex(Pilot->FreightContext))
+        {
+            const auto& Job = Pilot->AsterDelivery().Get();
+            TerminalCode = Pilot->Freight->Sites()[Pilot->FreightContext].Code;
+            if (TerminalCode == Job.Terms.Origin || TerminalCode == Job.Terms.Destination)
+            {
+                FreightForm->AddSlot().AutoHeight().Padding(0,8,0,2)
+                [
+                    SNew(SBox).MaxDesiredHeight(270)
+                    [
+                        SNew(SScrollBox)
+                        + SScrollBox::Slot()[SAssignNew(DeliveryForm, SVerticalBox)]
+                    ]
+                ];
+                RefreshDelivery();
+            }
+        }
         auto Columns=SNew(SHorizontalBox);
         Columns->AddSlot().FillWidth(.9).Padding(0,0,16,0)[Form];
         Columns->AddSlot().FillWidth(1.1)[FreightForm];
@@ -77,10 +94,121 @@ public:
     }
 private:
     int Region=INDEX_NONE;
+    FString TerminalCode;
+    FString DeliveryStatus;
+    TSharedPtr<SVerticalBox> DeliveryForm;
     TArray<int> ListedSignals;
     TSharedPtr<SScrollBox> FreightList;
     TSharedPtr<STextBlock> FreightTitle;
     TSharedPtr<SEditableTextBox> Search;
+    void RefreshDelivery()
+    {
+        if (!Pilot.IsValid() || !DeliveryForm) return;
+        DeliveryForm->ClearChildren();
+        const auto& Delivery = Pilot->AsterDelivery();
+        const auto& Job = Delivery.Get();
+        const auto& T = Job.Terms;
+        if (Job.Schema == 0 || (TerminalCode != T.Origin && TerminalCode != T.Destination)) return;
+
+        auto Line = [this](const FString& Text)
+        {
+            DeliveryForm->AddSlot().AutoHeight().Padding(0,2)
+                [SNew(STextBlock).Text(FText::FromString(Text)).AutoWrapText(true)];
+        };
+        auto Action = [this](const FString& Label, TFunction<FString()> Operation)
+        {
+            DeliveryForm->AddSlot().AutoHeight().Padding(0,2)[SNew(SButton).Text(FText::FromString(Label))
+                .OnClicked_Lambda([this, Operation = MoveTemp(Operation)]
+                {
+                    if (Pilot.IsValid())
+                    {
+                        DeliveryStatus = Operation();
+                        RefreshDelivery();
+                        Refresh();
+                    }
+                    return FReply::Handled();
+                })];
+        };
+        Line(T.Id + TEXT("  /  ") + T.Title);
+        auto SiteName = [this](const FString& Code)
+        {
+            const int32 Index = Pilot->Freight->ByCode(Code);
+            return Index == INDEX_NONE ? Code : Pilot->Freight->Sites()[Index].Name;
+        };
+        Line(SiteName(T.Origin) + TEXT(" -> ") + SiteName(T.Destination));
+        Line(FString::Printf(TEXT("%s x%d  |  %.1f kg  |  %.3f m3  |  %s  D%d"),
+            *T.CargoName, T.Units, T.MassKg, T.VolumeM3, *T.Service, T.Difficulty));
+        switch (Job.Stage)
+        {
+            case EDeliveryStage::Available:
+                if (TerminalCode == T.Origin)
+                {
+                    Line(FString::Printf(TEXT("%.1f km  |  Estimated %.1f min  |  Delivery due %.1f min after acceptance"),
+                        T.PhysicalKm, T.ReferenceMinutes, T.AllowedSeconds / 60.));
+                    Line(FString::Printf(TEXT("Reward %.2f CR  |  Estimated cost %.2f CR  |  Estimated profit %.2f CR"),
+                        T.Reward / 100., T.ReferenceCost / 100., (T.Reward - T.ReferenceCost) / 100.));
+                    Action(TEXT("Accept ") + T.Title, [this]
+                    {
+                        FString Message;
+                        Pilot->ConductDeliveryHandover(Message);
+                        return Message;
+                    });
+                }
+                else Line(TEXT("Accept the contract and collect cargo at the origin terminal."));
+                break;
+            case EDeliveryStage::Accepted:
+                Line(Delivery.Objective());
+                if (TerminalCode == T.Origin)
+                {
+                    Line(FString::Printf(TEXT("Pickup charges %.2f CR  |  Park within %.1f km"),
+                        (T.Handling + T.InsurancePremium + T.MassCost) / 100., Delivery.ServiceRadiusKm()));
+                    Line(FString::Printf(TEXT("Vessel hold %.0f kg / %.2f m3"),
+                        Delivery.CapacityKg(), Delivery.CapacityM3()));
+                    Action(TEXT("Collect ") + T.CargoName, [this]
+                    {
+                        FString Message;
+                        Pilot->ConductDeliveryHandover(Message);
+                        return Message;
+                    });
+                }
+                break;
+            case EDeliveryStage::InTransit:
+                Line(Delivery.Objective());
+                Line(TEXT("Cargo loaded in the vessel."));
+                if (TerminalCode == T.Destination)
+                {
+                    Action(TEXT("Deliver and settle"), [this]
+                    {
+                        FString Message;
+                        Pilot->ConductDeliveryHandover(Message);
+                        return Message;
+                    });
+                }
+                break;
+            case EDeliveryStage::Settled:
+                Line(FString::Printf(TEXT("Reward %.2f CR  |  Trip %.2f CR  |  Late deduction %.2f CR"),
+                    T.Reward / 100., Job.ActualTripCost / 100., Job.DelayDeduction / 100.));
+                Line(FString::Printf(TEXT("Handling %.2f CR  |  %s insurance %.2f CR  |  Load fee %.2f CR"),
+                    T.Handling / 100., *T.Insurance, T.InsurancePremium / 100., T.MassCost / 100.));
+                Line(FString::Printf(TEXT("Net profit %+.2f CR  |  Deliveries %d  |  Reputation %d"),
+                    (Job.Balance - Job.OpeningBalance) / 100., Job.Deliveries, Job.Reputation));
+                Action(TEXT("Export delivery telemetry"), [this]
+                {
+                    const FString Path = Pilot->AsterDelivery().ExportTelemetry();
+                    if (Path.IsEmpty()) return FString(TEXT("Telemetry export failed."));
+                    return FString(TEXT("Telemetry saved under Saved/Logistics."));
+                });
+                break;
+        }
+        Line(FString::Printf(TEXT("Balance %.2f CR"), Job.Balance / 100.));
+        if (Job.Stage != EDeliveryStage::Available)
+            Action(TEXT("Save checkpoint"), [this]
+            {
+                return Pilot->WriteCheckpoint() ? FString(TEXT("Checkpoint saved.")) : FString(TEXT("Checkpoint could not be saved."));
+            });
+        if (!DeliveryStatus.IsEmpty()) Line(DeliveryStatus);
+    }
+
     void RefreshFreight()
     {
         if(!FreightList || !Pilot->Freight)return;

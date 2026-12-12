@@ -25,6 +25,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerStart.h"
 #include "InputCoreTypes.h"
+#include "Misc/ScopeExit.h"
 #include "ProceduralMeshComponent.h"
 
 namespace
@@ -298,9 +299,31 @@ void ASurveyPawn::Tick(float Dt)
     if(bFirstTick){bFirstTick=false;ContinueCheckpoint();}
     if(Freight) Freight->Stream(GetActorLocation(),ShipPosition());
     if(NavigationPanel.IsValid()) return;
+    const EDeliveryStage StageAtStart = Delivery.Get().Stage;
+    const bool CargoAboard = StageAtStart == EDeliveryStage::InTransit;
+    const FVector PositionAtStart = CargoAboard ? ShipPosition() : FVector::ZeroVector;
+    const bool AirborneAtStart = CargoAboard && !IsShipLanded();
+    const EQuantumPhase PhaseAtStart = DrivePhase;
+    const bool Restoring = PC->WasInputKeyJustPressed(EKeys::F9);
+    bool QuantumMotion = false;
+    const float SimulationSeconds = Dt;
+    ON_SCOPE_EXIT
+    {
+        if (!Restoring && StageAtStart == Delivery.Get().Stage &&
+            (StageAtStart == EDeliveryStage::Accepted || CargoAboard))
+        {
+            const bool FlyingCargo = CargoAboard && (AirborneAtStart || !IsShipLanded());
+            const bool Jump = CargoAboard && PhaseAtStart != EQuantumPhase::Travelling && DrivePhase == EQuantumPhase::Travelling;
+            const bool Transfer = Jump && DriveRoute.IsTransfer();
+            Delivery.Observe(SimulationSeconds, FlyingCargo ? SimulationSeconds : 0.,
+                FlyingCargo && !QuantumMotion ? FVector::Dist(PositionAtStart, ShipPosition()) * 1.e-5 : 0.,
+                Jump && !Transfer ? 1 : 0, Transfer ? 1 : 0);
+        }
+    };
     if (bDrivingRover)
     {
-        if (!TickQuantum(false, false, 0, Dt)) CoastVessel(Dt);
+        QuantumMotion = TickQuantum(false, false, 0, Dt);
+        if (!QuantumMotion) CoastVessel(Dt);
         TickRover(*PC, Dt);
         return;
     }
@@ -328,6 +351,7 @@ void ASurveyPawn::Tick(float Dt)
     const int BeaconCycle=int(PC->WasInputKeyJustPressed(EKeys::MouseScrollDown))-int(PC->WasInputKeyJustPressed(EKeys::MouseScrollUp));
     const bool InTransit=TickQuantum(bFlying && PC->IsInputKeyDown(EKeys::B),
         bFlying && PC->IsInputKeyDown(EKeys::LeftMouseButton),BeaconCycle,Dt);
+    QuantumMotion = InTransit;
     if(bFlying && (PC->WasInputKeyJustPressed(EKeys::X) || PC->WasInputKeyJustPressed(EKeys::F)))
     {
         EnterCabin(SurveyVessel::AisleEye);
@@ -965,6 +989,9 @@ void ASurveyHUD::DrawHUD()
             DrawText(Pilot->Notice, FLinearColor::White, 28, Canvas->ClipY - 76);
         return;
     }
+    const FString Objective = Pilot->AsterDelivery().Objective();
+    if (!Objective.IsEmpty())
+        DrawText(Objective, FLinearColor(.98, .68, .37), 28, Canvas->ClipY - (Pilot->IsFlying() ? 44.f : 133.f));
     if(Pilot->IsFlying())
     {
         DrawCockpit(*Pilot);
@@ -1028,6 +1055,7 @@ void ASurveyHUD::DrawHUD()
         else if(Pilot->AccessPose<Pilot->FullTravel-.01f) Action=TEXT("Hatch and stair deploying");
         else Action=TEXT("Walk through port hatch  /  F close");
     }
+    else if(Pilot->DeliveryTerminalAtPilot()!=INDEX_NONE) Action=TEXT("F  Freight terminal   |   F5 Save   F9 Continue");
     else if(Pilot->bExteriorSuit) Action=TEXT("WASD  Move   SPACE / CTRL  Rise / descend   F5 Save   F9 Continue");
     else Action=Pilot->bInCabin?TEXT("WASD  Walk to pilot seat or side hatch"):TEXT("N Navigation   R Scan   M Mark   F5 Save   F9 Continue   V Atmosphere   F10 Developer");
     DrawText(Action,White,28,H-42);

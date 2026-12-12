@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STAR-PROJECT | Economy Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <main>
+    <h1>Economy Lab</h1>
+    <p>Reprice the Aster delivery against recorded flights.</p>
+    <div class="inputs">
+      <section>
+        <h2>Economy configuration</h2>
+        <label>Load LogisticsEconomy.json <input id="config-file" type="file" accept=".json,application/json"></label>
+        <label for="config">Edit JSON</label>
+        <textarea id="config" spellcheck="false" rows="12"></textarea>
+        <button id="export" type="button">Export configuration</button>
+      </section>
+      <section>
+        <h2>Route and flight records</h2>
+        <label>Reference route distance (km) <input id="distance" type="number" value="447" min="0.01" step="any"></label>
+        <label class="inline"><input id="quantum" type="checkbox" checked> Quantum route available</label>
+        <label>Import delivery telemetry <input id="telemetry" type="file" multiple accept=".json,application/json"></label>
+        <p id="records">No flight records loaded. The reference distance comes from the repository’s Meridian freight documentation.</p>
+        <button id="calculate" type="button">Calculate</button>
+      </section>
+    </div>
+    <p id="status" role="status"></p>
+    <section>
+      <h2>Reference quote</h2>
+      <dl id="quote"></dl>
+    </section>
+    <section id="comparison" hidden>
+      <h2>Recorded and repriced flights</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Elapsed (min)</th><th>Manual (km)</th><th>Recorded reward</th>
+            <th>Repriced reward</th><th>Recorded net</th><th>Repriced net</th></tr></thead>
+          <tbody id="flights"></tbody>
+        </table>
+      </div>
+      <button id="export-results" type="button">Export comparison CSV</button>
+    </section>
+  </main>
+</body>
+</html>

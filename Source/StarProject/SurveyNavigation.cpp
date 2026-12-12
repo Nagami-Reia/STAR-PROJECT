@@ -61,11 +61,51 @@ bool ASurveyPawn::SelectFreight(int Index)
     }
     return MarkPosition(S.Code+TEXT(" / ")+S.Name,S.Pad(),Key);
 }
+int32 ASurveyPawn::DeliveryTerminalAtPilot() const
+{
+    if (!IsValid(Freight) || !MeridianSignals() || bFlying || bRiding || bInCabin || bDrivingRover ||
+        bExteriorSuit || TravelTarget != INDEX_NONE)
+        return INDEX_NONE;
+    return Freight->TerminalAt(GetActorLocation());
+}
+
+bool ASurveyPawn::ConductDeliveryHandover(FString& Message)
+{
+    const int32 Index = DeliveryTerminalAtPilot();
+    if (Index == INDEX_NONE || !Delivery.Initialize(*Freight))
+    {
+        Message = TEXT("Delivery service is unavailable at this terminal.");
+        return false;
+    }
+    const auto& Site = Freight->Sites()[Index];
+    const auto& Job = Delivery.Get();
+    const bool Parked = IsValid(Ship) && IsShipLanded() &&
+        FVector::Dist(ShipPosition(), Site.Desk()) <= Delivery.ServiceRadiusKm() * 1.e5;
+    switch (Job.Stage)
+    {
+        case EDeliveryStage::Available:
+            return Delivery.Accept(Site.Code, Message);
+        case EDeliveryStage::Accepted:
+        {
+            if (!Delivery.Collect(Site.Code, Parked, Message)) return false;
+            if (!SelectFreight(Freight->ByCode(Job.Terms.Destination)))
+                Message += TEXT(" Select the destination in the freight browser.");
+            return true;
+        }
+        case EDeliveryStage::InTransit:
+            return Delivery.Deliver(Site.Code, Parked, Message);
+        default:
+            Message = TEXT("This delivery has already been settled.");
+            return false;
+    }
+}
+
 bool ASurveyPawn::UseFreightTerminal()
 {
     if(bFlying || bRiding || bInCabin || !Freight)return false;
     FreightContext=Freight->TerminalAt(GetActorLocation());
     if(FreightContext==INDEX_NONE)return false;
+    if (DeliveryTerminalAtPilot() != INDEX_NONE) Delivery.Initialize(*Freight);
     OpenNavigation();return true;
 }
 FString ASurveyPawn::TargetLabel(int I) const
@@ -227,6 +267,7 @@ bool ASurveyPawn::WriteCheckpoint()
         S->PilotLanded=false;
     }
     S->Marks=Marks;S->Destination=Destination;S->Generation=SaveGeneration+1;
+    if (Delivery.Get().Stage != EDeliveryStage::Available) S->Logistics = Delivery.Get();
     if(OrbitSystem)S->SystemSeconds=OrbitSystem->Seconds();
     if(const auto* B=FindQuantumBeacon(Destination);B&&Destination<0){S->AtlasDestination=B->Source;S->Destination=0;}
     // Repeated saves at the same state (e.g. Save and quit followed by window
@@ -350,6 +391,7 @@ bool ASurveyPawn::ContinueCheckpoint(bool Previous)
         const int Hangar=NearestHangar(Old);
         Destination=Hangar==0?0:Hangar+1;
     }
+    Delivery.Restore(Best->Logistics);
     SaveGeneration=LatestGeneration;NextSave=GetWorld()->GetTimeSeconds()+30.;
     Report(TEXT("Checkpoint restored"));return true;
 }

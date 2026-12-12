@@ -5,6 +5,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/HUD.h"
 #include "SurveyJournal.h"
+#include "Logistics/AsterDelivery.h"
 #include "QuantumSight.h"
 #include "SurveyFlightDynamics.h"
 #include "SurveyMode.generated.h"
@@ -76,6 +77,8 @@ public:
     int FreightContext=INDEX_NONE;
     bool SelectFreight(int Site);
     bool UseFreightTerminal();
+    const FAsterDelivery& AsterDelivery() const { return Delivery; }
+    bool ConductDeliveryHandover(FString& Message);
     void CloseNavigation();
     FString Notice;
     double NoticeUntil=0.;
@@ -127,6 +130,8 @@ private:
     bool bFirstTick=true;
     bool bCheckpointEnabled=true;
     TSharedPtr<class SWidget> NavigationPanel;
+    FAsterDelivery Delivery;
+    int32 DeliveryTerminalAtPilot() const;
     int TravelTarget=INDEX_NONE;
 
     double TravelTime=0.;

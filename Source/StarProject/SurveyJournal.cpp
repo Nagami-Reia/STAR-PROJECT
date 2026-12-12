@@ -31,5 +31,5 @@ bool USurveyJournal::Valid() const
         CabinEye.X<129. || CabinEye.X>461. || CabinEye.Y<SurveyVessel::AirlockSillY-1. || CabinEye.Y>112. ||
         FMath::Abs(CabinEye.Z-SurveyVessel::AisleEye.Z)>1.)) return false;
     for(const auto& M:Marks) if(!M.Fix.Valid() || M.Name.IsEmpty() || M.Name.Len()>64) return false;
-    return true;
+    return Logistics.Valid();
 }
