@@ -99,7 +99,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def build(source, output):
     subprocess.run(
-        [os.environ.get("CXX", "c++"), "-std=c++17", "-O2", "-Wall", "-Wextra", "-Werror",
+        [os.environ.get("CXX", "c++"), "-std=c++17", "-O2", "-UNDEBUG", "-Wall", "-Wextra", "-Werror",
          str(source), "-o", str(output)],
         check=True,
     )

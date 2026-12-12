@@ -9,7 +9,7 @@ const directory = mkdtempSync(join(tmpdir(), 'star-contract-generator-'));
 try {
     const binary = join(directory, process.platform === 'win32' ? 'generator-test.exe' : 'generator-test');
     const compile = spawnSync(process.env.CXX || 'c++', [
-        '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic',
+        '-std=c++17', '-O2', '-UNDEBUG', '-Wall', '-Wextra', '-Werror', '-pedantic',
         path('test-contract-generator.cpp'), path('../../Source/StarProject/Logistics/ContractGenerator.cpp'), '-o', binary
     ], { stdio: 'inherit' });
     if (compile.error) throw compile.error;
