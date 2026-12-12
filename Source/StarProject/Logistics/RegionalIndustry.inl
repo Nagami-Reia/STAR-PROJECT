@@ -60,25 +60,40 @@ int32 FContractRuntime::FreeStorage(const FString& Id, const FString& Cargo) con
         State.Stock.FindRef(Id + TEXT("/") + Cargo) - ReservedOnSite);
 }
 
-int32 FContractRuntime::DemandGap(const FString& Id, const FString& Cargo, bool CountOffers) const
+int32 FContractRuntime::DemandRequested(const FString& Id, const FString& Cargo) const
 {
     const auto* Node = Network.Find(Id);
     if (!Node) return 0;
     const auto& Profile = IndustryProfile(*Node);
     const int32 Target = static_cast<int32>(Number(Section(Profile, TEXT("targets")), *Cargo, 0.));
-    if (!Target) return 0;
+    return LogisticsEconomy::InventoryNeed(Target, State.Stock.FindRef(Id + TEXT("/") + Cargo), 0, FreeStorage(Id, Cargo));
+}
+
+int32 FContractRuntime::CommittedDemand(const FString& Id, const FString& Cargo, bool OffersOnly) const
+{
     int32 Incoming = 0;
-    for (const auto& Shipment : State.NpcShipments)
-        if (Shipment.Destination == Id && Shipment.Cargo == Cargo) Incoming += Shipment.Units;
+    if (!OffersOnly)
+        for (const auto& Shipment : State.NpcShipments)
+            if (Shipment.Destination == Id && Shipment.Cargo == Cargo) Incoming += Shipment.Units;
     const FString DeliveredHolder = PointId(Id, TEXT("DELIVERY"));
     for (const auto& Job : State.Contracts)
-        if (Job.Terms.Destination == Id && Job.Terms.CargoId == Cargo &&
-            ((Job.Active() && Job.Stage() != Stage::Returning) ||
-            (CountOffers && Job.Stage() == Stage::Available &&
-                (Job.OfferedUntil == 0. || Job.OfferedUntil > State.WorldSeconds))))
-            Incoming += Job.Terms.Units - UnitsAt(Job, DeliveredHolder);
-    return LogisticsEconomy::InventoryNeed(Target, State.Stock.FindRef(Id + TEXT("/") + Cargo),
-        Incoming, FreeStorage(Id, Cargo));
+    {
+        if (Job.Terms.Destination != Id || Job.Terms.CargoId != Cargo) continue;
+        const bool Offered = Job.Stage() == Stage::Available &&
+            (Job.OfferedUntil == 0. || Job.OfferedUntil > State.WorldSeconds);
+        const bool Committed = Job.Active() && Job.Stage() != Stage::Returning;
+        if (OffersOnly ? Offered : Committed) Incoming += Job.Terms.Units - UnitsAt(Job, DeliveredHolder);
+    }
+    return Incoming;
+}
+
+int32 FContractRuntime::DemandGap(const FString& Id, const FString& Cargo, bool CountOffers) const
+{
+    const int32 Requested = DemandRequested(Id, Cargo);
+    if (!Requested) return 0;
+    const int32 Reserved = CommittedDemand(Id, Cargo, false);
+    const int32 Offered = CountOffers ? CommittedDemand(Id, Cargo, true) : 0;
+    return FMath::Max(0, Requested - Reserved - Offered);
 }
 
 void FContractRuntime::AdvanceIndustry()

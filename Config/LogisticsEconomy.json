@@ -198,6 +198,8 @@
     "refreshSeconds": 600,
     "offerLifetimeSeconds": 720,
     "offersPerNode": 8,
+    "localDeliveryKm": 50,
+    "shipmentSizeLimitsKg": [5, 25, 100, 500, 2000],
     "maxUnits": 4,
     "defaultStock": 16,
     "minimumReputation": 0

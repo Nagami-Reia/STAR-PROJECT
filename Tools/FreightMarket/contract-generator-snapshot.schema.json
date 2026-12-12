@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Contract generator snapshot v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "marketEpoch",
+    "seed",
+    "offerLimit",
+    "maxShipmentUnits",
+    "now",
+    "tierWeights",
+    "sizeLimitsKg",
+    "demands",
+    "stocks",
+    "lanes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "marketEpoch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "offerLimit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "maxShipmentUnits": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "now": {
+      "type": "number",
+      "minimum": 0
+    },
+    "tierWeights": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000
+      },
+      "minItems": 5,
+      "maxItems": 5
+    },
+    "sizeLimitsKg": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0.001
+      },
+      "minItems": 5,
+      "maxItems": 5
+    },
+    "demands": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/demand"
+      },
+      "minItems": 0,
+      "maxItems": 10000
+    },
+    "stocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stock"
+      },
+      "minItems": 0,
+      "maxItems": 10000
+    },
+    "lanes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/lane"
+      },
+      "minItems": 0,
+      "maxItems": 50000
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/-]{1,120}$"
+    },
+    "source": {
+      "enum": [
+        "InventoryResupply",
+        "ProductionOutput",
+        "ConsumerOrder",
+        "ScheduledShipment",
+        "EquipmentReplacement",
+        "EmergencyRequest",
+        "Redistribution",
+        "ReturnLogistics"
+      ]
+    },
+    "service": {
+      "enum": [
+        "Economy",
+        "Standard",
+        "Priority",
+        "Express",
+        "Critical",
+        "Scheduled",
+        "Dedicated"
+      ]
+    },
+    "demand": {
+      "type": "object",
+      "required": [
+        "demandId",
+        "sourceType",
+        "cargoId",
+        "destinationNodeId",
+        "requestedQuantity",
+        "reservedQuantity",
+        "offeredQuantity",
+        "priority",
+        "earliestPickup",
+        "requiredDelivery",
+        "worldStateVersion"
+      ],
+      "properties": {
+        "demandId": {
+          "$ref": "#/$defs/id"
+        },
+        "sourceType": {
+          "$ref": "#/$defs/source"
+        },
+        "cargoId": {
+          "$ref": "#/$defs/id"
+        },
+        "destinationNodeId": {
+          "$ref": "#/$defs/id"
+        },
+        "requestedQuantity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "reservedQuantity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "offeredQuantity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "earliestPickup": {
+          "type": "number",
+          "minimum": 0
+        },
+        "requiredDelivery": {
+          "type": "number",
+          "minimum": 0
+        },
+        "worldStateVersion": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "stock": {
+      "type": "object",
+      "required": [
+        "stockId",
+        "originNodeId",
+        "cargoId",
+        "availableQuantity",
+        "offeredQuantity"
+      ],
+      "properties": {
+        "stockId": {
+          "$ref": "#/$defs/id"
+        },
+        "originNodeId": {
+          "$ref": "#/$defs/id"
+        },
+        "cargoId": {
+          "$ref": "#/$defs/id"
+        },
+        "availableQuantity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "offeredQuantity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "lane": {
+      "type": "object",
+      "required": [
+        "demandId",
+        "stockId",
+        "unitKg",
+        "unitM3",
+        "vehicleKg",
+        "vehicleM3",
+        "durationSeconds",
+        "tier",
+        "packageUnits",
+        "maxUnits",
+        "feasible",
+        "services"
+      ],
+      "properties": {
+        "demandId": {
+          "$ref": "#/$defs/id"
+        },
+        "stockId": {
+          "$ref": "#/$defs/id"
+        },
+        "unitKg": {
+          "type": "number",
+          "minimum": 1e-06
+        },
+        "unitM3": {
+          "type": "number",
+          "minimum": 1e-06
+        },
+        "vehicleKg": {
+          "type": "number",
+          "minimum": 1e-06
+        },
+        "vehicleM3": {
+          "type": "number",
+          "minimum": 1e-06
+        },
+        "durationSeconds": {
+          "type": "number",
+          "minimum": 0.001
+        },
+        "tier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "packageUnits": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "maxUnits": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "feasible": {
+          "type": "boolean"
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "weight"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/service"
+              },
+              "weight": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 7
+        }
+      }
+    }
+  }
+}

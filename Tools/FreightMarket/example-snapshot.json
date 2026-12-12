@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "seed": 84127,
+  "marketEpoch": 1,
+  "offerLimit": 8,
+  "maxShipmentUnits": 4,
+  "now": 300,
+  "tierWeights": [45, 30, 15, 8, 2],
+  "sizeLimitsKg": [5, 25, 100, 500, 2000],
+  "demands": [
+    {
+      "demandId": "stock/DEMO-MINE/MEC02",
+      "sourceType": "InventoryResupply",
+      "cargoId": "MEC02",
+      "destinationNodeId": "DEMO-MINE",
+      "requestedQuantity": 12,
+      "reservedQuantity": 2,
+      "offeredQuantity": 1,
+      "priority": 80,
+      "earliestPickup": 300,
+      "requiredDelivery": 1800,
+      "worldStateVersion": 1
+    }
+  ],
+  "stocks": [
+    {"stockId": "demo-stock", "originNodeId": "DEMO-HUB", "cargoId": "MEC02", "availableQuantity": 8, "offeredQuantity": 1}
+  ],
+  "lanes": [
+    {
+      "demandId": "stock/DEMO-MINE/MEC02", "stockId": "demo-stock",
+      "unitKg": 30, "unitM3": 0.12, "vehicleKg": 750, "vehicleM3": 4,
+      "durationSeconds": 480, "tier": 2, "packageUnits": 1, "maxUnits": 4, "feasible": true,
+      "services": [{"id": "Economy", "weight": 25}, {"id": "Standard", "weight": 40}, {"id": "Priority", "weight": 15}]
+    }
+  ]
+}

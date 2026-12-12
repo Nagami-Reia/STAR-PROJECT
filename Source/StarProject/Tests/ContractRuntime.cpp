@@ -337,4 +337,42 @@ bool FLogisticsProductionRecipes::RunTest(const FString&)
     return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLogisticsContractGenerator, "StarProject.Logistics.ContractGeneration",
+    EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FLogisticsContractGenerator::RunTest(const FString&)
+{
+    auto Config = StandardMarket();
+    if (!Config.IsValid()) return false;
+    FContractRuntime Runtime;
+    if (!Runtime.Initialize(Route(), Config)) return false;
+    const auto Before = Runtime.Get().Stock;
+    Runtime.OpenMarket(Hub);
+    const auto& State = Runtime.Get();
+    TSet<FString> OfferIds;
+    TMap<FString, int32> ListedByOriginCargo;
+    int32 Generated = 0;
+    for (const auto& Job : State.Contracts)
+    {
+        const auto& T = Job.Terms;
+        TestFalse(TEXT("Offer IDs are unique"), OfferIds.Contains(T.Id));
+        OfferIds.Add(T.Id);
+        if (Job.Stage() == EContractStage::Available && T.Origin == Hub)
+            ListedByOriginCargo.FindOrAdd(T.CargoId) += T.Units;
+        if (T.Id == Starter) continue;
+        ++Generated;
+        TestTrue(TEXT("Generated terms carry stable demand and feasible terminal metadata"),
+            T.ContractSchemaVersion == 1 && T.ContractVersion == 1 && T.DemandId == TEXT("stock/") + T.Destination + TEXT("/") + T.CargoId &&
+            T.PickupPointId == Hub + TEXT("/PICKUP/01") && T.DeliveryPointId == T.Destination + TEXT("/DELIVERY/01") &&
+            T.Service == TEXT("Standard") && T.Valid());
+    }
+    TestTrue(TEXT("The real inventory adapter generated offers"), Generated > 0);
+    for (const auto& Listing : ListedByOriginCargo)
+        TestTrue(TEXT("Listed quantities fit free stock"), Listing.Value <= State.Stock.FindRef(Hub + TEXT("/") + Listing.Key));
+    TestEqual(TEXT("Publishing does not add stock entries"), State.Stock.Num(), Before.Num());
+    for (const auto& Entry : Before)
+        TestEqual(TEXT("Publishing leaves physical stock unchanged"), State.Stock.FindRef(Entry.Key), Entry.Value);
+    TestTrue(TEXT("New terms validate through the existing save"), State.Valid());
+    return true;
+}
+
 #endif

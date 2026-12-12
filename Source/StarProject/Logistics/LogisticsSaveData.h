@@ -16,6 +16,19 @@ struct FDeliveryTerms
 
     UPROPERTY() FString Id;
     UPROPERTY() FString Title;
+    UPROPERTY() int32 ContractSchemaVersion = 0;
+    UPROPERTY() int32 ContractVersion = 0;
+    UPROPERTY() FString DemandId;
+    UPROPERTY() FString DemandSource;
+    UPROPERTY() FString ClientId;
+    UPROPERTY() FString PickupPointId;
+    UPROPERTY() FString DeliveryPointId;
+    UPROPERTY() FString ShipmentSize;
+    UPROPERTY() TArray<FString> MarketCategories;
+    UPROPERTY() TArray<FString> TransportModes;
+    UPROPERTY() TArray<FString> HandlingTags;
+    UPROPERTY() double CreatedAt = 0.;
+    UPROPERTY() int32 DemandWorldVersion = 0;
     UPROPERTY() FString Origin;
     UPROPERTY() FString Destination;
     UPROPERTY() FString CargoId;

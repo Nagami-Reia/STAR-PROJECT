@@ -137,6 +137,11 @@ bool FDeliveryTerms::Valid() const
             (I > 0 && (DelayThresholds[I] <= DelayThresholds[I-1] || DelayRates[I] < DelayRates[I-1])))
             return false;
     }
+    if (ContractSchemaVersion != 0 &&
+        (ContractSchemaVersion != 1 || ContractVersion < 1 || DemandId.IsEmpty() || DemandSource.IsEmpty() ||
+         ClientId.IsEmpty() || PickupPointId.IsEmpty() || DeliveryPointId.IsEmpty() || ShipmentSize.IsEmpty() ||
+         TransportModes.IsEmpty() || MarketCategories.IsEmpty() || !InRange(CreatedAt, 1.e9) || DemandWorldVersion < 0))
+        return false;
     return InRange(Fragility, 1.) && InRange(EarliestSeconds, AllowedSeconds) && InRange(LiabilityRate, 1.) &&
         LiabilityCap >= 0 && LiabilityCap <= MaximumMoney && InRange(MarketMultiplier, 10.) &&
         (TerminalFeesCR == -1. || InRange(TerminalFeesCR, MaximumField));

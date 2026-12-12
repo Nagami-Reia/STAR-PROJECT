@@ -1,4 +1,6 @@
 #include "ContractRuntime.h"
+#include "ContractGenerator.h"
+#include "Containers/StringConv.h"
 
 #include "EconomyModel.h"
 #include "LogisticsQuotes.h"
@@ -98,20 +100,6 @@ int32 UnitsAt(const FContractInstance& Contract, const FString& Holder)
 }
 
 int64 PickupCost(const FDeliveryTerms& Terms) { return Terms.Handling + Terms.InsurancePremium + Terms.MassCost; }
-
-int32 WeightedIndex(FRandomStream& Random, const TArray<double>& Choices)
-{
-    double Total = 0.;
-    for (double Weight : Choices) Total += Weight;
-    if (Total <= 0.) return INDEX_NONE;
-    double Pick = Random.FRand() * Total;
-    for (int32 I = 0; I < Choices.Num(); ++I)
-    {
-        Pick -= Choices[I];
-        if (Pick < 0.) return I;
-    }
-    return INDEX_NONE;
-}
 
 FString LegChargeKey(int32 Id)
 {
@@ -700,23 +688,116 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
         if (Entry.Key != Node && Entry.Value.Region == From.Region) Destinations.Add(Entry.Key);
     Destinations.Sort();
     if (Destinations.IsEmpty()) return;
-    TArray<FString> AllServices;
-    TArray<double> AllWeights;
-    for (const auto& Value : Array(*Config, TEXT("services")))
-    {
-        const auto Entry = Value->AsObject();
-        if (!Entry.IsValid()) continue;
-        const FString Id = String(*Entry, TEXT("id"));
-        if (!From.Services.Contains(Id)) continue;
-        AllServices.Add(Id);
-        AllWeights.Add(Number(*Entry, TEXT("weight"), 0.));
-    }
+    LogisticsMarket::Snapshot Snapshot;
+    Snapshot.Seed = static_cast<uint32>(State.MarketSeed);
+    Snapshot.MarketEpoch = Epoch;
+    Snapshot.Now = State.WorldSeconds;
+    Snapshot.OfferLimit = static_cast<int32>(Number(Market, TEXT("offersPerNode"), 8., 50.));
+    Snapshot.MaxShipmentUnits = static_cast<int32>(Number(Market, TEXT("maxUnits"), 4., 50.));
     const auto& TierWeights = Array(*Config, TEXT("tierWeight"));
-    if (TierWeights.Num() != 5 || AllServices.IsEmpty()) return;
-    FRandomStream Random(static_cast<int32>(static_cast<uint32>(State.MarketSeed ? State.MarketSeed : static_cast<int32>(Number(Market, TEXT("seed"), 84127., MAX_int32))) ^
-        FCrc::StrCrc32(*Node) ^ (static_cast<uint32>(Epoch) * 2654435761u)));
-    const int32 OfferCount = static_cast<int32>(Number(Market, TEXT("offersPerNode"), 8., 50.));
-    const int32 MaxUnits = FMath::Max(1, static_cast<int32>(Number(Market, TEXT("maxUnits"), 4., 50.)));
+    if (TierWeights.Num() == 5)
+        for (int32 I = 0; I < 5; ++I)
+            Snapshot.TierWeights[I] = FMath::FloorToInt(FMath::Clamp(TierWeights[I]->AsNumber(), 0., 10000.));
+    const auto& SizeLimits = Array(Market, TEXT("shipmentSizeLimitsKg"));
+    if (SizeLimits.Num() == 5)
+        for (int32 I = 0; I < 5; ++I) Snapshot.SizeLimitsKg[I] = SizeLimits[I]->AsNumber();
+
+    struct FMarketCargo
+    {
+        TSharedPtr<FJsonObject> Definition;
+        FString Id;
+        int32 Tier = 0;
+        std::size_t Stock = 0;
+    };
+    TArray<FMarketCargo> AvailableCargo;
+    TMap<FString, int32> ListedByCargo;
+    for (const auto& Job : State.Contracts)
+        if (Job.Stage() == Stage::Available && Job.Terms.Origin == Node &&
+            (Job.OfferedUntil == 0. || Job.OfferedUntil > State.WorldSeconds))
+            ListedByCargo.FindOrAdd(Job.Terms.CargoId) += Job.Terms.Units;
+    TSet<FString> IncludedCargo;
+    for (const auto& Value : Array(*Config, TEXT("cargo")))
+    {
+        const auto Cargo = Value->AsObject();
+        if (!Cargo.IsValid()) continue;
+        const auto Id = String(*Cargo, TEXT("id"));
+        const int32 Tier = static_cast<int32>(Number(*Cargo, TEXT("tier"), 0., 5.));
+        const int32 Stock = State.Stock.FindRef(Node + TEXT("/") + Id);
+        const int32 Listed = ListedByCargo.FindRef(Id);
+        if (Id.IsEmpty() || Tier < 1 || Stock <= Listed || IncludedCargo.Contains(Id)) continue;
+        bool Equipped = true;
+        for (const auto& Requirement : Strings(*Cargo, TEXT("requiredEquipment"))) Equipped &= Equipment.Contains(Requirement);
+        for (const auto& Requirement : Strings(*Cargo, TEXT("requiredLicenses"))) Equipped &= Licenses.Contains(Requirement);
+        if (!Equipped) continue;
+        AvailableCargo.Add({Cargo, Id, Tier, Snapshot.Stocks.size()});
+        IncludedCargo.Add(Id);
+        Snapshot.Stocks.push_back({TCHAR_TO_UTF8(*Node), TCHAR_TO_UTF8(*Id), Stock, Listed});
+    }
+
+    struct FMarketLane
+    {
+        FLogisticsRoute Route;
+        const FMarketCargo* Cargo = nullptr;
+    };
+    TArray<FMarketLane> Lanes;
+    for (const auto& Destination : Destinations)
+    {
+        const auto& To = Network.FindChecked(Destination);
+        FLogisticsRoute Route;
+        if (!EstimateRoute(Node, Destination, ELogisticsTransportMode::SurfaceQuantumFlight, Route) &&
+            !EstimateRoute(Node, Destination, ELogisticsTransportMode::SurfaceManualFlight, Route)) continue;
+        std::vector<LogisticsMarket::ServiceChoice> Services;
+        for (const auto& ServiceValue : Array(*Config, TEXT("services")))
+        {
+            const auto Service = ServiceValue->AsObject();
+            if (!Service.IsValid()) continue;
+            const auto Id = String(*Service, TEXT("id"));
+            const int32 Weight = static_cast<int32>(Number(*Service, TEXT("weight"), 0., 10000.));
+            if (Weight > 0 && From.Services.Contains(Id) && To.Services.Contains(Id))
+                Services.push_back({TCHAR_TO_UTF8(*Id), Weight});
+        }
+        if (Services.empty()) continue;
+        for (const auto& Candidate : AvailableCargo)
+        {
+            const auto& Cargo = *Candidate.Definition;
+            const auto& Id = Candidate.Id;
+            const int32 Requested = DemandRequested(Destination, Id);
+            if (Requested <= 0) continue;
+            const int32 Reserved = CommittedDemand(Destination, Id, false);
+            const int32 Offered = CommittedDemand(Destination, Id, true);
+            if (Requested - Reserved - Offered <= 0) continue;
+            const auto& Profile = IndustryProfile(To);
+            const double Target = Number(Section(Profile, TEXT("targets")), *Id, 1.);
+            LogisticsMarket::TransportDemand Demand;
+            const FString DemandId = TEXT("stock/") + Destination + TEXT("/") + Id;
+            Demand.Id = TCHAR_TO_UTF8(*DemandId);
+            Demand.Cargo = TCHAR_TO_UTF8(*Id);
+            Demand.Destination = TCHAR_TO_UTF8(*Destination);
+            Demand.Requested = Requested;
+            Demand.Reserved = Reserved;
+            Demand.Offered = Offered;
+            Demand.Priority = FMath::RoundToInt(FMath::Clamp(Requested / FMath::Max(1., Target), 0., 1.) * 100.);
+            Demand.WorldStateVersion = static_cast<uint32>(State.IndustryTick);
+            LogisticsMarket::Lane Lane;
+            Lane.Demand = Snapshot.Demands.size();
+            Lane.Stock = Candidate.Stock;
+            Lane.UnitKg = Number(Cargo, TEXT("massKg"), 0.);
+            Lane.UnitM3 = Number(Cargo, TEXT("volumeM3"), 0.);
+            Lane.VehicleKg = MaxKg;
+            Lane.VehicleM3 = MaxM3;
+            Lane.DurationSeconds = Route.TravelSeconds + Route.HandlingSeconds;
+            Lane.Tier = Candidate.Tier;
+            Lane.PackageUnits = static_cast<int32>(Number(Cargo, TEXT("packageMultiple"), 1., 1000.));
+            Lane.MaxUnits = static_cast<int32>(Number(Cargo, TEXT("maxShipmentUnits"), Snapshot.MaxShipmentUnits, 1000.));
+            Lane.Feasible = true;
+            Lane.Services = Services;
+            Lanes.Add({Route, &Candidate});
+            Snapshot.Demands.push_back(MoveTemp(Demand));
+            Snapshot.Lanes.push_back(MoveTemp(Lane));
+        }
+    }
+    const auto Plans = LogisticsMarket::Generate(Snapshot);
+    if (Plans.empty()) return;
     FJsonObject QuoteConfig(*Config);
     auto ShipProfile = MakeShared<FJsonObject>(Section(*Config, TEXT("ship")));
     const auto Encode = [](const TArray<FString>& Items)
@@ -736,61 +817,26 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
     {
         return Scale == EFreightScale::Hub ? Number(Cost, TEXT("hub"), 15.) : Number(Cost, TEXT("ordinary"), 5.);
     };
-    const int32 FirstDestination = Random.RandRange(0, Destinations.Num() - 1);
-    for (int32 Slot = 0; Slot < OfferCount; ++Slot)
+    static const TCHAR* Sizes[] = {TEXT("XS"), TEXT("S"), TEXT("M"), TEXT("L"), TEXT("XL"), TEXT("XXL")};
+    for (const auto& Plan : Plans)
     {
-        const FString& Destination = Destinations[(FirstDestination + Slot) % Destinations.Num()];
+        const auto& Pick = Lanes[static_cast<int32>(Plan.LaneIndex)];
+        const auto& Route = Pick.Route;
+        const FString& Destination = Route.Destination;
         const auto& To = Network.FindChecked(Destination);
-        TArray<TSharedPtr<FJsonObject>> CargoOptions;
-        TArray<int32> Tiers;
-        int32 Counts[5]{};
-        for (const auto& Value : Array(*Config, TEXT("cargo")))
-        {
-            const auto Cargo = Value->AsObject();
-            if (!Cargo.IsValid()) continue;
-            const auto Id = String(*Cargo, TEXT("id"));
-            const auto* Stock = State.Stock.Find(Node + TEXT("/") + Id);
-            if (DemandGap(Destination, Id, true) <= 0 ||
-                !Stock || *Stock <= 0 ||
-                Number(*Cargo, TEXT("massKg"), 0.) > MaxKg || Number(*Cargo, TEXT("volumeM3"), 0.) > MaxM3)
-                continue;
-            bool Equipped = true;
-            for (const auto& Req : Strings(*Cargo, TEXT("requiredEquipment"))) Equipped &= Equipment.Contains(Req);
-            for (const auto& Req : Strings(*Cargo, TEXT("requiredLicenses"))) Equipped &= Licenses.Contains(Req);
-            const int32 Tier = static_cast<int32>(Number(*Cargo, TEXT("tier"), 0., 5.)) - 1;
-            if (!Equipped || Tier < 0) continue;
-            CargoOptions.Add(Cargo);
-            Tiers.Add(Tier);
-            ++Counts[Tier];
-        }
-        TArray<double> CargoWeights;
-        for (int32 Tier : Tiers) CargoWeights.Add(FMath::Max(0., TierWeights[Tier]->AsNumber()) / Counts[Tier]);
-        const int32 Match = WeightedIndex(Random, CargoWeights);
-        if (Match == INDEX_NONE) continue;
-        auto ServiceWeights = AllWeights;
-        for (int32 I = 0; I < AllServices.Num(); ++I)
-            if (!To.Services.Contains(AllServices[I])) ServiceWeights[I] = 0.;
-        const int32 ServiceIndex = WeightedIndex(Random, ServiceWeights);
-        if (ServiceIndex == INDEX_NONE) continue;
-        const auto& Cargo = *CargoOptions[Match];
-        const FString CargoId = String(Cargo, TEXT("id"));
-        const int32* CurrentStock = State.Stock.Find(Node + TEXT("/") + CargoId);
-        const int32 Supply = CurrentStock ? *CurrentStock : 0;
-        const double Mass = FMath::Max(.001, Number(Cargo, TEXT("massKg"), MaxKg));
-        const double Volume = FMath::Max(.001, Number(Cargo, TEXT("volumeM3"), MaxM3));
-        const int32 Fitting = FMath::FloorToInt(FMath::Min3(static_cast<double>(MaxUnits), MaxKg / Mass, MaxM3 / Volume));
-        const int32 Units = Random.RandRange(1, FMath::Max(1, FMath::Min3(Supply, Fitting, DemandGap(Destination, CargoId, true))));
-        FLogisticsRoute Route;
-        if (!EstimateRoute(Node, Destination, ELogisticsTransportMode::SurfaceQuantumFlight, Route) &&
-            !EstimateRoute(Node, Destination, ELogisticsTransportMode::SurfaceManualFlight, Route)) continue;
+        const auto& Cargo = *Pick.Cargo->Definition;
+        const FString& CargoId = Pick.Cargo->Id;
+        const auto& Demand = Snapshot.Demands[Snapshot.Lanes[Plan.LaneIndex].Demand];
+        const int32 Supply = Plan.OriginBefore;
+        const int32 Units = Plan.Quantity;
         const double Km = Route.PhysicalKm;
         FJsonObject Definition;
-        Definition.SetStringField(TEXT("id"), FString::Printf(TEXT("FR/%s/%d/%02d"), *Node, Epoch, Slot));
+        Definition.SetStringField(TEXT("id"), FString(UTF8_TO_TCHAR(Plan.Id.c_str())));
         Definition.SetStringField(TEXT("title"), String(Cargo, TEXT("name")) + TEXT(" freight"));
         Definition.SetStringField(TEXT("origin"), Node);
         Definition.SetStringField(TEXT("destination"), Destination);
         Definition.SetStringField(TEXT("cargo"), CargoId);
-        Definition.SetStringField(TEXT("service"), AllServices[ServiceIndex]);
+        Definition.SetStringField(TEXT("service"), FString(UTF8_TO_TCHAR(Plan.Service.c_str())));
         Definition.SetStringField(TEXT("insurance"), TEXT("Standard"));
         Definition.SetNumberField(TEXT("units"), Units);
         Definition.SetNumberField(TEXT("difficulty"), 1);
@@ -798,7 +844,7 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
         const double MarketMax = Number(Pricing, TEXT("marketMax"), 1.5, 10.);
         const auto& Rules = Section(*Config, TEXT("industry"));
         const double Target = Number(Section(IndustryProfile(To), TEXT("targets")), *CargoId, 1.);
-        const double Need = DemandGap(Destination, CargoId, true);
+        const double Need = Plan.OutstandingBefore;
         const double Shortage = Need / FMath::Max(1., Target);
         const double Backlog = 1. - FMath::Clamp(Units / FMath::Max(1., Need), 0., 1.);
         const double CapacityPressure = 1. - FMath::Clamp(Supply / FMath::Max(1., Need), 0., 1.);
@@ -839,6 +885,29 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
         Job.Terms.DifficultyFactors.Append(Limits, UE_ARRAY_COUNT(Limits));
         Job.Terms.MarketReason = FString::Printf(TEXT("%s needs %d more units of %s."), *To.Name,
             static_cast<int32>(Need), *Job.Terms.CargoName);
+        Job.Terms.ContractSchemaVersion = 1;
+        Job.Terms.ContractVersion = 1;
+        Job.Terms.DemandId = UTF8_TO_TCHAR(Demand.Id.c_str());
+        Job.Terms.DemandSource = TEXT("InventoryResupply");
+        Job.Terms.ClientId = Destination;
+        Job.Terms.PickupPointId = PointId(Node, TEXT("PICKUP"));
+        Job.Terms.DeliveryPointId = PointId(Destination, TEXT("DELIVERY"));
+        Job.Terms.ShipmentSize = Sizes[Plan.SizeIndex];
+        Job.Terms.CreatedAt = State.WorldSeconds;
+        Job.Terms.DemandWorldVersion = static_cast<int32>(Demand.WorldStateVersion);
+        Job.Terms.HandlingTags = Strings(Cargo, TEXT("tags"));
+        Job.Terms.TransportModes.Add(TEXT("SurfaceManualFlight"));
+        if (Route.QuantumEligible) Job.Terms.TransportModes.Add(TEXT("SurfaceQuantumFlight"));
+        Job.Terms.MarketCategories.Add(Km <= Number(Market, TEXT("localDeliveryKm"), 50.) ?
+            TEXT("LocalDelivery") : TEXT("RegionalFreight"));
+        const FString Category = String(Cargo, TEXT("category"));
+        if (Category == TEXT("Postal")) Job.Terms.MarketCategories.Add(TEXT("CourierServices"));
+        if (Category == TEXT("Industrial materials") || Category == TEXT("Mechanical") || Category == TEXT("Infrastructure"))
+            Job.Terms.MarketCategories.Add(TEXT("IndustrialFreight"));
+        if (!Job.Terms.HandlingTags.IsEmpty() || !Job.Terms.RequiredEquipment.IsEmpty() || !Job.Terms.RequiredLicenses.IsEmpty())
+            Job.Terms.MarketCategories.Add(TEXT("SpecializedFreight"));
+        if (Job.Terms.Service == TEXT("Dedicated") || Job.Terms.Service == TEXT("Scheduled"))
+            Job.Terms.MarketCategories.Add(TEXT("ContractedServices"));
         Job.OfferedUntil = State.WorldSeconds + FMath::Max(1., Number(Market, TEXT("offerLifetimeSeconds"), 720.));
         Job.PartialDelivery = Job.Terms.Service != TEXT("Dedicated") && Job.Terms.Service != TEXT("Critical");
         Job.Advance(Stage::Available);

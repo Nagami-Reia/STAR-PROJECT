@@ -110,6 +110,8 @@ private:
     void AdvanceIndustry();
     const FJsonObject& IndustryProfile(const FLogisticsNode& Node) const;
     int32 DemandGap(const FString& Node, const FString& Cargo, bool CountOffers) const;
+    int32 DemandRequested(const FString& Node, const FString& Cargo) const;
+    int32 CommittedDemand(const FString& Node, const FString& Cargo, bool OffersOnly) const;
     int32 FreeStorage(const FString& Node, const FString& Cargo) const;
     void PostGoods(const FString& Node, const FString& Cargo, const TCHAR* Flow, int32 Delta);
     TArray<FString> IndustryNodes;
