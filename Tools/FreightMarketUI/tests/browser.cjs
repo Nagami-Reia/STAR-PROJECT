@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const {mkdirSync} = require('node:fs');
 const {resolve} = require('node:path');
+const {pathToFileURL} = require('node:url');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 async function run() {
@@ -97,7 +98,7 @@ async function run() {
         },base);
         assert.ok(duration<40,`Mean query took ${duration.toFixed(2)} ms`);
         await page.setViewportSize({width:1600,height:1000});
-        const fixtureURL = resolve(__dirname,'../src/fixture.mjs');
+        const fixtureURL = pathToFileURL(resolve(__dirname,'../src/fixture.mjs'));
         const {makeFixture}=await import(fixtureURL);
         const load=async payload=>page.locator('#snapshot-file').setInputFiles({
             name:'market.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(payload))});

@@ -93,7 +93,7 @@ try {
     assert.equal(compile.status, 0, compile.error?.message || compile.stderr);
     const run = spawnSync(executable, { input: rows.join('\n') + '\n', encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr);
-    const actual = run.stdout.trim().split('\n').map(line => line.split(/\s+/).map(Number));
+    const actual = run.stdout.trim().split(/\r?\n/).map(line => line.split(/\s+/).map(Number));
     assert.deepEqual(actual, expected);
     console.log(`Matched C++ and Economy Lab across ${rows.length} scenarios.`);
     const replay = spawnSync(executable, ['accounting'], { encoding: 'utf8' });
