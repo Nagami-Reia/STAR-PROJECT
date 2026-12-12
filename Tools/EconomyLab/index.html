@@ -50,6 +50,8 @@
         <label>Seed <input type="number" step="1" id="simulation-seed" value="84127"></label>
         <label>Generated contracts per strategy <input type="number" id="simulation-count" min="10000" max="100000" step="1" value="10000"></label>
         <label>Strategy <select id="simulation-strategy"></select></label>
+        <label>Careers <select id="simulation-careers"><option>20</option><option>200</option><option>1000</option></select></label>
+        <label>Import exported network.json <input id="simulation-network" type="file" accept=".json,application/json"></label>
       </div>
       <button id="simulate" type="button">Run experiment</button>
       <button id="simulation-csv" type="button" disabled>Export simulation CSV</button>

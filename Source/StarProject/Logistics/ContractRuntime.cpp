@@ -3,6 +3,7 @@
 #include "EconomyModel.h"
 #include "LogisticsQuotes.h"
 #include "../SurveyMode.h"
+#include "../SurveyTerrain.h"
 #include "Dom/JsonObject.h"
 #include "HAL/FileManager.h"
 #include "Misc/Crc.h"
@@ -11,6 +12,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonSerializer.h"
+#include "Policies/CondensedJsonPrintPolicy.h"
 
 namespace
 {
@@ -308,6 +310,11 @@ bool FContractRuntime::Initialize(const TArray<FFreightSite>& Sites, TSharedPtr<
         if (Site.Code.IsEmpty() || Network.Contains(Site.Code)) continue;
         auto& Node = Network.Add(Site.Code);
         Node.Id = Site.Code;
+        Node.Name = Site.Name;
+        Node.WorldPosition = Site.Frame.GetLocation();
+        Node.ElevationM = (Node.WorldPosition.Size() - SurveyTerrain::MeanRadius) * .01;
+        Node.ApproachMargin = Site.ApproachMargin;
+        Node.Berths = Site.Berths().Num();
         Node.NavigationTargetId = TEXT("Freight/") + Site.Code;
         Node.ReferenceFrameId = Node.NavigationTargetId;
         Node.Type = Site.Scale;
@@ -316,6 +323,7 @@ bool FContractRuntime::Initialize(const TArray<FFreightSite>& Sites, TSharedPtr<
         const auto& Profiles = Section(*Config, TEXT("nodeProfiles"));
         const auto& Profile = Section(Profiles, Site.Hub() ? TEXT("Hub") :
             Site.Scale == EFreightScale::Medium ? TEXT("Medium") : TEXT("Small"));
+        Node.StorageUnitsPerCargo = Number(Profile, TEXT("storagePerCargo"), 32.);
         Node.Production = Strings(Profile, TEXT("production"));
         Node.Consumption = Strings(Profile, TEXT("consumption"));
         Node.Services = Strings(Profile, TEXT("services"));
@@ -346,6 +354,168 @@ bool FContractRuntime::Initialize(const TArray<FFreightSite>& Sites, TSharedPtr<
 const FContractInstance* FContractRuntime::Find(const FString& Id) const
 {
     return State.Contracts.FindByPredicate([&](const auto& Job) { return Job.Terms.Id == Id; });
+}
+
+bool FContractRuntime::EstimateRoute(const FString& Origin, const FString& Destination,
+    ELogisticsTransportMode Mode, FLogisticsRoute& Out) const
+{
+    const auto* From = Network.Find(Origin);
+    const auto* To = Network.Find(Destination);
+    if (!Config.IsValid() || !From || !To || From == To || From->Berths < 1 || To->Berths < 1) return false;
+    const double Distance = FreightCatalog::DistanceKm(From->Up, To->Up);
+    const bool QuantumEligible = Distance >= ASurveyPawn::QuantumMinRangeKm;
+    const bool Quantum = Mode == ELogisticsTransportMode::SurfaceQuantumFlight;
+    if (Distance <= 0. || (Quantum && !QuantumEligible) ||
+        (!Quantum && Mode != ELogisticsTransportMode::SurfaceManualFlight)) return false;
+    const auto& R = Section(*Config, TEXT("route"));
+    const auto& C = Section(*Config, TEXT("cost"));
+    const auto Flight = LogisticsEconomy::EstimateRoute({Distance, Number(R, TEXT("minimumManualKm"), .25),
+        Number(R, TEXT("quantumManualKm"), 14.), FMath::Max(.01, Number(R, TEXT("manualSpeedKmMinute"), 5.)),
+        Number(R, TEXT("approachMinutes"), 2.75), Number(R, TEXT("handlingMinutes"), 2.2),
+        Number(R, TEXT("localQuantumSeconds"), 15.), ASurveyPawn::CalibrationSeconds, Quantum});
+    Out.Origin = Origin;
+    Out.Destination = Destination;
+    Out.Mode = Mode;
+    Out.PhysicalKm = Distance;
+    Out.ManualKm = Flight.Flight.ManualKm;
+    Out.TravelSeconds = Flight.Flight.Minutes * 60.;
+    Out.HandlingSeconds = (Flight.TotalMinutes - Flight.Flight.Minutes) * 60.;
+    Out.OperatingCost = LogisticsEconomy::Cents(LogisticsEconomy::TripCost(
+        {Number(C, TEXT("base"), 15.), Number(C, TEXT("time"), 4.), Number(C, TEXT("manualDistance"), .8),
+         Number(C, TEXT("localJump"), 35.), Number(C, TEXT("interplanetaryJump"), 180.), 0.,
+         Number(Section(*Config, TEXT("ship")), TEXT("operatingCostCR"), 0.)}, Flight.Flight));
+    Out.QuantumEligible = QuantumEligible;
+    return true;
+}
+
+TArray<FLogisticsRoute> FContractRuntime::PlanRoute(const FString& Origin, const TArray<FString>& Stops, bool Optimize, bool ReturnToOrigin) const
+{
+    if (!Network.Contains(Origin) || Stops.Num() > 24) return {};
+    TArray<FString> Remaining;
+    for (const FString& Stop : Stops)
+        if (!Network.Contains(Stop)) return {};
+        else if (Stop != Origin) Remaining.AddUnique(Stop);
+    auto Leg = [&](const FString& From, const FString& To, FLogisticsRoute& Route)
+    {
+        return EstimateRoute(From, To, ELogisticsTransportMode::SurfaceQuantumFlight, Route) ||
+               EstimateRoute(From, To, ELogisticsTransportMode::SurfaceManualFlight, Route);
+    };
+    TArray<FLogisticsRoute> Result;
+    FString From = Origin;
+    while (!Remaining.IsEmpty())
+    {
+        FLogisticsRoute Best;
+        int32 Index = INDEX_NONE;
+        for (int32 I = 0; I < (Optimize ? Remaining.Num() : 1); ++I)
+        {
+            FLogisticsRoute Candidate;
+            if (Leg(From, Remaining[I], Candidate) &&
+                (Index == INDEX_NONE || Candidate.TravelSeconds < Best.TravelSeconds ||
+                (Candidate.TravelSeconds == Best.TravelSeconds && Candidate.OperatingCost < Best.OperatingCost)))
+            {
+                Best = MoveTemp(Candidate);
+                Index = I;
+            }
+        }
+        if (Index == INDEX_NONE) return {};
+        From = Remaining[Index];
+        Remaining.RemoveAt(Index);
+        Result.Add(MoveTemp(Best));
+    }
+    if (ReturnToOrigin && From != Origin)
+    {
+        FLogisticsRoute Return;
+        if (!Leg(From, Origin, Return)) return {};
+        Result.Add(MoveTemp(Return));
+    }
+    return Result;
+}
+
+FString FContractRuntime::ExportNetwork() const
+{
+    if (!Config.IsValid() || Network.IsEmpty()) return {};
+    const auto Root = MakeShared<FJsonObject>();
+    Root->SetNumberField(TEXT("schemaVersion"), 1);
+    Root->SetNumberField(TEXT("worldSeed"), FFreightSettings::Read().Seed);
+    Root->SetNumberField(TEXT("freightLayoutVersion"), 1);
+    Root->SetNumberField(TEXT("economyConfigVersion"), Number(*Config, TEXT("version"), 1.));
+    Root->SetNumberField(TEXT("worldSeconds"), State.WorldSeconds);
+    Root->SetStringField(TEXT("generatedAt"), FDateTime::UtcNow().ToIso8601());
+    Root->SetStringField(TEXT("coordinateConvention"), TEXT("Meridian globe, longitude east and latitude north in degrees, Unreal Cartesian cm"));
+    Root->SetNumberField(TEXT("calibrationSeconds"), ASurveyPawn::CalibrationSeconds);
+    FString Atlas;
+    if (FFileHelper::LoadFileToString(Atlas, *FPaths::Combine(FPaths::ProjectDir(), TEXT("StarChart/orbit editor/farstar-atlas.json"))))
+        Root->SetStringField(TEXT("atlasVersion"), FString::Printf(TEXT("crc32:%08x"), FCrc::StrCrc32(*Atlas)));
+
+    TArray<FString> Ids;
+    Network.GetKeys(Ids);
+    Ids.Sort();
+    TArray<TSharedPtr<FJsonValue>> Nodes, Edges;
+    for (const auto& Id : Ids)
+    {
+        const auto& Node = Network.FindChecked(Id);
+        const auto Item = MakeShared<FJsonObject>();
+        Item->SetStringField(TEXT("id"), Id);
+        Item->SetStringField(TEXT("name"), Node.Name);
+        Item->SetNumberField(TEXT("region"), Node.Region);
+        Item->SetStringField(TEXT("planet"), TEXT("Meridian"));
+        Item->SetStringField(TEXT("referenceFrame"), Node.ReferenceFrameId);
+        Item->SetStringField(TEXT("type"), Node.Type == EFreightScale::Hub ? TEXT("Distribution") :
+            Node.Type == EFreightScale::Medium ? TEXT("Processing") : TEXT("Extraction"));
+        Item->SetNumberField(TEXT("longitude"), FMath::RadiansToDegrees(FMath::Atan2(Node.Up.Y, Node.Up.X)));
+        Item->SetNumberField(TEXT("latitude"), FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(Node.Up.Z, -1., 1.))));
+        Item->SetNumberField(TEXT("elevationM"), Node.ElevationM);
+        Item->SetNumberField(TEXT("storagePerCargo"), Node.StorageUnitsPerCargo);
+        Item->SetNumberField(TEXT("landingBerths"), Node.Berths);
+        const auto Position = MakeShared<FJsonObject>();
+        Position->SetNumberField(TEXT("x"), Node.WorldPosition.X);
+        Position->SetNumberField(TEXT("y"), Node.WorldPosition.Y);
+        Position->SetNumberField(TEXT("z"), Node.WorldPosition.Z);
+        Item->SetObjectField(TEXT("worldPositionCm"), Position);
+        auto AddList = [&](const TCHAR* Key, const TArray<FString>& Values)
+        {
+            TArray<TSharedPtr<FJsonValue>> JsonValues;
+            for (const FString& Value : Values) JsonValues.Add(MakeShared<FJsonValueString>(Value));
+            Item->SetArrayField(Key, MoveTemp(JsonValues));
+        };
+        AddList(TEXT("services"), Node.Services);
+        AddList(TEXT("interactionPoints"), Node.InteractionPointIds);
+        AddList(TEXT("productionCategories"), Node.Production);
+        AddList(TEXT("consumptionCategories"), Node.Consumption);
+        const auto Inventory = MakeShared<FJsonObject>();
+        const FString Prefix = Id + TEXT("/");
+        for (const auto& Entry : State.Stock)
+            if (Entry.Key.StartsWith(Prefix)) Inventory->SetNumberField(Entry.Key.Mid(Prefix.Len()), Entry.Value);
+        Item->SetObjectField(TEXT("inventory"), Inventory);
+        Nodes.Add(MakeShared<FJsonValueObject>(Item));
+        for (const auto& To : Ids)
+        {
+            FLogisticsRoute Route;
+            if (!EstimateRoute(Id, To, ELogisticsTransportMode::SurfaceQuantumFlight, Route) &&
+                !EstimateRoute(Id, To, ELogisticsTransportMode::SurfaceManualFlight, Route)) continue;
+            const auto Edge = MakeShared<FJsonObject>();
+            Edge->SetStringField(TEXT("id"), Id + TEXT("/") + To);
+            Edge->SetStringField(TEXT("origin"), Id);
+            Edge->SetStringField(TEXT("destination"), To);
+            Edge->SetStringField(TEXT("mode"), Route.QuantumEligible ? TEXT("SurfaceQuantumFlight") : TEXT("SurfaceManualFlight"));
+            Edge->SetNumberField(TEXT("physicalKm"), Route.PhysicalKm);
+            Edge->SetNumberField(TEXT("manualKm"), Route.ManualKm);
+            Edge->SetNumberField(TEXT("travelSeconds"), Route.TravelSeconds);
+            Edge->SetNumberField(TEXT("handlingSeconds"), Route.HandlingSeconds);
+            Edge->SetNumberField(TEXT("operatingCostCents"), Route.OperatingCost);
+            Edge->SetBoolField(TEXT("quantumEligible"), Route.QuantumEligible);
+            Edges.Add(MakeShared<FJsonValueObject>(Edge));
+        }
+    }
+    Root->SetArrayField(TEXT("nodes"), MoveTemp(Nodes));
+    Root->SetArrayField(TEXT("edges"), MoveTemp(Edges));
+    FString Text;
+    const auto Writer = TJsonWriterFactory<TCHAR, TCondensedJsonPrintPolicy<TCHAR>>::Create(&Text);
+    if (!FJsonSerializer::Serialize(Root, Writer)) return {};
+    const FString Directory = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logistics"));
+    IFileManager::Get().MakeDirectory(*Directory, true);
+    const FString Path = FPaths::Combine(Directory, TEXT("network.json"));
+    return FFileHelper::SaveStringToFile(Text, *Path) ? Path : FString();
 }
 
 bool FContractRuntime::ImportStarter()
@@ -574,7 +744,10 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
         const double Volume = FMath::Max(.001, Number(Cargo, TEXT("volumeM3"), MaxM3));
         const int32 Fitting = FMath::FloorToInt(FMath::Min3(static_cast<double>(MaxUnits), MaxKg / Mass, MaxM3 / Volume));
         const int32 Units = Random.RandRange(1, FMath::Max(1, FMath::Min(Supply, Fitting)));
-        const double Km = FreightCatalog::DistanceKm(From.Up, To.Up);
+        FLogisticsRoute Route;
+        if (!EstimateRoute(Node, Destination, ELogisticsTransportMode::SurfaceQuantumFlight, Route) &&
+            !EstimateRoute(Node, Destination, ELogisticsTransportMode::SurfaceManualFlight, Route)) continue;
+        const double Km = Route.PhysicalKm;
         const double DifficultyScore = Km / 400. + .4 * Tiers[Match] + (From.Type == To.Type ? .4 : 0.);
         FJsonObject Definition;
         Definition.SetStringField(TEXT("id"), FString::Printf(TEXT("FR/%s/%d/%02d"), *Node, Epoch, Slot));
@@ -593,7 +766,7 @@ void FContractRuntime::RunMarket(const FString& Node, int32 Epoch)
         const double Multiplier = FMath::Lerp(MarketMin, MarketMax,
             FMath::Clamp(.5 * Demand + .3 * Tightness + .2 * Random.FRand(), 0., 1.));
         FContractInstance Job;
-        if (!LogisticsQuotes::Build(QuoteConfig, Definition, Km, Km >= ASurveyPawn::QuantumMinRangeKm,
+        if (!LogisticsQuotes::Build(QuoteConfig, Definition, Km, Route.QuantumEligible,
             Multiplier, Job.Terms, NodeFee(From.Type) + NodeFee(To.Type))) continue;
         Job.OfferedUntil = State.WorldSeconds + FMath::Max(1., Number(Market, TEXT("offerLifetimeSeconds"), 720.));
         Job.PartialDelivery = Job.Terms.Service != TEXT("Dedicated") && Job.Terms.Service != TEXT("Critical");

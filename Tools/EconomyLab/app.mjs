@@ -1,5 +1,6 @@
 import { preview } from './model.mjs';
 import { simulate, strategies } from './simulation.mjs';
+import { prepareNetwork } from './network.mjs';
 
 const find = id => document.getElementById(id);
 const cr = value => (value / 100).toFixed(2) + ' CR';
@@ -124,6 +125,20 @@ fetch('../../Config/LogisticsEconomy.json').then(response => {
 });
 
 let experiments = [];
+let networkDocument = null;
+find('simulation-network').addEventListener('change', async event => {
+    try {
+        const file = event.target.files[0];
+        networkDocument = null;
+        if (!file) return;
+        const candidate = JSON.parse(await file.text());
+        const network = prepareNetwork(candidate);
+        networkDocument = candidate;
+        find('simulation-status').textContent = `${network.nodes.size} game facilities loaded.`;
+    } catch (error) {
+        find('simulation-status').textContent = error.message;
+    }
+});
 const percent = value => (value * 100).toFixed(1) + '%';
 const strategyNames = Object.keys(strategies);
 function option(select, label, value = label) {
@@ -198,9 +213,10 @@ find('simulate').addEventListener('click', () => {
         const config = configuration();
         const seed = find('simulation-seed').valueAsNumber;
         const generated = find('simulation-count').valueAsNumber;
+        const careers = Number(find('simulation-careers').value);
         const selected = find('simulation-strategy').value;
         const names = selected === 'all' ? strategyNames : [selected];
-        experiments = names.map(strategy => simulate(config, { seed, generated, strategy }));
+        experiments = names.map(strategy => simulate(config, { seed, generated, strategy, networkDocument, careers }));
         const selectors = find('simulation-detail');
         selectors.replaceChildren();
         const table = find('simulation-results');
@@ -217,7 +233,8 @@ find('simulate').addEventListener('click', () => {
         find('simulation-plots').hidden = false;
         find('simulation-csv').disabled = false;
         find('simulation-json').disabled = false;
-        status.textContent = generated.toLocaleString() + ' offers generated per strategy across 20 simulated careers.';
+        status.textContent = generated.toLocaleString() + ' offers sampled per strategy across ' + careers + ' careers · ' +
+            (networkDocument ? 'Exported game network' : 'Synthetic benchmark') + '.';
         showExperiment();
     } catch (error) {
         status.textContent = error.message;

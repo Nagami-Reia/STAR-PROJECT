@@ -21,15 +21,36 @@ struct FLogisticsPoint
 struct FLogisticsNode
 {
     FString Id;
+    FString Name;
     FString NavigationTargetId;
     FString ReferenceFrameId;
     EFreightScale Type = EFreightScale::Small;
     int32 Region = 0;
     FVector Up = FVector::UpVector;
+    FVector WorldPosition = FVector::ZeroVector;
+    double ElevationM = 0.;
+    double StorageUnitsPerCargo = 0.;
+    double ApproachMargin = 0.;
+    int32 Berths = 0;
     TArray<FString> InteractionPointIds;
     TArray<FString> Production;
     TArray<FString> Consumption;
     TArray<FString> Services;
+};
+
+enum class ELogisticsTransportMode { SurfaceManualFlight, SurfaceQuantumFlight, GroundTransport, OrbitalTransfer };
+
+struct FLogisticsRoute
+{
+    FString Origin;
+    FString Destination;
+    ELogisticsTransportMode Mode = ELogisticsTransportMode::SurfaceManualFlight;
+    double PhysicalKm = 0.;
+    double ManualKm = 0.;
+    double TravelSeconds = 0.;
+    double HandlingSeconds = 0.;
+    int64 OperatingCost = 0;
+    bool QuantumEligible = false;
 };
 
 class FContractRuntime
@@ -50,6 +71,10 @@ public:
     bool RecordDamage(const FString& ContractId, const FString& CargoId, double Severity, const FString& Cause);
     FString Objective() const;
     FString ExportTelemetry(const FString& Id) const;
+    FString ExportNetwork() const;
+    bool EstimateRoute(const FString& Origin, const FString& Destination,
+        ELogisticsTransportMode Mode, FLogisticsRoute& Route) const;
+    TArray<FLogisticsRoute> PlanRoute(const FString& Origin, const TArray<FString>& Stops, bool Optimize, bool ReturnToOrigin) const;
     FString ProgressTitle() const;
     TArray<FString> OfferedUpgrades() const;
     int64 UpgradePrice(const FString& Id) const;

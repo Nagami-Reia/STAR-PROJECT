@@ -1,4 +1,5 @@
 import { preview, tripCost } from './model.mjs';
+import { orderStops, prepareNetwork } from './network.mjs';
 
 export const strategies = Object.freeze({
     Beginner:              { speed: .65, capacity: .52, risk: .14, batch: false, returnRate: .52 },
@@ -38,9 +39,11 @@ function stats(rows, key) {
     return groups;
 }
 
-export function simulate(config, { seed = config.market.seed, generated = 10000, strategy = 'Experienced' } = {}) {
+export function simulate(config, { seed = config.market.seed, generated = 10000, strategy = 'Experienced', networkDocument = null, careers = 20 } = {}) {
     if (!Number.isInteger(generated) || generated < 10000 || generated > 100000 || !Number.isInteger(seed))
         throw new Error('Use an integer seed and 10,000–100,000 generated contracts.');
+    if (!Number.isInteger(careers) || careers < 1 || careers > Math.min(1000, generated)) throw new Error('Use 1–1,000 careers.');
+    const network = networkDocument ? prepareNetwork(networkDocument) : null;
     const behavior = strategies[strategy];
     if (!behavior) throw new Error('Select a valid strategy.');
     const random = rng(seed);
@@ -54,7 +57,7 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
 
     // Independent careers give an empirical failure rate instead of counting
     // negative-balance frames in one long run. Each career starts at dispatch.
-    for (let career = 0; career < 20; career++) {
+    for (let career = 0; career < careers; career++) {
         ship.massKg = config.ship.massKg;
         ship.volumeM3 = config.ship.volumeM3;
         ship.equipment = [...config.ship.equipment];
@@ -62,12 +65,14 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
         let balance = beginning;
         let failed = false;
         let ownedUpgrade = false;
-        const quota = Math.floor(generated * (career + 1) / 20) - Math.floor(generated * career / 20);
+        let position = network?.start;
+        const quota = Math.floor(generated * (career + 1) / careers) - Math.floor(generated * career / careers);
         for (let n = 0; n < quota;) {
             const marketSupply = .25 + .75 * random();
             const marketDemand = .35 + .65 * random();
             const options = [];
             const batchSize = Math.min(7, quota - n);
+            const RouteChoices = network ? [...(network.outbound.get(position)?.values() ?? [])] : [];
             const eligible = config.cargo.filter(cargo => cargo.massKg <= ship.massKg && cargo.volumeM3 <= ship.volumeM3 &&
                 cargo.requiredEquipment.every(value => ship.equipment.includes(value)) &&
                 cargo.requiredLicenses.every(value => ship.licenses.includes(value)));
@@ -78,16 +83,25 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
                 const service = pick(config.services, row => row.weight, random);
                 const cap = Math.min(config.market.maxUnits, Math.floor(ship.massKg / cargo.massKg), Math.floor(ship.volumeM3 / cargo.volumeM3));
                 const units = 1 + Math.floor(random() * Math.max(1, cap));
-                const physicalKm = 8 + random() * 650;
+                const edge = network ? RouteChoices[Math.floor(random() * RouteChoices.length)] : null;
+                if (network && !edge) continue;
+                const originNode = network?.nodes.get(position);
+                const destinationNode = network?.nodes.get(edge?.destination);
+                if (originNode?.productionCategories?.length && !originNode.productionCategories.includes(cargo.category)) continue;
+                if (destinationNode?.consumptionCategories?.length && !destinationNode.consumptionCategories.includes(cargo.category)) continue;
+                const physicalKm = edge?.physicalKm ?? (8 + random() * 650);
                 const difficulty = Math.min(5, 1 + Math.floor(physicalKm / 190 + .28 * (cargo.tier - 1)));
                 const insurance = strategy === 'Conservative' ? 'Premium' : strategy === 'Profit Maximizer' ? 'Basic' : 'Standard';
                 const definition = { cargo: cargo.id, units, difficulty, service: service.id, insurance };
                 const marketMultiplier = config.pricing.marketMin + (config.pricing.marketMax - config.pricing.marketMin) *
                     (.45 * marketDemand + .35 * (1 - marketSupply) + .2 * random());
-                const route = { physicalKm, quantumEligible: physicalKm >= 25, calibrationSeconds: 6, marketMultiplier };
-                options.push({ cargo, route, definition, quote: preview(game, route, null, definition) });
+                const route = { physicalKm, quantumEligible: edge?.quantumEligible ?? physicalKm >= 25,
+                    calibrationSeconds: network?.document.calibrationSeconds ?? 6, marketMultiplier,
+                    terminalFeesCR: network ? [originNode, destinationNode].reduce((sum, node) =>
+                        sum + (node.type === 'Distribution' ? config.cost.hub : config.cost.ordinary), 0) : undefined };
+                options.push({ cargo, route, edge, definition, quote: preview(game, route, null, definition) });
             }
-            if (failed) continue;
+            if (failed || !options.length) continue;
             const score = item => {
                 if (strategy === 'Exploration-Oriented') return item.route.physicalKm;
                 if (strategy === 'Conservative') return -item.definition.difficulty * 100000 + item.quote.rewardCents;
@@ -104,6 +118,7 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
             for (const item of options) {
                 const nextMass = mass + item.cargo.massKg * item.definition.units;
                 const nextVolume = volume + item.cargo.volumeM3 * item.definition.units;
+                if (network && chosen.length && !orderStops(network, position, [...chosen, item].map(row => row.edge.destination)).length) continue;
                 if (nextMass > ship.massKg * behavior.capacity || nextVolume > ship.volumeM3 * behavior.capacity) continue;
                 if (fees + item.quote.pickupFeesCents > balance) {
                     if (!config.accounting?.recoveryCredit || creditUsed) continue;
@@ -126,27 +141,57 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
             // chargeable weight with cumulative cent rounding.
             const main = chosen[0];
             const baseFlight = Math.max(.25, main.quote.referenceMinutes - config.route.handlingMinutes);
-            const operatingMinutes = baseFlight / behavior.speed * (.75 + random() * .55) + (chosen.length - 1) * 1.9;
+            const variation = (.75 + random() * .55) / behavior.speed;
+            let operatingMinutes = baseFlight * variation + (chosen.length - 1) * 1.9;
             const localJumps = Number(main.route.quantumEligible);
             const manualKm = (localJumps ? config.route.quantumManualKm : main.route.physicalKm) * (1 + .25 * random()) +
                 (chosen.length - 1) * 5;
-            const emptyReturn = random() < behavior.returnRate;
-            const emptyMinutes = emptyReturn ? baseFlight / behavior.speed : 0;
+            const wantsReturn = random() < behavior.returnRate;
             const waitingMinutes = (1 - marketSupply) * 2 + random() * 1.6;
-            const flightCost = Math.round(100 * tripCost(config.cost, operatingMinutes, manualKm, localJumps, 0,
-                ship.operatingCostCR ?? 0));
-            const emptyKm = localJumps ? config.route.quantumManualKm : main.route.physicalKm;
-            const emptyLegCents = emptyReturn ? Math.round(100 * tripCost(config.cost, emptyMinutes, emptyKm, localJumps, 0,
-                ship.operatingCostCR ?? 0)) : 0;
             const weights = chosen.map(item => Math.max(item.cargo.massKg, item.cargo.volumeM3 * config.pricing.volumeDensity) * item.definition.units);
             const totalWeight = weights.reduce((sum, value) => sum + value, 0);
-            let weightThrough = 0;
-            let costThrough = 0;
+            const costs = new Array(chosen.length).fill(0);
+            const arrival = new Array(chosen.length).fill(operatingMinutes);
+            const runtimeCost = (minutes, km, jumps) => Math.round(100 * tripCost(config.cost, minutes, km,
+                jumps, 0, ship.operatingCostCR ?? 0));
+            const shareLeg = (indices, cost) => {
+                const total = indices.reduce((sum, index) => sum + weights[index], 0);
+                let weightThrough = 0;
+                let centsThrough = 0;
+                indices.forEach((index, i) => {
+                    weightThrough += weights[index];
+                    const stop = i === indices.length - 1 ? cost : Math.round(cost * weightThrough / total);
+                    costs[index] += stop - centsThrough;
+                    centsThrough = stop;
+                });
+            };
+            const departure = position;
+            if (network) {
+                operatingMinutes = 0;
+                const aboard = new Set(chosen.keys());
+                for (const edge of orderStops(network, position, chosen.map(item => item.edge.destination))) {
+                    const minutes = edge.travelSeconds / 60 * variation;
+                    shareLeg([...aboard], runtimeCost(minutes, edge.manualKm, Number(edge.quantumEligible)));
+                    operatingMinutes += minutes;
+                    for (const index of aboard) {
+                        if (chosen[index].edge.destination !== edge.destination) continue;
+                        aboard.delete(index);
+                        arrival[index] = operatingMinutes;
+                    }
+                    position = edge.destination;
+                }
+            } else shareLeg([...chosen.keys()], runtimeCost(operatingMinutes, manualKm, localJumps));
+            const returnEdge = network && wantsReturn ? network.outbound.get(position)?.get(departure) : null;
+            const emptyReturn = wantsReturn && (!network || !!returnEdge);
+            const emptyMinutes = emptyReturn ? (returnEdge ? returnEdge.travelSeconds / 60 : baseFlight) / behavior.speed : 0;
+            const emptyKm = returnEdge?.manualKm ?? (localJumps ? config.route.quantumManualKm : main.route.physicalKm);
+            const emptyLegCents = emptyReturn ? runtimeCost(emptyMinutes, emptyKm, Number(returnEdge?.quantumEligible ?? main.route.quantumEligible)) : 0;
+            if (returnEdge) position = departure;
             let tripNet = 0;
             for (let i = 0; i < chosen.length; i++) {
                 const item = chosen[i];
                 const { cargo, quote, definition } = item;
-                const minutes = Math.max(quote.earliestSeconds / 60, operatingMinutes + waitingMinutes +
+                const minutes = Math.max(quote.earliestSeconds / 60, arrival[i] + waitingMinutes +
                     config.route.handlingMinutes + i * .7 + (random() < behavior.risk ? 2 + random() * 11 : 0));
                 const elapsedSeconds = minutes * 60;
                 const late = elapsedSeconds - quote.allowedSeconds;
@@ -156,14 +201,11 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
                 const severity = random() < behavior.risk * (.35 + (cargo.fragility ?? .2)) ? random() * .8 : 0;
                 const damageCents = Math.min(Math.round(policy.capCR * 100),
                     Math.round(cargo.declaredValueCR * 100 * definition.units * severity * policy.liability));
-                weightThrough += weights[i];
-                const allocatedThrough = i === chosen.length - 1 ? flightCost : Math.round(flightCost * (weightThrough / totalWeight));
-                const share = allocatedThrough - costThrough;
-                costThrough = allocatedThrough;
+                const share = costs[i];
                 const profitCents = quote.rewardCents - quote.pickupFeesCents - delayCents - damageCents - share;
                 tripNet += profitCents;
                 returns.push({ career, order: n, cargo: cargo.id, tier: cargo.tier, difficulty: definition.difficulty,
-                    service: definition.service, minutes, realMinutes: (minutes + emptyMinutes) * weights[i] / totalWeight,
+                    service: definition.service, origin: item.edge?.origin, destination: item.edge?.destination, minutes, realMinutes: (minutes + emptyMinutes) * weights[i] / totalWeight,
                     rewardCents: quote.rewardCents, profitCents, delayCents, damageCents, share,
                     unallocatedCents: i === 0 ? emptyLegCents : 0,
                     completed: delayCents < quote.rewardCents, emptyReturn, utilization: Math.max(mass / ship.massKg, volume / ship.volumeM3),
@@ -189,7 +231,7 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
     const summary = {
         generated: generatedCount, attempted: length,
         completionRate: length ? returns.filter(row => row.completed).length / length : 0,
-        bankruptcyProbability: bankruptcyCount / 20,
+        bankruptcyProbability: bankruptcyCount / careers,
         profitPerRealHourCents: minutes ? Math.round(profit * 60 / minutes) : 0,
         meanUtilization: length ? returns.reduce((sum, row) => sum + row.utilization, 0) / length : 0,
         emptyReturnRate: length ? returns.filter(row => row.emptyReturn).length / length : 0,
@@ -198,5 +240,5 @@ export function simulate(config, { seed = config.market.seed, generated = 10000,
         incomeByTier: stats(returns, 'tier'),
         incomeByDifficulty: stats(returns, 'difficulty')
     };
-    return { seed, strategy, summary, contracts: returns, balances: snapshots };
+    return { seed, strategy, careers, source: network ? 'exported-network' : 'synthetic', summary, contracts: returns, balances: snapshots };
 }

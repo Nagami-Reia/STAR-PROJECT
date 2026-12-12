@@ -337,6 +337,40 @@ private:
                     Pilot->BuyFreightUpgrade(Upgrade, Message);
                     return Message;
                 });
+        if (Terminal)
+        {
+            Action(TEXT("Export logistics network"), [this]
+            {
+                return Pilot->Contracts().ExportNetwork().IsEmpty() ? FString(TEXT("Network export failed."))
+                    : FString(TEXT("Network saved to Saved/Logistics/network.json."));
+            });
+            TArray<FString> Stops;
+            for (const auto& Job : State.Contracts)
+            {
+                if (!Job.Active()) continue;
+                const auto& T = Job.Terms;
+                const bool HasLoaded = Job.Cargo.ContainsByPredicate([&](const auto& Cargo) { return Cargo.Holder == Runtime.VesselId(); });
+                if (Job.Stage() == EContractStage::Returning) Stops.AddUnique(T.Origin);
+                else if (HasLoaded) Stops.AddUnique(T.Destination);
+                else if (T.Origin == TerminalCode) Stops.AddUnique(T.Destination);
+            }
+            const auto Plan = Runtime.PlanRoute(TerminalCode, Stops, true, false);
+            if (!Plan.IsEmpty())
+            {
+                FString Order = TerminalCode;
+                double Seconds = 0.;
+                int64 OperatingCost = 0;
+                for (const auto& Stop : Plan)
+                {
+                    Order += TEXT(" -> ") + Stop.Destination;
+                    Seconds += Stop.TravelSeconds + Stop.HandlingSeconds;
+                    OperatingCost += Stop.OperatingCost;
+                }
+                Line(TEXT("Suggested stops for local pickups and loaded cargo"));
+                Line(Order);
+                Line(FString::Printf(TEXT("%.1f min  |  %.2f CR estimated travel cost"), Seconds / 60., OperatingCost / 100.));
+            }
+        }
         Action(TEXT("Save checkpoint"), [this]
         {
             return Pilot->WriteCheckpoint() ? FString(TEXT("Checkpoint saved.")) : FString(TEXT("Checkpoint could not be saved."));
