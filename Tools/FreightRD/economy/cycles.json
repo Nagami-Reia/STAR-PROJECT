@@ -1,0 +1,282 @@
+{
+  "synthetic": true,
+  "cycles": [
+    {
+      "path": [
+        "RF-01",
+        "TEST-PLANT",
+        "RF-01"
+      ],
+      "costCents": 17093,
+      "seconds": 728
+    },
+    {
+      "path": [
+        "R01-D1-S001",
+        "RF-01",
+        "R01-D1-S001"
+      ],
+      "costCents": 17027,
+      "seconds": 718
+    },
+    {
+      "path": [
+        "R01-D1-S001",
+        "RF-01",
+        "TEST-PLANT",
+        "R01-D1-S001"
+      ],
+      "costCents": 25640,
+      "seconds": 1092
+    },
+    {
+      "path": [
+        "R01-D1-S001",
+        "TEST-PLANT",
+        "RF-01",
+        "R01-D1-S001"
+      ],
+      "costCents": 25640,
+      "seconds": 1092
+    },
+    {
+      "path": [
+        "R01-D1-S001",
+        "TEST-PLANT",
+        "R01-D1-S001"
+      ],
+      "costCents": 17160,
+      "seconds": 738
+    }
+  ],
+  "methods": [
+    {
+      "strategy": "Beginner",
+      "rate": 0,
+      "scale": 1,
+      "premium": 1,
+      "leaders": {
+        "RF-01>R01-D1-S001": 3,
+        "RF-01>TEST-PLANT": 2,
+        "R01-D1-S001>TEST-PLANT": 1,
+        "TEST-PLANT>RF-01": 1,
+        "TEST-PLANT>R01-D1-S001": 1,
+        "R01-D1-S001>RF-01": 2
+      },
+      "zeroTimeGain": 0,
+      "positive": 200,
+      "hourly": {
+        "p10": 42821,
+        "p50": 44220,
+        "p90": 45104
+      }
+    },
+    {
+      "strategy": "Conservative",
+      "rate": 0,
+      "scale": 1,
+      "premium": 1,
+      "leaders": {
+        "TEST-PLANT>R01-D1-S001": 2,
+        "R01-D1-S001>TEST-PLANT": 1,
+        "RF-01>TEST-PLANT": 4,
+        "RF-01>R01-D1-S001": 1,
+        "TEST-PLANT>RF-01": 2
+      },
+      "zeroTimeGain": 0,
+      "positive": 200,
+      "hourly": {
+        "p10": 87405,
+        "p50": 89590,
+        "p90": 92669
+      }
+    },
+    {
+      "strategy": "Experienced",
+      "rate": 0,
+      "scale": 1,
+      "premium": 1,
+      "leaders": {
+        "RF-01>R01-D1-S001": 4,
+        "R01-D1-S001>TEST-PLANT": 2,
+        "R01-D1-S001>RF-01": 1,
+        "RF-01>TEST-PLANT": 3
+      },
+      "zeroTimeGain": 0,
+      "positive": 200,
+      "hourly": {
+        "p10": 214733,
+        "p50": 221167,
+        "p90": 227147
+      }
+    },
+    {
+      "strategy": "Profit Maximizer",
+      "rate": 0,
+      "scale": 1,
+      "premium": 1,
+      "leaders": {
+        "RF-01>R01-D1-S001": 6,
+        "TEST-PLANT>R01-D1-S001": 2,
+        "R01-D1-S001>RF-01": 2
+      },
+      "zeroTimeGain": 0,
+      "positive": 200,
+      "hourly": {
+        "p10": 420703,
+        "p50": 430698,
+        "p90": 435906
+      }
+    },
+    {
+      "strategy": "Batch Delivery",
+      "rate": 0,
+      "scale": 1,
+      "premium": 1,
+      "leaders": {
+        "RF-01>R01-D1-S001": 9,
+        "R01-D1-S001>RF-01": 1
+      },
+      "zeroTimeGain": 0,
+      "positive": 200,
+      "hourly": {
+        "p10": 375368,
+        "p50": 391242,
+        "p90": 395127
+      }
+    },
+    {
+      "strategy": "Exploration-Oriented",
+      "rate": 0,
+      "scale": 1,
+      "premium": 1,
+      "leaders": {
+        "RF-01>TEST-PLANT": 4,
+        "TEST-PLANT>RF-01": 3,
+        "TEST-PLANT>R01-D1-S001": 1,
+        "R01-D1-S001>TEST-PLANT": 1,
+        "RF-01>R01-D1-S001": 1
+      },
+      "zeroTimeGain": 0,
+      "positive": 200,
+      "hourly": {
+        "p10": 92224,
+        "p50": 94301,
+        "p90": 96295
+      }
+    },
+    {
+      "strategy": "Random Selection",
+      "rate": 0,
+      "scale": 1,
+      "premium": 1,
+      "leaders": {
+        "RF-01>TEST-PLANT": 3,
+        "TEST-PLANT>R01-D1-S001": 3,
+        "R01-D1-S001>RF-01": 1,
+        "RF-01>R01-D1-S001": 2,
+        "R01-D1-S001>TEST-PLANT": 1
+      },
+      "zeroTimeGain": 0,
+      "positive": 200,
+      "hourly": {
+        "p10": 90075,
+        "p50": 92618,
+        "p90": 95346
+      }
+    },
+    {
+      "strategy": "Experienced",
+      "rate": 0,
+      "scale": 0.5,
+      "premium": 1,
+      "leaders": {
+        "RF-01>R01-D1-S001": 5,
+        "RF-01>TEST-PLANT": 5
+      },
+      "zeroTimeGain": 0,
+      "positive": 200,
+      "hourly": {
+        "p10": 207501,
+        "p50": 215861,
+        "p90": 221355
+      }
+    },
+    {
+      "strategy": "Experienced",
+      "rate": 35,
+      "scale": 1.5,
+      "premium": 1,
+      "leaders": {
+        "RF-01>R01-D1-S001": 3,
+        "R01-D1-S001>TEST-PLANT": 2,
+        "TEST-PLANT>R01-D1-S001": 1,
+        "R01-D1-S001>RF-01": 1,
+        "RF-01>TEST-PLANT": 3
+      },
+      "zeroTimeGain": 0,
+      "positive": 200,
+      "hourly": {
+        "p10": 209728,
+        "p50": 217062,
+        "p90": 223324
+      }
+    },
+    {
+      "strategy": "Experienced",
+      "rate": 35,
+      "scale": 1,
+      "premium": 1,
+      "leaders": {
+        "RF-01>R01-D1-S001": 4,
+        "R01-D1-S001>TEST-PLANT": 2,
+        "R01-D1-S001>RF-01": 1,
+        "RF-01>TEST-PLANT": 3
+      },
+      "zeroTimeGain": 0,
+      "positive": 200,
+      "hourly": {
+        "p10": 207638,
+        "p50": 214421,
+        "p90": 220702
+      }
+    },
+    {
+      "strategy": "Experienced",
+      "rate": 0,
+      "scale": 1,
+      "premium": 0.8,
+      "leaders": {
+        "RF-01>R01-D1-S001": 3,
+        "R01-D1-S001>TEST-PLANT": 2,
+        "R01-D1-S001>RF-01": 2,
+        "RF-01>TEST-PLANT": 3
+      },
+      "zeroTimeGain": 0,
+      "positive": 200,
+      "hourly": {
+        "p10": 215069,
+        "p50": 220741,
+        "p90": 224241
+      }
+    },
+    {
+      "strategy": "Experienced",
+      "rate": 0,
+      "scale": 1,
+      "premium": 1.2,
+      "leaders": {
+        "RF-01>R01-D1-S001": 4,
+        "R01-D1-S001>TEST-PLANT": 2,
+        "RF-01>TEST-PLANT": 4
+      },
+      "zeroTimeGain": 0,
+      "positive": 200,
+      "hourly": {
+        "p10": 215197,
+        "p50": 221689,
+        "p90": 228234
+      }
+    }
+  ]
+}

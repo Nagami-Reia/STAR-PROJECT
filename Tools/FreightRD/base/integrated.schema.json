@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "synthetic": {
+      "const": true
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "km": {
+          "type": "number",
+          "minimum": 0
+        },
+        "costCents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "netCents": {
+          "type": "integer"
+        },
+        "rewardCents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "emptyRate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "utilization": {
+          "type": "number",
+          "minimum": 0
+        },
+        "runtimeMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "stops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "contractId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "node": {
+                "type": "string",
+                "minLength": 1
+              },
+              "point": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "pickup",
+                  "deliver",
+                  "return"
+                ]
+              },
+              "units": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "arrival": {
+                "type": "number",
+                "minimum": 0
+              },
+              "departure": {
+                "type": "number",
+                "minimum": 0
+              },
+              "kgAfter": {
+                "type": "number",
+                "minimum": 0
+              },
+              "m3After": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "contractId",
+              "node",
+              "point",
+              "kind",
+              "units",
+              "arrival",
+              "departure",
+              "kgAfter",
+              "m3After"
+            ]
+          }
+        }
+      },
+      "required": [
+        "algorithm",
+        "seconds",
+        "km",
+        "costCents",
+        "netCents",
+        "rewardCents",
+        "emptyRate",
+        "utilization",
+        "runtimeMs",
+        "stops"
+      ]
+    },
+    "facility": {
+      "type": "object",
+      "properties": {
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "node": {
+                "type": "string",
+                "minLength": 1
+              },
+              "seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "feeCents": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "included": {
+                "const": true
+              }
+            },
+            "required": [
+              "node",
+              "seconds",
+              "available",
+              "feeCents",
+              "included"
+            ]
+          }
+        },
+        "receipts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "posted": {
+                "const": false
+              }
+            },
+            "required": [
+              "key",
+              "code",
+              "posted"
+            ]
+          }
+        }
+      },
+      "required": [
+        "services",
+        "receipts"
+      ]
+    },
+    "demand": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "node": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cargo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "need": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "node",
+          "cargo",
+          "need"
+        ]
+      }
+    },
+    "impact": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "node": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cargo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "before": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "after": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "node",
+          "cargo",
+          "before",
+          "after"
+        ]
+      }
+    }
+  },
+  "required": [
+    "synthetic",
+    "plan",
+    "facility",
+    "demand",
+    "impact"
+  ]
+}

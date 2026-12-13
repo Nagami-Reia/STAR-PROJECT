@@ -1,0 +1,223 @@
+{
+  "format": "star.rd/1",
+  "synthetic": true,
+  "seed": 84127,
+  "network": {
+    "schemaVersion": 1,
+    "nodes": [
+      {
+        "id": "RF-01",
+        "type": "Distribution",
+        "region": 1,
+        "latitude": 0,
+        "longitude": 0,
+        "landingBerths": 1,
+        "storagePerCargo": 32,
+        "inventory": {
+          "MEC02": 16,
+          "FOD01": 16,
+          "FOD02": 12,
+          "ENE01": 10,
+          "ENE02": 8,
+          "MEC03": 8,
+          "MED01": 8,
+          "IND02": 8
+        }
+      },
+      {
+        "id": "R01-D1-S001",
+        "type": "Extraction",
+        "region": 1,
+        "latitude": 0,
+        "longitude": 2,
+        "landingBerths": 1,
+        "storagePerCargo": 32,
+        "inventory": {
+          "IND01": 6,
+          "SCI01": 2,
+          "MEC02": 2,
+          "ENE01": 2,
+          "FOD01": 2
+        }
+      },
+      {
+        "id": "TEST-PLANT",
+        "type": "Processing",
+        "region": 1,
+        "latitude": 0,
+        "longitude": 4,
+        "landingBerths": 1,
+        "storagePerCargo": 32,
+        "inventory": {
+          "IND02": 6,
+          "IND03": 4,
+          "MEC01": 4,
+          "IND01": 4,
+          "ENE01": 2
+        }
+      }
+    ],
+    "edges": [
+      {
+        "origin": "RF-01",
+        "destination": "R01-D1-S001",
+        "physicalKm": 447,
+        "travelSeconds": 354,
+        "manualKm": 14,
+        "quantumEligible": true,
+        "handlingSeconds": 0,
+        "operatingCostCents": 8480
+      },
+      {
+        "origin": "RF-01",
+        "destination": "TEST-PLANT",
+        "physicalKm": 311,
+        "travelSeconds": 354,
+        "manualKm": 14,
+        "quantumEligible": true,
+        "handlingSeconds": 0,
+        "operatingCostCents": 8480
+      },
+      {
+        "origin": "R01-D1-S001",
+        "destination": "RF-01",
+        "physicalKm": 447,
+        "travelSeconds": 364,
+        "manualKm": 14,
+        "quantumEligible": true,
+        "handlingSeconds": 0,
+        "operatingCostCents": 8547
+      },
+      {
+        "origin": "R01-D1-S001",
+        "destination": "TEST-PLANT",
+        "physicalKm": 170,
+        "travelSeconds": 364,
+        "manualKm": 14,
+        "quantumEligible": true,
+        "handlingSeconds": 0,
+        "operatingCostCents": 8547
+      },
+      {
+        "origin": "TEST-PLANT",
+        "destination": "RF-01",
+        "physicalKm": 311,
+        "travelSeconds": 374,
+        "manualKm": 14,
+        "quantumEligible": true,
+        "handlingSeconds": 0,
+        "operatingCostCents": 8613
+      },
+      {
+        "origin": "TEST-PLANT",
+        "destination": "R01-D1-S001",
+        "physicalKm": 170,
+        "travelSeconds": 374,
+        "manualKm": 14,
+        "quantumEligible": true,
+        "handlingSeconds": 0,
+        "operatingCostCents": 8613
+      }
+    ],
+    "calibrationSeconds": 6
+  },
+  "vehicle": {
+    "operatingCostCR": 0,
+    "id": "SurveyVessel",
+    "massKg": 750,
+    "volumeM3": 4,
+    "serviceRadiusKm": 3,
+    "temperatureCelsius": 20,
+    "equipment": [],
+    "licenses": []
+  },
+  "contracts": [
+    {
+      "contractId": "SP-0001",
+      "origin": "RF-01",
+      "destination": "R01-D1-S001",
+      "cargo": "MEC02",
+      "units": 2,
+      "aboard": 0,
+      "service": "Standard",
+      "earliest": 0,
+      "deadline": 5400,
+      "pickupFeesCents": 3540,
+      "rewardCents": 33793,
+      "returning": false,
+      "dedicated": false
+    },
+    {
+      "contractId": "LAB-1",
+      "origin": "RF-01",
+      "destination": "TEST-PLANT",
+      "cargo": "FOD01",
+      "units": 2,
+      "aboard": 0,
+      "service": "Standard",
+      "earliest": 0,
+      "deadline": 6000,
+      "pickupFeesCents": 3280,
+      "rewardCents": 29904,
+      "returning": false,
+      "dedicated": false
+    },
+    {
+      "contractId": "LAB-2",
+      "origin": "R01-D1-S001",
+      "destination": "RF-01",
+      "cargo": "IND01",
+      "units": 1,
+      "aboard": 0,
+      "service": "Standard",
+      "earliest": 0,
+      "deadline": 6600,
+      "pickupFeesCents": 3170,
+      "rewardCents": 29794,
+      "returning": false,
+      "dedicated": false
+    },
+    {
+      "contractId": "LAB-3",
+      "origin": "TEST-PLANT",
+      "destination": "RF-01",
+      "cargo": "IND02",
+      "units": 1,
+      "aboard": 0,
+      "service": "Standard",
+      "earliest": 0,
+      "deadline": 7200,
+      "pickupFeesCents": 3200,
+      "rewardCents": 29824,
+      "returning": false,
+      "dedicated": false
+    }
+  ],
+  "start": "RF-01",
+  "now": 0,
+  "services": [
+    {
+      "node": "RF-01",
+      "available": true,
+      "seconds": 66,
+      "feeCents": 1500,
+      "included": true
+    },
+    {
+      "node": "R01-D1-S001",
+      "available": true,
+      "seconds": 66,
+      "feeCents": 500,
+      "included": true
+    },
+    {
+      "node": "TEST-PLANT",
+      "available": true,
+      "seconds": 66,
+      "feeCents": 500,
+      "included": true
+    }
+  ],
+  "events": [],
+  "ledgerRefs": []
+}

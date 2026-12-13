@@ -1,0 +1,326 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "star.rd/1"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "now": {
+      "type": "number",
+      "minimum": 0
+    },
+    "start": {
+      "type": "string",
+      "minLength": 1
+    },
+    "network": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "enum": [
+                  "Distribution",
+                  "Extraction",
+                  "Processing"
+                ]
+              },
+              "region": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "latitude": {
+                "type": "number"
+              },
+              "longitude": {
+                "type": "number"
+              },
+              "landingBerths": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "storagePerCargo": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "inventory": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "region",
+              "latitude",
+              "longitude",
+              "landingBerths",
+              "storagePerCargo",
+              "inventory"
+            ]
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string",
+                "minLength": 1
+              },
+              "destination": {
+                "type": "string",
+                "minLength": 1
+              },
+              "physicalKm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "travelSeconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "handlingSeconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "operatingCostCents": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "manualKm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "quantumEligible": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "origin",
+              "destination",
+              "physicalKm",
+              "travelSeconds",
+              "handlingSeconds",
+              "operatingCostCents",
+              "manualKm",
+              "quantumEligible"
+            ]
+          }
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "nodes",
+        "edges"
+      ]
+    },
+    "vehicle": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "massKg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "volumeM3": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "massKg",
+        "volumeM3"
+      ]
+    },
+    "contracts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "contractId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cargo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "origin": {
+            "type": "string",
+            "minLength": 1
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aboard": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "earliest": {
+            "type": "number",
+            "minimum": 0
+          },
+          "deadline": {
+            "type": "number",
+            "minimum": 0
+          },
+          "service": {
+            "type": "string",
+            "minLength": 1
+          },
+          "returning": {
+            "type": "boolean"
+          },
+          "dedicated": {
+            "type": "boolean"
+          },
+          "rewardCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pickupFeesCents": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "contractId",
+          "cargo",
+          "units",
+          "origin",
+          "destination",
+          "aboard",
+          "earliest",
+          "deadline",
+          "service",
+          "returning",
+          "dedicated",
+          "rewardCents",
+          "pickupFeesCents"
+        ]
+      }
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "node": {
+            "type": "string",
+            "minLength": 1
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "feeCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "included": {
+            "const": true
+          }
+        },
+        "required": [
+          "node",
+          "seconds",
+          "available",
+          "feeCents",
+          "included"
+        ]
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "time": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "time"
+        ]
+      }
+    },
+    "ledgerRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contractId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "contractId"
+        ]
+      }
+    }
+  },
+  "required": [
+    "format",
+    "synthetic",
+    "seed",
+    "now",
+    "start",
+    "network",
+    "vehicle",
+    "contracts",
+    "services",
+    "events",
+    "ledgerRefs"
+  ]
+}

@@ -1,0 +1,1691 @@
+{
+  "synthetic": true,
+  "initialSeconds": 1092,
+  "plan": {
+    "algorithm": "Greedy",
+    "code": "OK",
+    "score": 27260,
+    "km": 928,
+    "seconds": 1620,
+    "emptyRate": 0,
+    "utilization": 0.1877873563218391,
+    "netCents": 84485,
+    "rewardCents": 123315,
+    "costCents": 38830,
+    "transportCents": 25640,
+    "pickupFeesCents": 13190,
+    "perHourCents": 187744.44444444444,
+    "atRisk": 0,
+    "runtimeMs": 0.164566,
+    "stops": [
+      {
+        "contractId": "LAB-1",
+        "node": "RF-01",
+        "point": "RF-01/PICKUP/01",
+        "kind": "pickup",
+        "units": 2,
+        "arrival": 0,
+        "departure": 66,
+        "kgAfter": 40,
+        "m3After": 0.1,
+        "slack": 0,
+        "legKm": 0
+      },
+      {
+        "contractId": "SP-0001",
+        "node": "RF-01",
+        "point": "RF-01/PICKUP/01",
+        "kind": "pickup",
+        "units": 2,
+        "arrival": 66,
+        "departure": 132,
+        "kgAfter": 100,
+        "m3After": 0.34,
+        "slack": 0,
+        "legKm": 0
+      },
+      {
+        "contractId": "SP-0001",
+        "node": "R01-D1-S001",
+        "point": "R01-D1-S001/DELIVERY/01",
+        "kind": "deliver",
+        "units": 2,
+        "arrival": 486,
+        "departure": 552,
+        "kgAfter": 40,
+        "m3After": 0.1,
+        "slack": 4848,
+        "legKm": 447
+      },
+      {
+        "contractId": "LAB-2",
+        "node": "R01-D1-S001",
+        "point": "R01-D1-S001/PICKUP/01",
+        "kind": "pickup",
+        "units": 1,
+        "arrival": 552,
+        "departure": 618,
+        "kgAfter": 140,
+        "m3After": 0.205,
+        "slack": 0,
+        "legKm": 0
+      },
+      {
+        "contractId": "LAB-3",
+        "node": "TEST-PLANT",
+        "point": "TEST-PLANT/PICKUP/01",
+        "kind": "pickup",
+        "units": 1,
+        "arrival": 982,
+        "departure": 1048,
+        "kgAfter": 240,
+        "m3After": 0.31,
+        "slack": 0,
+        "legKm": 170
+      },
+      {
+        "contractId": "LAB-1",
+        "node": "TEST-PLANT",
+        "point": "TEST-PLANT/DELIVERY/01",
+        "kind": "deliver",
+        "units": 2,
+        "arrival": 1048,
+        "departure": 1114,
+        "kgAfter": 200,
+        "m3After": 0.21,
+        "slack": 4886,
+        "legKm": 0
+      },
+      {
+        "contractId": "LAB-3",
+        "node": "RF-01",
+        "point": "RF-01/DELIVERY/01",
+        "kind": "deliver",
+        "units": 1,
+        "arrival": 1488,
+        "departure": 1554,
+        "kgAfter": 100,
+        "m3After": 0.105,
+        "slack": 5646,
+        "legKm": 311
+      },
+      {
+        "contractId": "LAB-2",
+        "node": "RF-01",
+        "point": "RF-01/DELIVERY/01",
+        "kind": "deliver",
+        "units": 1,
+        "arrival": 1554,
+        "departure": 1620,
+        "kgAfter": 0,
+        "m3After": 0,
+        "slack": 4980,
+        "legKm": 0
+      }
+    ],
+    "stageMs": 0.164566,
+    "pareto": true
+  },
+  "results": [
+    {
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 27260,
+      "km": 928,
+      "seconds": 1620,
+      "emptyRate": 0,
+      "utilization": 0.1877873563218391,
+      "netCents": 84485,
+      "rewardCents": 123315,
+      "costCents": 38830,
+      "transportCents": 25640,
+      "pickupFeesCents": 13190,
+      "perHourCents": 187744.44444444444,
+      "atRisk": 0,
+      "runtimeMs": 0.164566,
+      "stops": [
+        {
+          "contractId": "LAB-1",
+          "node": "RF-01",
+          "point": "RF-01/PICKUP/01",
+          "kind": "pickup",
+          "units": 2,
+          "arrival": 0,
+          "departure": 66,
+          "kgAfter": 40,
+          "m3After": 0.1,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "SP-0001",
+          "node": "RF-01",
+          "point": "RF-01/PICKUP/01",
+          "kind": "pickup",
+          "units": 2,
+          "arrival": 66,
+          "departure": 132,
+          "kgAfter": 100,
+          "m3After": 0.34,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "SP-0001",
+          "node": "R01-D1-S001",
+          "point": "R01-D1-S001/DELIVERY/01",
+          "kind": "deliver",
+          "units": 2,
+          "arrival": 486,
+          "departure": 552,
+          "kgAfter": 40,
+          "m3After": 0.1,
+          "slack": 4848,
+          "legKm": 447
+        },
+        {
+          "contractId": "LAB-2",
+          "node": "R01-D1-S001",
+          "point": "R01-D1-S001/PICKUP/01",
+          "kind": "pickup",
+          "units": 1,
+          "arrival": 552,
+          "departure": 618,
+          "kgAfter": 140,
+          "m3After": 0.205,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-3",
+          "node": "TEST-PLANT",
+          "point": "TEST-PLANT/PICKUP/01",
+          "kind": "pickup",
+          "units": 1,
+          "arrival": 982,
+          "departure": 1048,
+          "kgAfter": 240,
+          "m3After": 0.31,
+          "slack": 0,
+          "legKm": 170
+        },
+        {
+          "contractId": "LAB-1",
+          "node": "TEST-PLANT",
+          "point": "TEST-PLANT/DELIVERY/01",
+          "kind": "deliver",
+          "units": 2,
+          "arrival": 1048,
+          "departure": 1114,
+          "kgAfter": 200,
+          "m3After": 0.21,
+          "slack": 4886,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-3",
+          "node": "RF-01",
+          "point": "RF-01/DELIVERY/01",
+          "kind": "deliver",
+          "units": 1,
+          "arrival": 1488,
+          "departure": 1554,
+          "kgAfter": 100,
+          "m3After": 0.105,
+          "slack": 5646,
+          "legKm": 311
+        },
+        {
+          "contractId": "LAB-2",
+          "node": "RF-01",
+          "point": "RF-01/DELIVERY/01",
+          "kind": "deliver",
+          "units": 1,
+          "arrival": 1554,
+          "departure": 1620,
+          "kgAfter": 0,
+          "m3After": 0,
+          "slack": 4980,
+          "legKm": 0
+        }
+      ],
+      "stageMs": 0.164566,
+      "pareto": true
+    },
+    {
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 36094,
+      "km": 1239,
+      "seconds": 1974,
+      "emptyRate": 0,
+      "utilization": 0.19889157923056228,
+      "netCents": 76005,
+      "rewardCents": 123315,
+      "costCents": 47310,
+      "transportCents": 34120,
+      "pickupFeesCents": 13190,
+      "perHourCents": 138610.94224924012,
+      "atRisk": 0,
+      "runtimeMs": 0.058949,
+      "stops": [
+        {
+          "contractId": "LAB-1",
+          "node": "RF-01",
+          "point": "RF-01/PICKUP/01",
+          "kind": "pickup",
+          "units": 2,
+          "arrival": 0,
+          "departure": 66,
+          "kgAfter": 40,
+          "m3After": 0.1,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "SP-0001",
+          "node": "RF-01",
+          "point": "RF-01/PICKUP/01",
+          "kind": "pickup",
+          "units": 2,
+          "arrival": 66,
+          "departure": 132,
+          "kgAfter": 100,
+          "m3After": 0.34,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-3",
+          "node": "TEST-PLANT",
+          "point": "TEST-PLANT/PICKUP/01",
+          "kind": "pickup",
+          "units": 1,
+          "arrival": 486,
+          "departure": 552,
+          "kgAfter": 200,
+          "m3After": 0.445,
+          "slack": 0,
+          "legKm": 311
+        },
+        {
+          "contractId": "LAB-2",
+          "node": "R01-D1-S001",
+          "point": "R01-D1-S001/PICKUP/01",
+          "kind": "pickup",
+          "units": 1,
+          "arrival": 926,
+          "departure": 992,
+          "kgAfter": 300,
+          "m3After": 0.55,
+          "slack": 0,
+          "legKm": 170
+        },
+        {
+          "contractId": "SP-0001",
+          "node": "R01-D1-S001",
+          "point": "R01-D1-S001/DELIVERY/01",
+          "kind": "deliver",
+          "units": 2,
+          "arrival": 992,
+          "departure": 1058,
+          "kgAfter": 240,
+          "m3After": 0.31,
+          "slack": 4342,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-3",
+          "node": "RF-01",
+          "point": "RF-01/DELIVERY/01",
+          "kind": "deliver",
+          "units": 1,
+          "arrival": 1422,
+          "departure": 1488,
+          "kgAfter": 140,
+          "m3After": 0.205,
+          "slack": 5712,
+          "legKm": 447
+        },
+        {
+          "contractId": "LAB-2",
+          "node": "RF-01",
+          "point": "RF-01/DELIVERY/01",
+          "kind": "deliver",
+          "units": 1,
+          "arrival": 1488,
+          "departure": 1554,
+          "kgAfter": 40,
+          "m3After": 0.1,
+          "slack": 5046,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-1",
+          "node": "TEST-PLANT",
+          "point": "TEST-PLANT/DELIVERY/01",
+          "kind": "deliver",
+          "units": 2,
+          "arrival": 1908,
+          "departure": 1974,
+          "kgAfter": 0,
+          "m3After": 0,
+          "slack": 4026,
+          "legKm": 311
+        }
+      ],
+      "stageMs": 0.058949,
+      "pareto": false
+    },
+    {
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 27260,
+      "km": 928,
+      "seconds": 1620,
+      "emptyRate": 0,
+      "utilization": 0.1877873563218391,
+      "netCents": 84485,
+      "rewardCents": 123315,
+      "costCents": 38830,
+      "transportCents": 25640,
+      "pickupFeesCents": 13190,
+      "perHourCents": 187744.44444444444,
+      "atRisk": 0,
+      "runtimeMs": 0.908752,
+      "stops": [
+        {
+          "contractId": "LAB-1",
+          "node": "RF-01",
+          "point": "RF-01/PICKUP/01",
+          "kind": "pickup",
+          "units": 2,
+          "arrival": 0,
+          "departure": 66,
+          "kgAfter": 40,
+          "m3After": 0.1,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "SP-0001",
+          "node": "RF-01",
+          "point": "RF-01/PICKUP/01",
+          "kind": "pickup",
+          "units": 2,
+          "arrival": 66,
+          "departure": 132,
+          "kgAfter": 100,
+          "m3After": 0.34,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "SP-0001",
+          "node": "R01-D1-S001",
+          "point": "R01-D1-S001/DELIVERY/01",
+          "kind": "deliver",
+          "units": 2,
+          "arrival": 486,
+          "departure": 552,
+          "kgAfter": 40,
+          "m3After": 0.1,
+          "slack": 4848,
+          "legKm": 447
+        },
+        {
+          "contractId": "LAB-2",
+          "node": "R01-D1-S001",
+          "point": "R01-D1-S001/PICKUP/01",
+          "kind": "pickup",
+          "units": 1,
+          "arrival": 552,
+          "departure": 618,
+          "kgAfter": 140,
+          "m3After": 0.205,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-3",
+          "node": "TEST-PLANT",
+          "point": "TEST-PLANT/PICKUP/01",
+          "kind": "pickup",
+          "units": 1,
+          "arrival": 982,
+          "departure": 1048,
+          "kgAfter": 240,
+          "m3After": 0.31,
+          "slack": 0,
+          "legKm": 170
+        },
+        {
+          "contractId": "LAB-1",
+          "node": "TEST-PLANT",
+          "point": "TEST-PLANT/DELIVERY/01",
+          "kind": "deliver",
+          "units": 2,
+          "arrival": 1048,
+          "departure": 1114,
+          "kgAfter": 200,
+          "m3After": 0.21,
+          "slack": 4886,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-3",
+          "node": "RF-01",
+          "point": "RF-01/DELIVERY/01",
+          "kind": "deliver",
+          "units": 1,
+          "arrival": 1488,
+          "departure": 1554,
+          "kgAfter": 100,
+          "m3After": 0.105,
+          "slack": 5646,
+          "legKm": 311
+        },
+        {
+          "contractId": "LAB-2",
+          "node": "RF-01",
+          "point": "RF-01/DELIVERY/01",
+          "kind": "deliver",
+          "units": 1,
+          "arrival": 1554,
+          "departure": 1620,
+          "kgAfter": 0,
+          "m3After": 0,
+          "slack": 4980,
+          "legKm": 0
+        }
+      ],
+      "stageMs": 0.685237,
+      "pareto": true
+    },
+    {
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 27260,
+      "km": 928,
+      "seconds": 1620,
+      "emptyRate": 0,
+      "utilization": 0.1877873563218391,
+      "netCents": 84485,
+      "rewardCents": 123315,
+      "costCents": 38830,
+      "transportCents": 25640,
+      "pickupFeesCents": 13190,
+      "perHourCents": 187744.44444444444,
+      "atRisk": 0,
+      "runtimeMs": 1.608781,
+      "stops": [
+        {
+          "contractId": "LAB-1",
+          "node": "RF-01",
+          "point": "RF-01/PICKUP/01",
+          "kind": "pickup",
+          "units": 2,
+          "arrival": 0,
+          "departure": 66,
+          "kgAfter": 40,
+          "m3After": 0.1,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "SP-0001",
+          "node": "RF-01",
+          "point": "RF-01/PICKUP/01",
+          "kind": "pickup",
+          "units": 2,
+          "arrival": 66,
+          "departure": 132,
+          "kgAfter": 100,
+          "m3After": 0.34,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "SP-0001",
+          "node": "R01-D1-S001",
+          "point": "R01-D1-S001/DELIVERY/01",
+          "kind": "deliver",
+          "units": 2,
+          "arrival": 486,
+          "departure": 552,
+          "kgAfter": 40,
+          "m3After": 0.1,
+          "slack": 4848,
+          "legKm": 447
+        },
+        {
+          "contractId": "LAB-2",
+          "node": "R01-D1-S001",
+          "point": "R01-D1-S001/PICKUP/01",
+          "kind": "pickup",
+          "units": 1,
+          "arrival": 552,
+          "departure": 618,
+          "kgAfter": 140,
+          "m3After": 0.205,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-3",
+          "node": "TEST-PLANT",
+          "point": "TEST-PLANT/PICKUP/01",
+          "kind": "pickup",
+          "units": 1,
+          "arrival": 982,
+          "departure": 1048,
+          "kgAfter": 240,
+          "m3After": 0.31,
+          "slack": 0,
+          "legKm": 170
+        },
+        {
+          "contractId": "LAB-1",
+          "node": "TEST-PLANT",
+          "point": "TEST-PLANT/DELIVERY/01",
+          "kind": "deliver",
+          "units": 2,
+          "arrival": 1048,
+          "departure": 1114,
+          "kgAfter": 200,
+          "m3After": 0.21,
+          "slack": 4886,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-3",
+          "node": "RF-01",
+          "point": "RF-01/DELIVERY/01",
+          "kind": "deliver",
+          "units": 1,
+          "arrival": 1488,
+          "departure": 1554,
+          "kgAfter": 100,
+          "m3After": 0.105,
+          "slack": 5646,
+          "legKm": 311
+        },
+        {
+          "contractId": "LAB-2",
+          "node": "RF-01",
+          "point": "RF-01/DELIVERY/01",
+          "kind": "deliver",
+          "units": 1,
+          "arrival": 1554,
+          "departure": 1620,
+          "kgAfter": 0,
+          "m3After": 0,
+          "slack": 4980,
+          "legKm": 0
+        }
+      ],
+      "stageMs": 0.700029,
+      "pareto": true
+    },
+    {
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 27260,
+      "km": 928,
+      "seconds": 1620,
+      "emptyRate": 0,
+      "utilization": 0.1877873563218391,
+      "netCents": 84485,
+      "rewardCents": 123315,
+      "costCents": 38830,
+      "transportCents": 25640,
+      "pickupFeesCents": 13190,
+      "perHourCents": 187744.44444444444,
+      "atRisk": 0,
+      "runtimeMs": 0.255823,
+      "stops": [
+        {
+          "contractId": "LAB-1",
+          "node": "RF-01",
+          "point": "RF-01/PICKUP/01",
+          "kind": "pickup",
+          "units": 2,
+          "arrival": 0,
+          "departure": 66,
+          "kgAfter": 40,
+          "m3After": 0.1,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "SP-0001",
+          "node": "RF-01",
+          "point": "RF-01/PICKUP/01",
+          "kind": "pickup",
+          "units": 2,
+          "arrival": 66,
+          "departure": 132,
+          "kgAfter": 100,
+          "m3After": 0.34,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "SP-0001",
+          "node": "R01-D1-S001",
+          "point": "R01-D1-S001/DELIVERY/01",
+          "kind": "deliver",
+          "units": 2,
+          "arrival": 486,
+          "departure": 552,
+          "kgAfter": 40,
+          "m3After": 0.1,
+          "slack": 4848,
+          "legKm": 447
+        },
+        {
+          "contractId": "LAB-2",
+          "node": "R01-D1-S001",
+          "point": "R01-D1-S001/PICKUP/01",
+          "kind": "pickup",
+          "units": 1,
+          "arrival": 552,
+          "departure": 618,
+          "kgAfter": 140,
+          "m3After": 0.205,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-3",
+          "node": "TEST-PLANT",
+          "point": "TEST-PLANT/PICKUP/01",
+          "kind": "pickup",
+          "units": 1,
+          "arrival": 982,
+          "departure": 1048,
+          "kgAfter": 240,
+          "m3After": 0.31,
+          "slack": 0,
+          "legKm": 170
+        },
+        {
+          "contractId": "LAB-1",
+          "node": "TEST-PLANT",
+          "point": "TEST-PLANT/DELIVERY/01",
+          "kind": "deliver",
+          "units": 2,
+          "arrival": 1048,
+          "departure": 1114,
+          "kgAfter": 200,
+          "m3After": 0.21,
+          "slack": 4886,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-3",
+          "node": "RF-01",
+          "point": "RF-01/DELIVERY/01",
+          "kind": "deliver",
+          "units": 1,
+          "arrival": 1488,
+          "departure": 1554,
+          "kgAfter": 100,
+          "m3After": 0.105,
+          "slack": 5646,
+          "legKm": 311
+        },
+        {
+          "contractId": "LAB-2",
+          "node": "RF-01",
+          "point": "RF-01/DELIVERY/01",
+          "kind": "deliver",
+          "units": 1,
+          "arrival": 1554,
+          "departure": 1620,
+          "kgAfter": 0,
+          "m3After": 0,
+          "slack": 4980,
+          "legKm": 0
+        }
+      ],
+      "stageMs": 0.032308,
+      "pareto": true
+    },
+    {
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 27260,
+      "km": 928,
+      "seconds": 1620,
+      "emptyRate": 0,
+      "utilization": 0.1877873563218391,
+      "netCents": 84485,
+      "rewardCents": 123315,
+      "costCents": 38830,
+      "transportCents": 25640,
+      "pickupFeesCents": 13190,
+      "perHourCents": 187744.44444444444,
+      "atRisk": 0,
+      "runtimeMs": 10.292049,
+      "stops": [
+        {
+          "contractId": "SP-0001",
+          "node": "RF-01",
+          "point": "RF-01/PICKUP/01",
+          "kind": "pickup",
+          "units": 2,
+          "arrival": 0,
+          "departure": 66,
+          "kgAfter": 60,
+          "m3After": 0.24,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-1",
+          "node": "RF-01",
+          "point": "RF-01/PICKUP/01",
+          "kind": "pickup",
+          "units": 2,
+          "arrival": 66,
+          "departure": 132,
+          "kgAfter": 100,
+          "m3After": 0.34,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "SP-0001",
+          "node": "R01-D1-S001",
+          "point": "R01-D1-S001/DELIVERY/01",
+          "kind": "deliver",
+          "units": 2,
+          "arrival": 486,
+          "departure": 552,
+          "kgAfter": 40,
+          "m3After": 0.1,
+          "slack": 4848,
+          "legKm": 447
+        },
+        {
+          "contractId": "LAB-2",
+          "node": "R01-D1-S001",
+          "point": "R01-D1-S001/PICKUP/01",
+          "kind": "pickup",
+          "units": 1,
+          "arrival": 552,
+          "departure": 618,
+          "kgAfter": 140,
+          "m3After": 0.205,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-1",
+          "node": "TEST-PLANT",
+          "point": "TEST-PLANT/DELIVERY/01",
+          "kind": "deliver",
+          "units": 2,
+          "arrival": 982,
+          "departure": 1048,
+          "kgAfter": 100,
+          "m3After": 0.105,
+          "slack": 4952,
+          "legKm": 170
+        },
+        {
+          "contractId": "LAB-3",
+          "node": "TEST-PLANT",
+          "point": "TEST-PLANT/PICKUP/01",
+          "kind": "pickup",
+          "units": 1,
+          "arrival": 1048,
+          "departure": 1114,
+          "kgAfter": 200,
+          "m3After": 0.21,
+          "slack": 0,
+          "legKm": 0
+        },
+        {
+          "contractId": "LAB-2",
+          "node": "RF-01",
+          "point": "RF-01/DELIVERY/01",
+          "kind": "deliver",
+          "units": 1,
+          "arrival": 1488,
+          "departure": 1554,
+          "kgAfter": 100,
+          "m3After": 0.105,
+          "slack": 5046,
+          "legKm": 311
+        },
+        {
+          "contractId": "LAB-3",
+          "node": "RF-01",
+          "point": "RF-01/DELIVERY/01",
+          "kind": "deliver",
+          "units": 1,
+          "arrival": 1554,
+          "departure": 1620,
+          "kgAfter": 0,
+          "m3After": 0,
+          "slack": 5580,
+          "legKm": 0
+        }
+      ],
+      "stageMs": 10.292049,
+      "pareto": true
+    }
+  ],
+  "demand": [
+    {
+      "node": "R01-D1-S001",
+      "cargo": "FOD01",
+      "need": 6
+    },
+    {
+      "node": "R01-D1-S001",
+      "cargo": "FOD02",
+      "need": 7
+    },
+    {
+      "node": "R01-D1-S001",
+      "cargo": "MEC01",
+      "need": 8
+    },
+    {
+      "node": "R01-D1-S001",
+      "cargo": "MEC02",
+      "need": 6
+    },
+    {
+      "node": "R01-D1-S001",
+      "cargo": "MED01",
+      "need": 4
+    },
+    {
+      "node": "R01-D1-S001",
+      "cargo": "ENE01",
+      "need": 4
+    },
+    {
+      "node": "R01-D1-S001",
+      "cargo": "ENE02",
+      "need": 4
+    },
+    {
+      "node": "RF-01",
+      "cargo": "IND01",
+      "need": 18
+    },
+    {
+      "node": "RF-01",
+      "cargo": "IND02",
+      "need": 4
+    },
+    {
+      "node": "RF-01",
+      "cargo": "IND03",
+      "need": 12
+    },
+    {
+      "node": "RF-01",
+      "cargo": "MEC01",
+      "need": 12
+    },
+    {
+      "node": "RF-01",
+      "cargo": "SCI01",
+      "need": 8
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "FOD01",
+      "need": 6
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "FOD02",
+      "need": 6
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "IND01",
+      "need": 14
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "MEC02",
+      "need": 6
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "MEC03",
+      "need": 5
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "ENE01",
+      "need": 6
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "ENE02",
+      "need": 5
+    }
+  ],
+  "facility": {
+    "services": [
+      {
+        "node": "RF-01",
+        "available": true,
+        "seconds": 66,
+        "feeCents": 1500,
+        "included": true
+      },
+      {
+        "node": "R01-D1-S001",
+        "available": true,
+        "seconds": 66,
+        "feeCents": 500,
+        "included": true
+      },
+      {
+        "node": "TEST-PLANT",
+        "available": true,
+        "seconds": 66,
+        "feeCents": 500,
+        "included": true
+      }
+    ],
+    "receipts": [
+      {
+        "key": "step0",
+        "code": "Scheduled",
+        "posted": false,
+        "simulation": true,
+        "profile": "Distribution",
+        "contractId": "LAB-1",
+        "kind": "pickup",
+        "evidence": "fixture/step0",
+        "node": "RF-01",
+        "cargo": "FOD01",
+        "units": 2,
+        "bay": 0,
+        "start": 0,
+        "end": 66,
+        "until": 66,
+        "wait": 0,
+        "documentId": "SIM/step0",
+        "feeIncludedCents": 1500,
+        "additionalCents": 0,
+        "quotedPickupCents": 3280,
+        "handlingCents": 3200
+      },
+      {
+        "key": "step1",
+        "code": "Scheduled",
+        "posted": false,
+        "simulation": true,
+        "profile": "Distribution",
+        "contractId": "SP-0001",
+        "kind": "pickup",
+        "evidence": "fixture/step1",
+        "node": "RF-01",
+        "cargo": "MEC02",
+        "units": 2,
+        "bay": 0,
+        "start": 66,
+        "end": 132,
+        "until": 132,
+        "wait": 0,
+        "documentId": "SIM/step1",
+        "feeIncludedCents": 1500,
+        "additionalCents": 0,
+        "quotedPickupCents": 3540,
+        "handlingCents": 3200
+      },
+      {
+        "key": "step2",
+        "code": "Scheduled",
+        "posted": false,
+        "simulation": true,
+        "profile": "Extraction",
+        "contractId": "SP-0001",
+        "kind": "deliver",
+        "evidence": "fixture/step2",
+        "node": "R01-D1-S001",
+        "cargo": "MEC02",
+        "units": 2,
+        "bay": 0,
+        "start": 486,
+        "end": 552,
+        "until": 552,
+        "wait": 0,
+        "documentId": "SIM/step2",
+        "feeIncludedCents": 500,
+        "additionalCents": 0,
+        "quotedPickupCents": 3540,
+        "handlingCents": 3200
+      },
+      {
+        "key": "step3",
+        "code": "Scheduled",
+        "posted": false,
+        "simulation": true,
+        "profile": "Extraction",
+        "contractId": "LAB-2",
+        "kind": "pickup",
+        "evidence": "fixture/step3",
+        "node": "R01-D1-S001",
+        "cargo": "IND01",
+        "units": 1,
+        "bay": 0,
+        "start": 552,
+        "end": 618,
+        "until": 618,
+        "wait": 0,
+        "documentId": "SIM/step3",
+        "feeIncludedCents": 500,
+        "additionalCents": 0,
+        "quotedPickupCents": 3170,
+        "handlingCents": 3000
+      },
+      {
+        "key": "step4",
+        "code": "Scheduled",
+        "posted": false,
+        "simulation": true,
+        "profile": "Processing",
+        "contractId": "LAB-3",
+        "kind": "pickup",
+        "evidence": "fixture/step4",
+        "node": "TEST-PLANT",
+        "cargo": "IND02",
+        "units": 1,
+        "bay": 0,
+        "start": 982,
+        "end": 1048,
+        "until": 1048,
+        "wait": 0,
+        "documentId": "SIM/step4",
+        "feeIncludedCents": 500,
+        "additionalCents": 0,
+        "quotedPickupCents": 3200,
+        "handlingCents": 3000
+      },
+      {
+        "key": "step5",
+        "code": "Scheduled",
+        "posted": false,
+        "simulation": true,
+        "profile": "Processing",
+        "contractId": "LAB-1",
+        "kind": "deliver",
+        "evidence": "fixture/step5",
+        "node": "TEST-PLANT",
+        "cargo": "FOD01",
+        "units": 2,
+        "bay": 0,
+        "start": 1048,
+        "end": 1114,
+        "until": 1114,
+        "wait": 0,
+        "documentId": "SIM/step5",
+        "feeIncludedCents": 500,
+        "additionalCents": 0,
+        "quotedPickupCents": 3280,
+        "handlingCents": 3200
+      },
+      {
+        "key": "step6",
+        "code": "Scheduled",
+        "posted": false,
+        "simulation": true,
+        "profile": "Distribution",
+        "contractId": "LAB-3",
+        "kind": "deliver",
+        "evidence": "fixture/step6",
+        "node": "RF-01",
+        "cargo": "IND02",
+        "units": 1,
+        "bay": 0,
+        "start": 1488,
+        "end": 1554,
+        "until": 1554,
+        "wait": 0,
+        "documentId": "SIM/step6",
+        "feeIncludedCents": 1500,
+        "additionalCents": 0,
+        "quotedPickupCents": 3200,
+        "handlingCents": 3000
+      },
+      {
+        "key": "step7",
+        "code": "Scheduled",
+        "posted": false,
+        "simulation": true,
+        "profile": "Distribution",
+        "contractId": "LAB-2",
+        "kind": "deliver",
+        "evidence": "fixture/step7",
+        "node": "RF-01",
+        "cargo": "IND01",
+        "units": 1,
+        "bay": 0,
+        "start": 1554,
+        "end": 1620,
+        "until": 1620,
+        "wait": 0,
+        "documentId": "SIM/step7",
+        "feeIncludedCents": 1500,
+        "additionalCents": 0,
+        "quotedPickupCents": 3170,
+        "handlingCents": 3000
+      }
+    ]
+  },
+  "impact": [
+    {
+      "node": "R01-D1-S001",
+      "cargo": "FOD01",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "node": "R01-D1-S001",
+      "cargo": "FOD02",
+      "before": 7,
+      "after": 7
+    },
+    {
+      "node": "R01-D1-S001",
+      "cargo": "MEC01",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "node": "R01-D1-S001",
+      "cargo": "MEC02",
+      "before": 6,
+      "after": 4
+    },
+    {
+      "node": "R01-D1-S001",
+      "cargo": "MED01",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "node": "R01-D1-S001",
+      "cargo": "ENE01",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "node": "R01-D1-S001",
+      "cargo": "ENE02",
+      "before": 4,
+      "after": 4
+    },
+    {
+      "node": "RF-01",
+      "cargo": "IND01",
+      "before": 18,
+      "after": 17
+    },
+    {
+      "node": "RF-01",
+      "cargo": "IND02",
+      "before": 4,
+      "after": 3
+    },
+    {
+      "node": "RF-01",
+      "cargo": "IND03",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "node": "RF-01",
+      "cargo": "MEC01",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "node": "RF-01",
+      "cargo": "SCI01",
+      "before": 8,
+      "after": 8
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "FOD01",
+      "before": 6,
+      "after": 4
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "FOD02",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "IND01",
+      "before": 14,
+      "after": 14
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "MEC02",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "MEC03",
+      "before": 5,
+      "after": 5
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "ENE01",
+      "before": 6,
+      "after": 6
+    },
+    {
+      "node": "TEST-PLANT",
+      "cargo": "ENE02",
+      "before": 5,
+      "after": 5
+    }
+  ],
+  "projected": {
+    "projectedNetCents": 84485,
+    "perHour": 187744.44444444444,
+    "impact": [
+      {
+        "node": "R01-D1-S001",
+        "cargo": "FOD01",
+        "before": 6,
+        "after": 6
+      },
+      {
+        "node": "R01-D1-S001",
+        "cargo": "FOD02",
+        "before": 7,
+        "after": 7
+      },
+      {
+        "node": "R01-D1-S001",
+        "cargo": "MEC01",
+        "before": 8,
+        "after": 8
+      },
+      {
+        "node": "R01-D1-S001",
+        "cargo": "MEC02",
+        "before": 6,
+        "after": 4
+      },
+      {
+        "node": "R01-D1-S001",
+        "cargo": "MED01",
+        "before": 4,
+        "after": 4
+      },
+      {
+        "node": "R01-D1-S001",
+        "cargo": "ENE01",
+        "before": 4,
+        "after": 4
+      },
+      {
+        "node": "R01-D1-S001",
+        "cargo": "ENE02",
+        "before": 4,
+        "after": 4
+      },
+      {
+        "node": "RF-01",
+        "cargo": "IND01",
+        "before": 18,
+        "after": 17
+      },
+      {
+        "node": "RF-01",
+        "cargo": "IND02",
+        "before": 4,
+        "after": 3
+      },
+      {
+        "node": "RF-01",
+        "cargo": "IND03",
+        "before": 12,
+        "after": 12
+      },
+      {
+        "node": "RF-01",
+        "cargo": "MEC01",
+        "before": 12,
+        "after": 12
+      },
+      {
+        "node": "RF-01",
+        "cargo": "SCI01",
+        "before": 8,
+        "after": 8
+      },
+      {
+        "node": "TEST-PLANT",
+        "cargo": "FOD01",
+        "before": 6,
+        "after": 4
+      },
+      {
+        "node": "TEST-PLANT",
+        "cargo": "FOD02",
+        "before": 6,
+        "after": 6
+      },
+      {
+        "node": "TEST-PLANT",
+        "cargo": "IND01",
+        "before": 14,
+        "after": 14
+      },
+      {
+        "node": "TEST-PLANT",
+        "cargo": "MEC02",
+        "before": 6,
+        "after": 6
+      },
+      {
+        "node": "TEST-PLANT",
+        "cargo": "MEC03",
+        "before": 5,
+        "after": 5
+      },
+      {
+        "node": "TEST-PLANT",
+        "cargo": "ENE01",
+        "before": 6,
+        "after": 6
+      },
+      {
+        "node": "TEST-PLANT",
+        "cargo": "ENE02",
+        "before": 5,
+        "after": 5
+      }
+    ],
+    "posted": false
+  },
+  "scenario": {
+    "format": "star.rd/1",
+    "synthetic": true,
+    "seed": 84127,
+    "network": {
+      "schemaVersion": 1,
+      "nodes": [
+        {
+          "id": "RF-01",
+          "type": "Distribution",
+          "region": 1,
+          "latitude": 0,
+          "longitude": 0,
+          "landingBerths": 1,
+          "storagePerCargo": 32,
+          "inventory": {
+            "MEC02": 16,
+            "FOD01": 16,
+            "FOD02": 12,
+            "ENE01": 10,
+            "ENE02": 8,
+            "MEC03": 8,
+            "MED01": 8,
+            "IND02": 8
+          }
+        },
+        {
+          "id": "R01-D1-S001",
+          "type": "Extraction",
+          "region": 1,
+          "latitude": 0,
+          "longitude": 2,
+          "landingBerths": 1,
+          "storagePerCargo": 32,
+          "inventory": {
+            "IND01": 6,
+            "SCI01": 2,
+            "MEC02": 2,
+            "ENE01": 2,
+            "FOD01": 2
+          }
+        },
+        {
+          "id": "TEST-PLANT",
+          "type": "Processing",
+          "region": 1,
+          "latitude": 0,
+          "longitude": 4,
+          "landingBerths": 1,
+          "storagePerCargo": 32,
+          "inventory": {
+            "IND02": 6,
+            "IND03": 4,
+            "MEC01": 4,
+            "IND01": 4,
+            "ENE01": 2
+          }
+        }
+      ],
+      "edges": [
+        {
+          "origin": "RF-01",
+          "destination": "R01-D1-S001",
+          "physicalKm": 447,
+          "travelSeconds": 354,
+          "manualKm": 14,
+          "quantumEligible": true,
+          "handlingSeconds": 0,
+          "operatingCostCents": 8480
+        },
+        {
+          "origin": "RF-01",
+          "destination": "TEST-PLANT",
+          "physicalKm": 311,
+          "travelSeconds": 354,
+          "manualKm": 14,
+          "quantumEligible": true,
+          "handlingSeconds": 0,
+          "operatingCostCents": 8480
+        },
+        {
+          "origin": "R01-D1-S001",
+          "destination": "RF-01",
+          "physicalKm": 447,
+          "travelSeconds": 364,
+          "manualKm": 14,
+          "quantumEligible": true,
+          "handlingSeconds": 0,
+          "operatingCostCents": 8547
+        },
+        {
+          "origin": "R01-D1-S001",
+          "destination": "TEST-PLANT",
+          "physicalKm": 170,
+          "travelSeconds": 364,
+          "manualKm": 14,
+          "quantumEligible": true,
+          "handlingSeconds": 0,
+          "operatingCostCents": 8547
+        },
+        {
+          "origin": "TEST-PLANT",
+          "destination": "RF-01",
+          "physicalKm": 311,
+          "travelSeconds": 374,
+          "manualKm": 14,
+          "quantumEligible": true,
+          "handlingSeconds": 0,
+          "operatingCostCents": 8613
+        },
+        {
+          "origin": "TEST-PLANT",
+          "destination": "R01-D1-S001",
+          "physicalKm": 170,
+          "travelSeconds": 374,
+          "manualKm": 14,
+          "quantumEligible": true,
+          "handlingSeconds": 0,
+          "operatingCostCents": 8613
+        }
+      ],
+      "calibrationSeconds": 6
+    },
+    "vehicle": {
+      "operatingCostCR": 0,
+      "id": "SurveyVessel",
+      "massKg": 750,
+      "volumeM3": 4,
+      "serviceRadiusKm": 3,
+      "temperatureCelsius": 20,
+      "equipment": [],
+      "licenses": []
+    },
+    "contracts": [
+      {
+        "contractId": "SP-0001",
+        "origin": "RF-01",
+        "destination": "R01-D1-S001",
+        "cargo": "MEC02",
+        "units": 2,
+        "aboard": 0,
+        "service": "Standard",
+        "earliest": 0,
+        "deadline": 5400,
+        "pickupFeesCents": 3540,
+        "rewardCents": 33793,
+        "returning": false,
+        "dedicated": false
+      },
+      {
+        "contractId": "LAB-1",
+        "origin": "RF-01",
+        "destination": "TEST-PLANT",
+        "cargo": "FOD01",
+        "units": 2,
+        "aboard": 0,
+        "service": "Standard",
+        "earliest": 0,
+        "deadline": 6000,
+        "pickupFeesCents": 3280,
+        "rewardCents": 29904,
+        "returning": false,
+        "dedicated": false
+      },
+      {
+        "contractId": "LAB-2",
+        "origin": "R01-D1-S001",
+        "destination": "RF-01",
+        "cargo": "IND01",
+        "units": 1,
+        "aboard": 0,
+        "service": "Standard",
+        "earliest": 0,
+        "deadline": 6600,
+        "pickupFeesCents": 3170,
+        "rewardCents": 29794,
+        "returning": false,
+        "dedicated": false
+      },
+      {
+        "contractId": "LAB-3",
+        "origin": "TEST-PLANT",
+        "destination": "RF-01",
+        "cargo": "IND02",
+        "units": 1,
+        "aboard": 0,
+        "service": "Standard",
+        "earliest": 0,
+        "deadline": 7200,
+        "pickupFeesCents": 3200,
+        "rewardCents": 29824,
+        "returning": false,
+        "dedicated": false
+      }
+    ],
+    "start": "RF-01",
+    "now": 0,
+    "services": [
+      {
+        "node": "RF-01",
+        "available": true,
+        "seconds": 66,
+        "feeCents": 1500,
+        "included": true
+      },
+      {
+        "node": "R01-D1-S001",
+        "available": true,
+        "seconds": 66,
+        "feeCents": 500,
+        "included": true
+      },
+      {
+        "node": "TEST-PLANT",
+        "available": true,
+        "seconds": 66,
+        "feeCents": 500,
+        "included": true
+      }
+    ],
+    "events": [],
+    "ledgerRefs": []
+  },
+  "events": [
+    {
+      "id": "SIM/step0",
+      "kind": "pickup",
+      "time": 66
+    },
+    {
+      "id": "SIM/step1",
+      "kind": "pickup",
+      "time": 132
+    },
+    {
+      "id": "SIM/step2",
+      "kind": "deliver",
+      "time": 552
+    },
+    {
+      "id": "SIM/step3",
+      "kind": "pickup",
+      "time": 618
+    },
+    {
+      "id": "SIM/step4",
+      "kind": "pickup",
+      "time": 1048
+    },
+    {
+      "id": "SIM/step5",
+      "kind": "deliver",
+      "time": 1114
+    },
+    {
+      "id": "SIM/step6",
+      "kind": "deliver",
+      "time": 1554
+    },
+    {
+      "id": "SIM/step7",
+      "kind": "deliver",
+      "time": 1620
+    }
+  ]
+}

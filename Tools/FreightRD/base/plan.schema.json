@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "algorithm": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "km": {
+      "type": "number",
+      "minimum": 0
+    },
+    "costCents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "netCents": {
+      "type": "integer"
+    },
+    "rewardCents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "emptyRate": {
+      "type": "number",
+      "minimum": 0
+    },
+    "utilization": {
+      "type": "number",
+      "minimum": 0
+    },
+    "runtimeMs": {
+      "type": "number",
+      "minimum": 0
+    },
+    "stops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "contractId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "node": {
+            "type": "string",
+            "minLength": 1
+          },
+          "point": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "pickup",
+              "deliver",
+              "return"
+            ]
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "arrival": {
+            "type": "number",
+            "minimum": 0
+          },
+          "departure": {
+            "type": "number",
+            "minimum": 0
+          },
+          "kgAfter": {
+            "type": "number",
+            "minimum": 0
+          },
+          "m3After": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "contractId",
+          "node",
+          "point",
+          "kind",
+          "units",
+          "arrival",
+          "departure",
+          "kgAfter",
+          "m3After"
+        ]
+      }
+    }
+  },
+  "required": [
+    "algorithm",
+    "seconds",
+    "km",
+    "costCents",
+    "netCents",
+    "rewardCents",
+    "emptyRate",
+    "utilization",
+    "runtimeMs",
+    "stops"
+  ]
+}

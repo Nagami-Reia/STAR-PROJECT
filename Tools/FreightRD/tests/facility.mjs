@@ -1,0 +1,24 @@
+import {fixture} from '../base/core.mjs';
+import {terminal,ticket,queue} from '../facility/lab.mjs';
+import assert from 'node:assert/strict';
+const d=fixture(),original=structuredClone(d),j=d.contracts[0],q=ticket(j,'pickup','one');
+const t=terminal(d);
+assert.equal(t.submit(q).handlingCents,3200);
+assert(t.submit(q).replay);assert.equal(t.submit({...q,units:1}).code,'KeyConflict');
+assert.equal(t.submit({...q,key:'two'}).code,'DuplicateEvidence');
+const b=t.submit(ticket(j,'pickup','three'));
+assert.equal(b.start,66);assert(t.cancel('three'));assert(!t.cancel('three'));
+assert.equal(t.submit(ticket(j,'pickup','four')).start,66);
+for(const [name,patch] of Object.entries({NotParked:{parked:false},WrongFacility:{node:j.destination},Unsupported:{node:'ORBIT'},NoHostEvidence:{approved:false}}))
+ assert.equal(t.submit({...q,key:name,...patch}).code,name);
+t.outage(j.origin);assert.equal(t.submit(ticket(j,'pickup','five')).code,'Unsupported');
+t.reopen(j.origin);assert.equal(t.submit(ticket(j,'pickup','six')).code,'Scheduled');
+assert.deepEqual(d,original);
+const full=fixture();full.network.nodes[0].inventory.MEC02=32;
+assert.equal(terminal(full).submit(ticket(j,'store','full')).code,'StorageFull');
+const missing=fixture();missing.contracts[0].cargo=Object.values((await import('../base/core.mjs')).cfg.cargo).find(c=>c.requiredEquipment.length).id;
+assert.equal(terminal(missing).submit(q).code,'Equipment');
+for(const k of d.contracts)assert.equal(terminal(d).submit(ticket(k,'deliver','t')).code,'Scheduled');
+const start=performance.now(),batch=queue(d,{count:1000});
+assert(batch.receipts.every((r,i)=>!r.posted&&r.start===66*i));
+console.log('Receipts, replay, bays, storage, outage, rejection OK. 1000 requests ms',performance.now()-start);

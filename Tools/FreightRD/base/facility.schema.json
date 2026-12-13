@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "node": {
+            "type": "string",
+            "minLength": 1
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "feeCents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "included": {
+            "const": true
+          }
+        },
+        "required": [
+          "node",
+          "seconds",
+          "available",
+          "feeCents",
+          "included"
+        ]
+      }
+    },
+    "receipts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "posted": {
+            "const": false
+          }
+        },
+        "required": [
+          "key",
+          "code",
+          "posted"
+        ]
+      }
+    }
+  },
+  "required": [
+    "services",
+    "receipts"
+  ]
+}

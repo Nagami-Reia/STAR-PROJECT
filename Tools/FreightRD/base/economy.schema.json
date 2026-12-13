@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "synthetic": {
+      "const": true
+    },
+    "days": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "shortage": {
+      "type": "number",
+      "minimum": 0
+    },
+    "runtimeMs": {
+      "type": "number",
+      "minimum": 0
+    },
+    "conserved": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "synthetic",
+    "days",
+    "shortage",
+    "runtimeMs",
+    "conserved"
+  ]
+}

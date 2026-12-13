@@ -1,0 +1,16 @@
+import {region,career,competition} from '../economy/lab.mjs';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const e=JSON.parse(readFileSync('economy/experiments.json'));
+assert.equal(e.industry.length,12);assert(e.industry.every(x=>x.conserved&&x.trace.at(-1).day===x.days));
+assert(e.players.every(x=>x.runs.length===10));
+const stable=({runtimeMs,...r})=>r;
+assert.deepEqual(stable(career({strategy:'Beginner'})),stable(e.players[0].runs[0]));
+assert.deepEqual(stable(region()),stable(e.industry[0]));
+assert.equal(competition(true,60).counts.Available,50);
+assert.equal(competition(false,60).counts.Available,100);
+assert.throws(()=>region({days:-1}));assert.throws(()=>career({scale:0}));
+console.log('12 industry horizons, 120 careers batches, replay, NPC, rejects OK');
+const cycles=JSON.parse(readFileSync('economy/cycles.json'));
+assert(cycles.cycles.length===5&&cycles.cycles.every(x=>x.costCents>0&&x.seconds>0));
+assert(cycles.methods.every(x=>x.zeroTimeGain===0));

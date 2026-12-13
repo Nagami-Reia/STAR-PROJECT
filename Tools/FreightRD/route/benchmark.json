@@ -1,0 +1,1109 @@
+{
+  "rows": [
+    {
+      "i": 0,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 28522,
+      "ms": 0.026771,
+      "gap": 0.20473072861668426
+    },
+    {
+      "i": 0,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 23675,
+      "ms": 0.010806,
+      "gap": 0
+    },
+    {
+      "i": 0,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 23675,
+      "ms": 0.40882700000000005,
+      "gap": 0
+    },
+    {
+      "i": 0,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 23675,
+      "ms": 0.916262,
+      "gap": 0
+    },
+    {
+      "i": 0,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 23675,
+      "ms": 0.043556,
+      "gap": 0
+    },
+    {
+      "i": 0,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 23675,
+      "ms": 0.014592,
+      "gap": 0
+    },
+    {
+      "i": 1,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 30161,
+      "ms": 0.057567,
+      "gap": 0.00550073343112415
+    },
+    {
+      "i": 1,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 29996,
+      "ms": 0.023095,
+      "gap": 0
+    },
+    {
+      "i": 1,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 29996,
+      "ms": 0.593134,
+      "gap": 0
+    },
+    {
+      "i": 1,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 29996,
+      "ms": 1.254691,
+      "gap": 0
+    },
+    {
+      "i": 1,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 29996,
+      "ms": 0.09723699999999999,
+      "gap": 0
+    },
+    {
+      "i": 1,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 29996,
+      "ms": 0.257178,
+      "gap": 0
+    },
+    {
+      "i": 2,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 32659,
+      "ms": 0.17931,
+      "gap": 0
+    },
+    {
+      "i": 2,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 32659,
+      "ms": 0.058929,
+      "gap": 0
+    },
+    {
+      "i": 2,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 32659,
+      "ms": 0.968098,
+      "gap": 0
+    },
+    {
+      "i": 2,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 32659,
+      "ms": 1.683395,
+      "gap": 0
+    },
+    {
+      "i": 2,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 32659,
+      "ms": 0.302276,
+      "gap": 0
+    },
+    {
+      "i": 2,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 32659,
+      "ms": 10.741009,
+      "gap": 0
+    },
+    {
+      "i": 3,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 24034,
+      "ms": 0.024537,
+      "gap": 0.2660801770004741
+    },
+    {
+      "i": 3,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 18983,
+      "ms": 0.010325,
+      "gap": 0
+    },
+    {
+      "i": 3,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 18983,
+      "ms": 0.381384,
+      "gap": 0
+    },
+    {
+      "i": 3,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 18983,
+      "ms": 0.895929,
+      "gap": 0
+    },
+    {
+      "i": 3,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 18983,
+      "ms": 0.053521,
+      "gap": 0
+    },
+    {
+      "i": 3,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 18983,
+      "ms": 0.014161,
+      "gap": 0
+    },
+    {
+      "i": 4,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 47687,
+      "ms": 0.039249,
+      "gap": 0.3483854549567381
+    },
+    {
+      "i": 4,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 48244,
+      "ms": 0.020681,
+      "gap": 0.36413504495843463
+    },
+    {
+      "i": 4,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 36194,
+      "ms": 0.57098,
+      "gap": 0.023412316914550698
+    },
+    {
+      "i": 4,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 35366,
+      "ms": 1.063893,
+      "gap": 0
+    },
+    {
+      "i": 4,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 36194,
+      "ms": 0.07617399999999999,
+      "gap": 0.023412316914550698
+    },
+    {
+      "i": 4,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 35366,
+      "ms": 0.060992,
+      "gap": 0
+    },
+    {
+      "i": 5,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 67324,
+      "ms": 0.094442,
+      "gap": 0.25279592102569826
+    },
+    {
+      "i": 5,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 53739,
+      "ms": 0.048874,
+      "gap": 0
+    },
+    {
+      "i": 5,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 53739,
+      "ms": 0.786645,
+      "gap": 0
+    },
+    {
+      "i": 5,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 53739,
+      "ms": 1.451967,
+      "gap": 0
+    },
+    {
+      "i": 5,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 53739,
+      "ms": 0.176557,
+      "gap": 0
+    },
+    {
+      "i": 5,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 53739,
+      "ms": 2.089197,
+      "gap": 0
+    },
+    {
+      "i": 6,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 19546,
+      "ms": 0.035703,
+      "gap": 0
+    },
+    {
+      "i": 6,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 19546,
+      "ms": 0.009865,
+      "gap": 0
+    },
+    {
+      "i": 6,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 19546,
+      "ms": 0.413993,
+      "gap": 0
+    },
+    {
+      "i": 6,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 19546,
+      "ms": 0.9237010000000001,
+      "gap": 0
+    },
+    {
+      "i": 6,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 19546,
+      "ms": 0.051557,
+      "gap": 0
+    },
+    {
+      "i": 6,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 19546,
+      "ms": 0.013611,
+      "gap": 0
+    },
+    {
+      "i": 7,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 38357,
+      "ms": 0.045909,
+      "gap": 0.1544967493378281
+    },
+    {
+      "i": 7,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 33224,
+      "ms": 0.025288,
+      "gap": 0
+    },
+    {
+      "i": 7,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 33224,
+      "ms": 0.634265,
+      "gap": 0
+    },
+    {
+      "i": 7,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 33224,
+      "ms": 1.323934,
+      "gap": 0
+    },
+    {
+      "i": 7,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 33224,
+      "ms": 0.087812,
+      "gap": 0
+    },
+    {
+      "i": 7,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 33224,
+      "ms": 0.274223,
+      "gap": 0
+    },
+    {
+      "i": 8,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 73098,
+      "ms": 0.06656,
+      "gap": 0.5654352714423386
+    },
+    {
+      "i": 8,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 57869,
+      "ms": 0.045959,
+      "gap": 0.23929756933290502
+    },
+    {
+      "i": 8,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 57869,
+      "ms": 1.326778,
+      "gap": 0.23929756933290502
+    },
+    {
+      "i": 8,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 46695,
+      "ms": 2.0998419999999998,
+      "gap": 0
+    },
+    {
+      "i": 8,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 57869,
+      "ms": 0.144527,
+      "gap": 0.23929756933290502
+    },
+    {
+      "i": 8,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 46695,
+      "ms": 0.321855,
+      "gap": 0
+    },
+    {
+      "i": 9,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 27058,
+      "ms": 0.024957,
+      "gap": 0.2527431825547479
+    },
+    {
+      "i": 9,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 21599,
+      "ms": 0.009524,
+      "gap": 0
+    },
+    {
+      "i": 9,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 21599,
+      "ms": 0.407452,
+      "gap": 0
+    },
+    {
+      "i": 9,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 21599,
+      "ms": 0.9330529999999999,
+      "gap": 0
+    },
+    {
+      "i": 9,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 21599,
+      "ms": 0.041160999999999996,
+      "gap": 0
+    },
+    {
+      "i": 9,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 21599,
+      "ms": 0.014222,
+      "gap": 0
+    },
+    {
+      "i": 10,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 39455,
+      "ms": 0.045218,
+      "gap": 0.08829370552214928
+    },
+    {
+      "i": 10,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 36254,
+      "ms": 0.025449,
+      "gap": 0
+    },
+    {
+      "i": 10,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 36254,
+      "ms": 0.648217,
+      "gap": 0
+    },
+    {
+      "i": 10,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 36254,
+      "ms": 1.277495,
+      "gap": 0
+    },
+    {
+      "i": 10,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 36254,
+      "ms": 0.086762,
+      "gap": 0
+    },
+    {
+      "i": 10,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 36254,
+      "ms": 0.266311,
+      "gap": 0
+    },
+    {
+      "i": 11,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 35953,
+      "ms": 0.080601,
+      "gap": 0.07656605581506767
+    },
+    {
+      "i": 11,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 33396,
+      "ms": 0.058548,
+      "gap": 0
+    },
+    {
+      "i": 11,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 33396,
+      "ms": 0.8459129999999999,
+      "gap": 0
+    },
+    {
+      "i": 11,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 33396,
+      "ms": 1.54778,
+      "gap": 0
+    },
+    {
+      "i": 11,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 33396,
+      "ms": 0.17100600000000002,
+      "gap": 0
+    },
+    {
+      "i": 11,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 33396,
+      "ms": 8.693324,
+      "gap": 0
+    },
+    {
+      "i": 12,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 22570,
+      "ms": 0.023645,
+      "gap": 0
+    },
+    {
+      "i": 12,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 22570,
+      "ms": 0.011047,
+      "gap": 0
+    },
+    {
+      "i": 12,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 22570,
+      "ms": 0.375535,
+      "gap": 0
+    },
+    {
+      "i": 12,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 22570,
+      "ms": 0.9127240000000001,
+      "gap": 0
+    },
+    {
+      "i": 12,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 22570,
+      "ms": 0.040871,
+      "gap": 0
+    },
+    {
+      "i": 12,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 22570,
+      "ms": 0.013881,
+      "gap": 0
+    },
+    {
+      "i": 13,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 40553,
+      "ms": 0.043105,
+      "gap": 0.2183932219685134
+    },
+    {
+      "i": 13,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 33284,
+      "ms": 0.022714,
+      "gap": 0
+    },
+    {
+      "i": 13,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 33284,
+      "ms": 0.6106499999999999,
+      "gap": 0
+    },
+    {
+      "i": 13,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 33284,
+      "ms": 1.129101,
+      "gap": 0
+    },
+    {
+      "i": 13,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 33284,
+      "ms": 0.081583,
+      "gap": 0
+    },
+    {
+      "i": 13,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 33284,
+      "ms": 0.18605,
+      "gap": 0
+    },
+    {
+      "i": 14,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 37055,
+      "ms": 0.080331,
+      "gap": 0.017267885576236753
+    },
+    {
+      "i": 14,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 36426,
+      "ms": 0.0997,
+      "gap": 0
+    },
+    {
+      "i": 14,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 36426,
+      "ms": 0.8796649999999999,
+      "gap": 0
+    },
+    {
+      "i": 14,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 36426,
+      "ms": 1.682204,
+      "gap": 0
+    },
+    {
+      "i": 14,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 36426,
+      "ms": 0.264177,
+      "gap": 0
+    },
+    {
+      "i": 14,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 36426,
+      "ms": 10.799206,
+      "gap": 0
+    },
+    {
+      "i": 15,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 18121,
+      "ms": 0.023967,
+      "gap": 0
+    },
+    {
+      "i": 15,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 18121,
+      "ms": 0.009194,
+      "gap": 0
+    },
+    {
+      "i": 15,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 18121,
+      "ms": 0.40464,
+      "gap": 0
+    },
+    {
+      "i": 15,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 18121,
+      "ms": 0.916671,
+      "gap": 0
+    },
+    {
+      "i": 15,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 18121,
+      "ms": 0.03897,
+      "gap": 0
+    },
+    {
+      "i": 15,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 18121,
+      "ms": 0.01379,
+      "gap": 0
+    },
+    {
+      "i": 16,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 48769,
+      "ms": 0.042033,
+      "gap": 0.47847571697083613
+    },
+    {
+      "i": 16,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 46612,
+      "ms": 0.021422,
+      "gap": 0.4130843388104044
+    },
+    {
+      "i": 16,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 46612,
+      "ms": 0.6036790000000001,
+      "gap": 0.4130843388104044
+    },
+    {
+      "i": 16,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 32986,
+      "ms": 1.118705,
+      "gap": 0
+    },
+    {
+      "i": 16,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 46612,
+      "ms": 0.07974,
+      "gap": 0.4130843388104044
+    },
+    {
+      "i": 16,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 32986,
+      "ms": 0.061944,
+      "gap": 0
+    },
+    {
+      "i": 17,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 57329,
+      "ms": 0.068733,
+      "gap": 0.15668946593224783
+    },
+    {
+      "i": 17,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 57220,
+      "ms": 0.049504,
+      "gap": 0.15449024473901904
+    },
+    {
+      "i": 17,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 49563,
+      "ms": 0.815948,
+      "gap": 0
+    },
+    {
+      "i": 17,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 49563,
+      "ms": 1.545878,
+      "gap": 0
+    },
+    {
+      "i": 17,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 49563,
+      "ms": 0.150555,
+      "gap": 0
+    },
+    {
+      "i": 17,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 49563,
+      "ms": 2.162918,
+      "gap": 0
+    },
+    {
+      "i": 18,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 25738,
+      "ms": 0.025909,
+      "gap": 0.008423774634643263
+    },
+    {
+      "i": 18,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 25523,
+      "ms": 0.010757,
+      "gap": 0
+    },
+    {
+      "i": 18,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 25523,
+      "ms": 0.420204,
+      "gap": 0
+    },
+    {
+      "i": 18,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 25523,
+      "ms": 0.992916,
+      "gap": 0
+    },
+    {
+      "i": 18,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 25523,
+      "ms": 0.042625,
+      "gap": 0
+    },
+    {
+      "i": 18,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 25523,
+      "ms": 0.015193,
+      "gap": 0
+    },
+    {
+      "i": 19,
+      "algorithm": "Greedy",
+      "code": "OK",
+      "score": 36862,
+      "ms": 0.047461,
+      "gap": 0.10550623800383876
+    },
+    {
+      "i": 19,
+      "algorithm": "Insertion",
+      "code": "OK",
+      "score": 33344,
+      "ms": 0.028162,
+      "gap": 0
+    },
+    {
+      "i": 19,
+      "algorithm": "Local",
+      "code": "OK",
+      "score": 33344,
+      "ms": 0.650519,
+      "gap": 0
+    },
+    {
+      "i": 19,
+      "algorithm": "ALNS",
+      "code": "OK",
+      "score": 33344,
+      "ms": 1.247788,
+      "gap": 0
+    },
+    {
+      "i": 19,
+      "algorithm": "Rolling",
+      "code": "OK",
+      "score": 33344,
+      "ms": 0.092318,
+      "gap": 0
+    },
+    {
+      "i": 19,
+      "algorithm": "Exact",
+      "code": "OK",
+      "score": 33344,
+      "ms": 0.298149,
+      "gap": 0
+    }
+  ],
+  "large": [
+    {
+      "count": 10,
+      "runs": [
+        {
+          "algorithm": "Greedy",
+          "runtimeMs": 1.589935,
+          "score": 36886,
+          "code": "OK"
+        },
+        {
+          "algorithm": "Insertion",
+          "runtimeMs": 1.491187,
+          "score": 36886,
+          "code": "OK"
+        },
+        {
+          "algorithm": "Local",
+          "runtimeMs": 8.075705000000001,
+          "score": 28052,
+          "code": "OK"
+        },
+        {
+          "algorithm": "ALNS",
+          "runtimeMs": 11.90956,
+          "score": 28052,
+          "code": "OK"
+        },
+        {
+          "algorithm": "Rolling",
+          "runtimeMs": 3.381214,
+          "score": 36886,
+          "code": "OK"
+        }
+      ]
+    },
+    {
+      "count": 30,
+      "runs": [
+        {
+          "algorithm": "Greedy",
+          "runtimeMs": 7.971987,
+          "score": 263038,
+          "code": "OK"
+        },
+        {
+          "algorithm": "Insertion",
+          "runtimeMs": 7.743213,
+          "score": 263038,
+          "code": "OK"
+        },
+        {
+          "algorithm": "Local",
+          "runtimeMs": 30.468282,
+          "score": 119722,
+          "code": "OK"
+        },
+        {
+          "algorithm": "ALNS",
+          "runtimeMs": 41.781782,
+          "score": 101901,
+          "code": "OK"
+        },
+        {
+          "algorithm": "Rolling",
+          "runtimeMs": 19.813803999999998,
+          "score": 208599,
+          "code": "OK"
+        }
+      ]
+    },
+    {
+      "count": 60,
+      "runs": [
+        {
+          "algorithm": "Greedy",
+          "runtimeMs": 16.855678,
+          "score": 419289,
+          "code": "OK"
+        },
+        {
+          "algorithm": "Insertion",
+          "runtimeMs": 16.231919,
+          "score": 419289,
+          "code": "OK"
+        },
+        {
+          "algorithm": "Local",
+          "runtimeMs": 64.753843,
+          "score": 417734,
+          "code": "OK"
+        },
+        {
+          "algorithm": "ALNS",
+          "runtimeMs": 93.27466100000001,
+          "score": 408900,
+          "code": "OK"
+        },
+        {
+          "algorithm": "Rolling",
+          "runtimeMs": 45.675097,
+          "score": 408900,
+          "code": "OK"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "Greedy": {
+      "valid": 20,
+      "meanGap": 0.15998921413945835,
+      "p50": 0.043105,
+      "p95": 0.094442
+    },
+    "Insertion": {
+      "valid": 20,
+      "meanGap": 0.05855035989203815,
+      "p50": 0.022714,
+      "p95": 0.058929
+    },
+    "Local": {
+      "valid": 20,
+      "meanGap": 0.033789711252893005,
+      "p50": 0.6036790000000001,
+      "p95": 0.968098
+    },
+    "ALNS": {
+      "valid": 20,
+      "meanGap": 0,
+      "p50": 1.129101,
+      "p95": 1.683395
+    },
+    "Rolling": {
+      "valid": 20,
+      "meanGap": 0.033789711252893005,
+      "p50": 0.081583,
+      "p95": 0.264177
+    },
+    "Exact": {
+      "valid": 20,
+      "meanGap": 0,
+      "p50": 0.18605,
+      "p95": 10.741009
+    }
+  }
+}

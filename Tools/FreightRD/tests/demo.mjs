@@ -1,0 +1,14 @@
+import {demo} from '../demo/lab.mjs';
+import {fixture} from '../base/core.mjs';
+import {routeStrategy} from '../economy/lab.mjs';
+import assert from 'node:assert/strict';
+import {writeFileSync} from 'node:fs';
+const d=fixture(),before=structuredClone(d),x=demo(d);
+assert.deepEqual(d,before);assert.equal(x.facility.receipts.length,8);
+assert.equal(x.impact.reduce((a,b)=>a+b.before-b.after,0),6);
+assert.equal(x.plan.seconds-x.initialSeconds,528);assert(!x.projected.posted);
+assert.throws(()=>demo(d,{outage:true}),/NoService/);
+assert.throws(()=>routeStrategy(d,{...x.plan,netCents:5}),/Reconcile/);
+const start=performance.now();for(let i=0;i<10;i++)assert.deepEqual(demo(d).plan.stops,x.plan.stops);
+console.log('8 handovers / 6 units / 10 deterministic replays ms',performance.now()-start);
+if(process.argv.includes('--write'))writeFileSync('demo/example.json',JSON.stringify(x,null,2));
