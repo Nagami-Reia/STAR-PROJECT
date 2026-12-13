@@ -6,9 +6,9 @@
 void FerrumSurface::SetDaylightExposure(UCameraComponent& Camera, double SunElevation, double AltitudeM)
 {
     const double Weight=FMath::SmoothStep(-.04,.22,SunElevation)*(1.-FMath::SmoothStep(90000.,350000.,AltitudeM));
-    Camera.PostProcessSettings.bOverride_AutoExposureBias=Weight>.002;
-    if (Weight>.002)
-        Camera.PostProcessSettings.AutoExposureBias=GetDefault<UCameraComponent>()->PostProcessSettings.AutoExposureBias-2.4f*float(Weight);
+    Camera.PostProcessSettings.bOverride_AutoExposureBias=true;
+    Camera.PostProcessSettings.AutoExposureBias=GetDefault<UCameraComponent>()->PostProcessSettings.AutoExposureBias
+        -FMath::Lerp(.12f,2.68f,float(Weight));
 }
 
 double FerrumSurface::FoldedBasinM(double E,double N)

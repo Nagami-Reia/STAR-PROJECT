@@ -97,15 +97,19 @@ void AddBuilding(FArchitectureBatch& Batch,FVector Base,double W,double D,double
     }
     if(Upper)
     {
-        const FName Shape=(Parcel/11u)%3u==0u?Gate:(Parcel/11u)%3u==1u?Terrace:Diagonal;
-        const bool Turn=(Parcel&8u)!=0u;
+        const uint32 Block=HashCombineFast(GetTypeHash(FMath::FloorToInt(Base.X/535.)),
+                                           GetTypeHash(FMath::FloorToInt(Base.Y/490.)));
+        const uint32 Skyline=(Parcel%5u==0u?Parcel:Block)%3u;
+        const FName Shape=Skyline==0u?Gate:Skyline==1u?Terrace:Diagonal;
+        const bool Turn=((Block^(Parcel%7u==0u?8u:0u))&8u)!=0u;
         const FVector Scale(Turn?D/36.:Sx,Turn?W/44.:Sy,(Upper*ModuleHeight+2.6)/28.);
         Batch.Add(Shape,Base+FVector(0.,0.,6.+(Floors-Upper)*ModuleHeight),Scale,FRotator(0.,Turn?90.:0.,0.).Quaternion());
     }
     else
     {
         const double Top=Round?1.:((Floors-.5)/Floors>.81?.80:(Floors-.5)/Floors>.66?.92:1.);
-        Batch.Add(Crown,Base+FVector(0.,0.,6.+Height),FVector(Sx*Top,Sy*Top,1.));
+        const double PlantHeight=Parcel%4u==0u?.45:Parcel%4u==1u?.78:1.;
+        Batch.Add(Crown,Base+FVector(0.,0.,6.+Height),FVector(Sx*Top,Sy*Top,PlantHeight));
     }
 }
 }
@@ -139,7 +143,7 @@ void CivilArchitecture::TaskLight(AActor& Owner,FVector Metres,FVector Aim,float
     Light->SetupAttachment(Owner.GetRootComponent());Light->SetMobility(EComponentMobility::Movable);
     Light->SetRelativeLocationAndRotation(Metres*100.,Aim.Rotation());
     Light->IntensityUnits=ELightUnits::Lumens;Light->SetIntensity(Lumens);
-    Light->SetLightColor(FLinearColor(1.0,.91,.79));Light->SetInnerConeAngle(HalfAngle*.64f);
+    Light->SetLightColor(FLinearColor(1.f,.91f,.79f));Light->SetInnerConeAngle(HalfAngle*.64f);
     Light->SetOuterConeAngle(HalfAngle);Light->SetAttenuationRadius(ReachM*100.f);
     Light->SetSourceRadius(ReachM*1.9f);Light->SetCastShadows(false);
     Light->SetMaxDrawDistance(ReachM*1350.f);
@@ -163,6 +167,9 @@ void CivilArchitecture::DressPort(ASurveyPort& Port,TArray<TObjectPtr<UHierarchi
             const FVector P=T.GetLocation()*.01,S=T.GetScale3D();
             const FVector Base=P-FVector(0.,0.,S.Z*.5);
             const double N=FMath::Abs(P.Y);
+            // Leave the tower's original query shapes in the source layer.
+            if((Drum || Mast || Shell) && FMath::Abs(P.X+65.)<.01 && FMath::Abs(P.Y-78.)<.01)
+                return true;
             if(InCity(P))
             {
                 if(Glass)

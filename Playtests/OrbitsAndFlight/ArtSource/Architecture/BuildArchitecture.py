@@ -140,10 +140,11 @@ class Mesh:
 def city(m,style):
     # Four occupied storeys. Set the opaque slab behind the facade so reveals have depth.
     if style=="rotunda":
-        m.lathe((0,0,0),[(0,16.4),(.4,17.3),(14.6,17.3),(15.2,16.7)],"Glazed",24,1.25)
+        m.lathe((0,0,0),[(0,16.4),(.4,17.3),(14.6,17.3),(15.2,16.7)],"Glazed",48,1.25)
         for floor in range(4):
             z=floor*3.8
-            m.lathe((0,0,z),[(0,17.55),(.13,18.),(.55,18.),(.65,17.45)],"Limestone",24,1.22)
+            m.lathe((0,0,z),[(0,17.55),(.13,18.),(.55,18.),(.65,17.45)],"Limestone",48,1.22)
+        m.lathe((0,0,14.42),[(0,17.39),(.23,17.79),(.46,17.79)],"Brass",48,1.22)
         for i in range(24):
             a=i*math.tau/24;x,y=17.15*math.cos(a),21.55*math.sin(a)
             m.beam((x,y,.4),(x,y,15.2),.28,.34,"Brass")
@@ -154,8 +155,11 @@ def city(m,style):
         m.slab((0,0,z),35.4 if style=="gallery" else 33.3,43.6 if style=="gallery" else 41.5,.50,"Limestone",2.6 if style=="gallery" else 5.3)
         for side in (-1,1):
             if style=="gallery":
-                for x in (-11.,0.,11.):
-                    m.slab((x,side*21.46,z+.48),7.,.34,.96,"Precast",.10)
+                for j,x in enumerate((-11.,0.,11.)):
+                    opaque=(floor+j)%3!=1
+                    m.slab((x,side*21.46,z+.48),7.,.34 if opaque else .14,.96,
+                           "Precast" if opaque else "Glazed",.055)
+                    m.slab((x,side*21.46,z+1.43),7.05,.37,.11,"Limestone")
             else:
                 m.slab((0,side*20.28,z+.62),20.,.18,.24,"Brass")
     for side in (-1,1):
@@ -166,6 +170,13 @@ def city(m,style):
     if style=="fin":
         for side in (-1,1):
             m.beam((-11,side*20.65,0),(11,side*20.65,15.2),.62,.54,"Brass")
+            for x in (-12.,0.,12.):
+                m.beam((x,side*21.,.1),(x,side*21.36,4.1),.9,.97,"Limestone")
+                m.slab((x,side*21.,13.),.90,1.29,2.2,"Limestone",.12)
+    else:
+        for side in (-1,1):
+            for x in (-12.,0.,12.):
+                m.beam((x,side*20.62,13.0),(x,side*21.56,15.04),.41,.42,"Precast")
 
 
 def podium(m):
@@ -174,6 +185,12 @@ def podium(m):
     for s in (-1,1):
         for x in (-12,-6,0,6,12):
             m.beam((x,s*20.8,.5),(x,s*19.4,5.55),.68,.92,"Limestone")
+            m.slab((x,s*20.7,.54),1.19,1.30,.64,"Precast",.10)
+        m.slab((3.,s*20.16,3.64),5.58,3.14,.38,"Limestone",.21)
+        for x in (.7,3.,5.3):
+            m.slab((x,s*18.99,.53),.24,.63,3.11,"Precast")
+        for z in (1.,1.68,2.36,3.04,3.72):
+            m.slab((-9.,s*18.9,z),5.25,.24,.21,"Precast")
         for y in (-15,-8,0,8,15):
             m.beam((s*16.5,y,.5),(s*15.5,y,5.55),.68,.92,"Limestone")
     m.slab((0,0,5.15),36,44,.85,"Limestone",2.)
@@ -188,12 +205,21 @@ def crown(m):
             m.slab((x,y,3.02),.19,6.22,.12,"Stainless")
     for x in (-9.8,9.8):
         m.slab((x,0,1.74),.3,32.,.46,"Oxide",.08)
+    for x,y,h in ((-9.,11.,2.55),(-5.,11.,1.94),(7.,-10.,1.36)):
+        m.slab((x,y,2.62),3.40,4.2,h,"Cladding",.24)
+        m.slab((x,y,2.59+h),3.67,4.39,.21,"Stainless",.12)
 
 
 def conservatory(m):
     m.lathe((0,0,0),[(0,64),(1.1,68),(3.1,68),(5.2,60)],"Limestone",36)
     profile=[(4.5,61),(8.4,59.6),(15.4,51.4),(21.7,41.2),(26.7,27),(29.6,11),(30.2,3)]
     m.lathe((0,0,0),profile,"Glazed",36)
+    for z,r in ((6.8,60.8),(10.1,58.52)):
+        m.lathe((0,0,z),[(0,r),(1.35,r-.85)],"Precast",48)
+        for j in range(48):
+            a=math.tau*(j+.25)/48
+            m.beam(((r+.04)*math.cos(a),(r+.04)*math.sin(a),z+.19),
+                   ((r+.25)*math.cos(a+.10),(r+.25)*math.sin(a+.10),z+.54),.29,.56,"Brass")
     for z,r in profile[1:-1]:
         m.lathe((0,0,z),[(0,r+.28),(.3,r+.40),(.48,r)],"Brass",36)
     for i in range(24):
@@ -217,6 +243,12 @@ def beacon(m):
     # A civic observation lantern and four open pylons distinguish the landmark at approach range.
     m.lathe((0,0,296),[(0,16.6),(9,25.2),(17,25.2),(22,17.1)],"Limestone",20,.87)
     m.lathe((0,0,305),[(0,25.65),(7.,25.6)],"Glazed",20,.87)
+    for z,r in ((2.,37.9),(7.,37.5),(303.1,26.2),(312.,26.1)):
+        m.lathe((0,0,z),[(0,r-.6),(.65,r),(1.66,r)],"Limestone",32,.87 if z>300 else .82)
+    for i in range(20):
+        a=i*math.tau/20
+        m.tube((25.6*math.cos(a),22.3*math.sin(a),304.7),
+               (25.6*math.cos(a),22.3*math.sin(a),312.5),.27,"Brass",8)
     for s in (-1.,1.):
         for t in (-1.,1.):
             m.beam((s*12,t*9.6,315),(s*21.8,t*13.,363),1.7,2.5,"Limestone")
@@ -232,6 +264,9 @@ def city_apex(m,mode,distant=False):
             m.slab((0,s*13.9,.72),27.,14.95,23.75,"Glazed",2.35)
             m.slab((0,s*13.9,24.45),28.75,16.45,.94,"Limestone",2.35)
             if not distant:
+                for x in (-7.8,4.):
+                    m.beam((x,s*6.29,.8),(x,s*6.29,17.49),.68,.54,"Brass")
+                    m.beam((x,s*6.29,17.49),(x,0.,17.49),.53,.55,"Limestone")
                 for f in range(1,7):
                     m.slab((0,s*13.9,f*3.40),27.9,15.5,.44,"Limestone",2.35)
                 for x in (-11.,11.):
@@ -243,7 +278,7 @@ def city_apex(m,mode,distant=False):
     elif mode=="terrace":
         for i in range(4):
             z=.75+i*6.4;sx=34.-i*6.;sy=41.-i*7.
-            x=-i*2.50;y=i*2.65
+            x=-i*2.50+(.78 if i==2 else 0.);y=i*2.65+(.67 if i==1 else 0.)
             m.slab((x,y,z),sx,sy,6.22,"Glazed",2.25)
             m.slab((x,y,z+5.77),sx+1.35,sy+1.35,.68,"Limestone",2.35)
             if not distant:
@@ -252,12 +287,16 @@ def city_apex(m,mode,distant=False):
                     for off in (-.31,0,.31):
                         m.slab((x+off*sx,y+side*sy*.50,z),.34,.53,5.92,"Brass")
                     m.slab((x+side*(sx*.5-.45),y,z+6.44),.37,sy*.73,.83,"Precast")
+                    m.slab((x,y+side*(sy*.5-.32),z+6.44),sx*.79,.29,.83,"Precast")
+                m.slab((x+sx*.37,y+2.,z+6.42),1.8,5.2,.92,"Cladding",.21)
         m.slab((-6.4,8.1,26.35),10.8,12.4,1.65,"Cladding",1.8)
     else:
         # A long diagonal crown plane and asymmetric saw ridge gives a different skyline from both axes.
         outline=[(-15,-20),(13,-20),(16,-15),(16,16),(12,20),(-12,20),(-16,16),(-16,-14)]
         def z(x,y):return 17.6+.255*x+.29*y
         m.skin([[(x,y,.77) for x,y in outline],[(x,y,z(x,y)) for x,y in outline]],"Glazed")
+        m.skin([[(x*1.048,y*1.046,z(x*1.048,y*1.046)+offset) for x,y in outline]
+                for offset in (0.,.72)],"Limestone")
         for (x,y),(a,b) in zip(outline,outline[1:]+outline[:1]):
             m.beam((x,y,z(x,y)),(a,b,z(a,b)),.82,.79,"Limestone")
             if not distant:
@@ -273,7 +312,23 @@ def terminal(m,satellite=False):
     width,height=(21.9,17.) if satellite else (21.9,13.)
     # Local X crosses the short section; local Y follows the passenger hall.
     m.slab((0,0,-.05),width,2*half,.64,"Precast",.56)
-    m.slab((.26,0,.59),18.4,2*half-.7,height-2.1,"Glazed",.75)
+    if satellite:
+        m.slab((.26,0,.59),18.4,2*half-.7,height-2.1,"Glazed",.75)
+        for side in (-1,1):
+            m.slab((0,side*(half-.14),.57),17.31,.16,height-1.64,"Glazed",.05)
+            m.slab((0,side*(half-.29),4.18),19.4,.52,.46,"Limestone")
+            m.slab((5.,side*(half-.33),.56),4.81,.81,6.84,"Cladding",.18)
+    else:
+        # A clear double bay on the apron side with a canopy, transom and recessed lobby.
+        m.slab((1.68,0,.59),15.56,2*half-.7,height-2.1,"Glazed",.75)
+        for s in (-1,1):
+            m.slab((-7.43,s*(half+6.63)*.5,.59),3.03,half-7.31,height-2.1,"Glazed",.35)
+        m.slab((-9.76,0,4.12),7.72,14.07,.39,"Limestone",.23)
+        m.slab((-11.83,0,4.025),.17,13.1,.11,"WarmLamp")
+        for y in (-5.84,-3.,0.,3.,5.84):
+            m.slab((-6.25,y,.59),.32,.22,3.60,"Brass")
+        for z in (4.78,8.19):
+            m.slab((-7.55,0,z),3.35,2*half-1.85,.22,"Limestone",.065)
     div=4 if satellite else 11
     for i in range(div+1):
         y=-half+.38+(2*half-.76)*i/div
@@ -289,6 +344,9 @@ def terminal(m,satellite=False):
         x=-10.2+j*6.8
         m.beam((x,0,height+.1),(x+5.8,0,height+1.24),half*2+.5,.22,"Cladding")
         m.slab((x+5.8,0,height+.32),.14,half*2,1.04,"Glazed")
+        for y in range(-int(half)+3,int(half),6):
+            m.beam((x,y,height+.08),(x+5.8,y,height+.13),.15,.19,"Oxide")
+            m.beam((x+2.,y,height+.19),(x+5.8,y,height+1.10),.12,.13,"Oxide")
     for end in (-1,1):
         for x in (-7.5,-3.75,0,3.75,7.5):
             m.slab((x,end*(half-.16),.58),.24,.32,height-1.28,"Precast")
@@ -313,6 +371,11 @@ def hangar(m):
     def arch(y):
         return 25.6+7.2*(1-(y/35.)**2)
     m.slab((0,34.5,-1.),130.,1.7,27.5,"Cladding")
+    for s in (-1.,1.):
+        m.slab((s*59.,-32.,.15),10.,.54,23.61,"Cladding",.18)
+        m.slab((s*53.68,-32.,.15),.52,1.31,23.61,"Oxide",.15)
+        for z in (2.25,8.25,14.25,20.25):
+            m.slab((s*58.,-32.36,z),7.96,.21,.67,"Glazed",.105)
     for x in (-64.,64.):
         m.profile([(-35,-1),(35,-1),(35,25.6),(24,29.4),(12,31.9),(0,32.8),(-12,31.9),(-24,29.4),(-35,25.6)],x-.72,x+.72,"Cladding")
     for j in range(10):
@@ -403,9 +466,18 @@ def rail(m):
     m.profile([(-2.88,-.1),(2.88,-.1),(2.88,-.42),(1.65,-.89),(1.1,-2.19),(-1.1,-2.19),(-1.65,-.89),(-2.88,-.42)],-12.50,12.50,"Precast")
     for s in (-1,1):
         m.slab((0,s*2.58,-.17),25.,.36,.22,"Grate")
-        m.slab((0,s*.80,-.03),25.,.13,.16,"Stainless")
+        # Wheel centres are at +/-1.335 m and their rolling radius is 427 mm.
+        # Place the head on the existing rail datum, leaving the path untouched.
+        m.slab((0,s*1.335,-.067),24.984,.065,.042,"Deck")
+        m.slab((0,s*1.335,-.026),24.984,.108,.029,"Stainless",.009)
+        m.slab((0,s*2.74,-.12),24.80,.063,.224,"Grate")
+        for x in (-12.0,12.):
+            m.slab((x,s*1.32,-.094),.56,.41,.037,"Grate")
+            m.slab((x,s*1.02,-2.25),.76,.47,.16,"Deck",.04)
+            m.slab((x,s*2.1,-.096),.12,.72,.059,"Deck")
+        m.slab((0,s*2.57,-.25),24.88,.42,.08,"Deck")
     for j in range(32):
-        m.slab((-12.10+j*.78,0,-.10),.15,2.40,.135,"Deck")
+        m.slab((-12.10+j*.78,0,-.104),.15,3.23,.05,"Deck")
 
 
 def avenue(m,distant=False):
@@ -418,6 +490,16 @@ def avenue(m,distant=False):
     m.slab((0,32.65,.078),32.,10.78,.17,"Limestone")
     if distant:return
     m.solid((0,0,-.23),32.,84.,.38)
+    for i,x in enumerate((-11.7,-3.9,3.9,11.7)):
+        for s in (-1,1):
+            m.slab((x+s*3.69,37.3,.24),.47,.61,.70,"Precast",.065)
+            m.slab((x+s*3.69,37.3,.74),.23,.24,3.61,"Stainless",.045)
+        m.slab((x,37.65,4.26),7.79,2.85,.27,"Limestone",.08)
+        if i!=1:
+            m.slab((x,38.47,.41),6.95,.20,3.86,"Glazed" if i!=3 else "Cladding")
+            m.slab((x,38.1,.25),7.04,.86,.48,"Precast")
+            for dx in (-2.3,0.,2.3):
+                m.slab((x+dx,38.24,.68),.13,.42,3.58,"Stainless")
     for y in (-28.1,-19.6,5.37,14.57):
         for x in (-12.,-4.,4.,12.):m.slab((x,y,.128),3.25,.12,.018,"Precast")
     for x in (-12.,-4.,4.,12.):
@@ -455,12 +537,31 @@ def carriage(m):
                 m.tube((x,ya,3.35),(x,yb,3.35),.013,"Stainless",8)
             for x in (mid-2.85,mid,mid+2.85):
                 m.pipe([(x,side*1.19,3.63),(x,side*.80,3.63),(x,yb,3.34),(x,ya,3.34)],.021,"Oxide")
+                m.slab((x,yb,3.322),.085,.088,.085,"Carbon",.015)
+                m.tube((x-.053,yb,3.36),(x+.053,yb,3.36),.028,"Stainless",16)
+                m.slab((x,side*1.19,3.61),.14,.129,.17,"Oxide",.022)
                 m.tube((x,yb,3.34),(x,yb,3.09),.017,"Brass")
                 m.beam((x-.072,yb,3.08),(x+.072,yb,3.08),.031,.04,"Carbon")
-            m.slab((mid,side*1.15,3.61),5.7,.18,.085,"WarmLamp",.03)
+            m.slab((mid,side*1.15,3.63),5.76,.25,.16,"Carbon",.034)
+            for i in (-1,0,1):
+                m.slab((mid+1.84*i,side*1.15,3.608),1.824,.165,.042,"WarmLamp",.019)
+            if side==bay:
+                m.slab((mid-.94,side*.96,3.38),.65,.278,.205,"Carbon",.075)
+                for x in (mid-1.13,mid-.75):
+                    m.slab((x,side*.96,3.372),.035,.287,.224,"Oxide",.012)
+                m.tube((mid-1.06,side*.96,3.60),(mid-.82,side*.96,3.60),.015,"Brass")
 
 
 def mill(m):
+    # Upper rail of the sliding loading apron, with a parked split carriage.
+    for x in (-4.32,1.72):
+        m.beam((x,-6.36,6.77),(x,-7.54,5.71),.15,.12,"Oxide")
+        m.slab((x,-6.95,5.51),.24,1.42,.19,"Oxide")
+    for z in (5.32,5.47):m.slab((-1.3,-7.46,z),6.72,.24,.07,"Stainless")
+    m.slab((-1.3,-7.46,5.38),6.64,.09,.12,"Oxide")
+    for x in (.42,1.06):
+        m.tube((x,-7.64,5.46),(x,-7.32,5.46),.154,"Stainless",16)
+    m.slab((.74,-7.62,5.11),1.04,.19,.32,"Oxide",.05)
     m.slab((0,0,-.4),12.,13.,1.34,"Precast",.42)
     m.slab((0,0,.91),11.64,12.48,6.62,"Oxide",.28)
     # Triple sawtooth clerestory, high north lights, ribbed east and west bearing walls.
@@ -489,6 +590,17 @@ def mill(m):
 
 
 def habitat(m):
+    for s in (-1,1):
+        for x in (-3.72,0,3.72):
+            # Insulated mullions, sloped snow shelves and backset reveal.
+            m.beam((x,s*6.05,3.49),(x,s*6.52,3.32),2.91,.096,"Frost")
+            m.slab((x,s*6.31,2.13),2.79,.29,.118,"Stainless",.042)
+            m.slab((x,s*6.27,2.23),.11,.116,.96,"Frost")
+        for x in (-4.69,-2.73,1.1,4.8):
+            m.slab((x,s*6.27,1.34),.135,.26,.34,"Carbon")
+    m.slab((-6.88,0,1.58),.09,1.18,.97,"Carbon",.104)
+    m.slab((-6.95,0,1.66),.07,1.02,.81,"Glazed",.092)
+    m.slab((-6.99,0,1.58),.06,.087,.97,"Stainless")
     # Extruded insulated pressure vault on a raised sill, transverse clamp ribs and axial lock sleeve.
     yz=[(-6.1,.82),(6.1,.82),(6.1,2.9),(5.96,3.78),(5.45,4.77),(4.38,5.45),(2.7,5.89),(0,6.03),
         (-2.7,5.89),(-4.38,5.45),(-5.45,4.77),(-5.96,3.78),(-6.1,2.9)]
@@ -510,6 +622,14 @@ def habitat(m):
 
 
 def kiln(m):
+    for s in (-1,1):
+        for i in range(7):
+            x=-4.8+1.6*i
+            m.beam((x,s*4.27,8.22),(x,s*5.19,6.92),.142,.145,"Oxide")
+        for z in (7.25,7.66,8.06):
+            m.slab((-.60,s*4.13,z),7.79,.21,.12,"Carbon")
+        for x in (-4.2,-2.1,0.,2.1,4.2):
+            m.slab((x,s*6.31,.84),2.03,.51,1.18,"Precast",.092)
     m.slab((0,0,-.55),12.7,13.3,1.27,"Precast",.30)
     m.profile([(-6.25,.72),(6.25,.72),(5.18,6.5),(-5.18,6.5)],-5.76,5.76,"Carbon")
     for s in (-1,1):
@@ -577,6 +697,11 @@ def utilities(m,kind):
             m.slab((-5.72,y,1.62),.17,2.32,1.02,"Carbon",.085)
             m.slab((-5.84,y,1.74),.13,2.05,.78,"Glazed",.08)
         for x in (-2.68,2.68):
+            for y in (-3.29,-1.1,1.1,3.29):
+                m.slab((x,y,4.92),2.42,.27,.41,"Stainless",.075)
+            for r,y,mat in ((1.04,-4.4,"Carbon"),(.95,-4.50,"Frost"),(.29,-4.64,"Stainless")):
+                m.tube((x,y,5.45),(x,y-.15,5.45),r,mat,24)
+            m.slab((x-.58,-4.70,5.13),.16,.10,.61,"Glazed",.04)
             m.tube((x,-4.4,5.45),(x,4.4,5.45),1.16,"Frost",20)
             for y in (-4.39,-2.2,0,2.2,4.32):
                 m.tube((x,y,5.45),(x,y+.12,5.45),1.21,"Stainless",20)
@@ -584,6 +709,11 @@ def utilities(m,kind):
         return
     for x in (-2.4,2.4):
         if hot:
+            for side in (-1.,1.):
+                px=x+1.24*side
+                m.pipe([(px,-.62,6.83),(px,-1.9,6.83),(px,-2.27,6.49),(px,-2.27,4.52)],.124,"Stainless")
+                m.lathe((px,-2.27,4.54),[(0,.23),(.42,.23),(.53,.39),(1.32,.39),(1.41,.23)],"Cladding",16)
+                for z in (5.17,5.72):m.lathe((px,-2.27,z),[(0,.42),(.067,.42)],"Oxide",16)
             m.lathe((x,0,4.5),[(0,.65),(.40,.65),(1.85,1.62),(3.6,1.62),(4.,1.24),(4.2,.67)],"Oxide",20)
             m.pipe([(x,.2,8.67),(x,.2,9.20),(x,1.,9.70),(x,3.45,9.70),(x,4.,9.15),(x,4.,6.25)],.52,"Cladding")
             for z in (6.42,7.64):m.lathe((x,0,z),[(0,1.65),(.14,1.65)],"Stainless",20)
@@ -593,6 +723,12 @@ def utilities(m,kind):
             for y in (-2.65,-1.82,-1.05,-.28,.49,1.26,2.07,2.85):
                 m.tube((x,y,6.12),(x,y+.13,6.12),1.105,"Stainless",20)
             m.tube((x,-3.42,6.12),(x,-2.57,6.12),.76,"Stainless",20)
+            m.tube((x,-3.47,6.12),(x,-3.42,6.12),.63,"Carbon",24)
+            for j in range(12):
+                a=j*math.tau/12
+                dx,dz=math.sin(a),math.cos(a)
+                m.beam((x+dx*.18,-3.51,6.12+dz*.18),(x+dx*.58,-3.51,6.12+dz*.58),.06,.044,"Stainless")
+            m.tube((x,-3.57,6.12),(x,-3.41,6.12),.19,"Oxide",16)
             m.pipe([(x,1.3,7.12),(x,1.3,7.82),(x,1.62,8.14),(x,3.92,8.14),(x,4.5,7.6),(x,4.5,4.56)],.27,"Oxide")
     if not hot:
         # Accessible compressor service frontage: galvanized cabinet doors, red primer repairs,
@@ -643,6 +779,16 @@ def utilities(m,kind):
 
 
 def archive(m):
+    # Access panels follow the transverse radius. Each has a dark return below the top sheet.
+    for xc in (-3.29,-1.64,0.,1.64,3.29):
+        for a in (.82,1.31,1.86,2.34,3.92,5.51):
+            def arc(da,r):
+                return (xc,r*math.cos(a+da),r*math.sin(a+da))
+            m.beam(arc(-.141,4.373),arc(.141,4.373),1.34,.101,"Carbon")
+            m.beam(arc(-.129,4.422),arc(.129,4.422),1.207,.064,"Frost")
+            for dx in (-.469,.469):
+                _,yy,zz=arc(.09,4.47)
+                m.slab((xc+dx,yy,zz),.084,.085,.076,"Stainless",.01)
     # Flanged orbital pressure vessel, torispherical endcaps, MLI belts and opposed service towers.
     profile=[(-6.9,.45),(-6.65,2.2),(-5.97,3.5),(-5.08,4.13),(-4.35,4.35),(4.35,4.35),(5.08,4.13),
              (5.97,3.5),(6.65,2.2),(6.9,.45)]
@@ -693,10 +839,19 @@ def return_drawer(m):
         for row in range(3):
             z=.18+row*.249
             for dx in (-.23,.23):
-                m.slab((x+dx,-.178,z),.421,.055,.197,"Frost",.025)
-                m.pipe([(x+dx-.068,-.20,z+.085),(x+dx-.068,-.238,z+.085),
-                        (x+dx+.068,-.238,z+.085),(x+dx+.068,-.20,z+.085)],.010,"Stainless")
-                m.slab((x+dx+.11,-.209,z+.108),.051,.012,.030,"Brass",.004)
+                if s<0 and row==2 and dx<0:
+                    for dz in (.015,.179):m.slab((x+dx,-.193,z+dz),.404,.071,.013,"Stainless")
+                    continue
+                reach=.145 if s>0 and row==1 and dx<0 else 0.
+                if reach:
+                    m.slab((x+dx,-.238,z),.39,.174,.027,"Stainless",.004)
+                    for j in (-1,0,1):
+                        xx=x+dx+j*.118
+                        m.tube((xx,-.294,z+.074),(xx,-.166,z+.074),.046,"Glazed",16)
+                m.slab((x+dx,-.178-reach,z),.421,.055,.197,"Frost",.025)
+                m.pipe([(x+dx-.068,-.20-reach,z+.085),(x+dx-.068,-.238-reach,z+.085),
+                        (x+dx+.068,-.238-reach,z+.085),(x+dx+.068,-.20-reach,z+.085)],.010,"Stainless")
+                m.slab((x+dx+.11,-.209-reach,z+.108),.051,.012,.030,"Brass",.004)
         m.slab((x,.013,1.00),1.04,.41,.072,"Stainless",.032)
         m.slab((x,-.117,.966),.89,.078,.032,"WarmLamp",.012)
         for dx in (-.35,-.12,.11,.34):
@@ -714,6 +869,16 @@ def return_drawer(m):
 
 
 def press(m):
+    for y in (-.035,.038):
+        m.slab((-.07,y,.406),.194,.011,.013,"Stainless",.003)
+        m.slab((-.145,y,.418),.018,.023,.011,"Brass",.003)
+    m.slab((-.073,-.012,.416),.045,.024,.006,"Cladding",.006)
+    for x in (-.201,.061):
+        m.tube((x-.012,.17,.42),(x+.012,.17,.42),.042,"Brass",24)
+        for i in range(12):
+            a=math.tau*i/12.
+            m.tube((x-.014,.17+.039*math.sin(a),.42+.039*math.cos(a)),
+                   (x+.014,.17+.039*math.sin(a),.42+.039*math.cos(a)),.005,"Carbon",6)
     # Digital petrography bench: sample slide stage, column, binocular head, controller.
     m.slab((0,0,0),.72,.59,.055,"Stainless",.05)
     m.slab((-.07,.07,.05),.38,.43,.075,"Frost",.045)
@@ -785,6 +950,12 @@ def press(m):
 
 
 def silo(m):
+    for j in range(10):
+        a=math.tau*j/10.
+        x,y=1.69*math.sin(a),1.69*math.cos(a)
+        m.tube((x,y,6.19),(x,y,7.05),.037,"Stainless",8)
+        for z in (6.66,7.05):m.tube((x,y,z),(1.69*math.sin(a+math.tau/10.),1.69*math.cos(a+math.tau/10.),z),.032,"Oxide",8)
+    m.lathe((0,0,.56),[(0,.34),(.1,.34),(.12,.25),(.41,.25),(.48,.38)],"Stainless",16)
     m.slab((0,0,-.45),3.9,3.9,.86,"Precast",.26)
     for x in (-1.13,1.13):
         for y in (-1.13,1.13):

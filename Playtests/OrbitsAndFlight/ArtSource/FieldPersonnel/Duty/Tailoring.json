@@ -1,0 +1,39 @@
+{
+  "SurveyDeskClerk": {
+    "wrist_blend": 15286,
+    "trim_faces": 496,
+    "slots": [
+      "Staff_Skin",
+      "Staff_Teeth",
+      "Staff_Eye",
+      "Staff_Lash",
+      "Staff_Twill",
+      "Staff_Rubber",
+      "Staff_Web",
+      "Staff_Metal",
+      "Staff_Boot",
+      "Staff_Cap",
+      "Staff_Hair",
+      "Staff_Liner"
+    ],
+    "height": 1.7418965101242065
+  },
+  "OrbitalArchivist": {
+    "wrist_blend": 13077,
+    "trim_faces": 384,
+    "slots": [
+      "Staff_Skin",
+      "Staff_Teeth",
+      "Staff_Eye",
+      "Staff_Lash",
+      "Staff_Twill",
+      "Staff_Rubber",
+      "Staff_Web",
+      "Staff_Metal",
+      "Staff_Boot",
+      "Staff_Hair",
+      "Staff_Liner"
+    ],
+    "height": 1.7346506118774414
+  }
+}

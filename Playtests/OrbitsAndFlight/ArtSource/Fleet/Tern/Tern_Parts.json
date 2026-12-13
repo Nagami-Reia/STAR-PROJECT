@@ -6,7 +6,7 @@
       0.0
     ],
     "mesh": "Tern_Hull",
-    "faces": 64698
+    "faces": 82904
   },
   "Cockpit": {
     "pivot_m": [
@@ -15,7 +15,7 @@
       0.0
     ],
     "mesh": "Tern_Cockpit",
-    "faces": 1627
+    "faces": 2275
   },
   "Canopy": {
     "pivot_m": [
@@ -24,7 +24,7 @@
       0.7
     ],
     "mesh": "Tern_Canopy",
-    "faces": 1392
+    "faces": 4032
   },
   "GearNose": {
     "pivot_m": [
@@ -33,7 +33,7 @@
       -0.2
     ],
     "mesh": "Tern_GearNose",
-    "faces": 4692
+    "faces": 4866
   },
   "GearStarboard": {
     "pivot_m": [
@@ -42,7 +42,7 @@
       -0.24
     ],
     "mesh": "Tern_GearStarboard",
-    "faces": 4198
+    "faces": 4866
   },
   "ElevonStarboard": {
     "pivot_m": [
@@ -51,7 +51,7 @@
       0.14
     ],
     "mesh": "Tern_ElevonStarboard",
-    "faces": 42
+    "faces": 96
   },
   "BayStarboard": {
     "pivot_m": [
@@ -60,7 +60,7 @@
       -0.39
     ],
     "mesh": "Tern_BayStarboard",
-    "faces": 162
+    "faces": 432
   },
   "GearPort": {
     "pivot_m": [
@@ -69,7 +69,7 @@
       -0.24
     ],
     "mesh": "Tern_GearPort",
-    "faces": 4188
+    "faces": 4866
   },
   "ElevonPort": {
     "pivot_m": [
@@ -78,7 +78,7 @@
       0.14
     ],
     "mesh": "Tern_ElevonPort",
-    "faces": 42
+    "faces": 96
   },
   "BayPort": {
     "pivot_m": [
@@ -87,6 +87,6 @@
       -0.39
     ],
     "mesh": "Tern_BayPort",
-    "faces": 162
+    "faces": 432
   }
 }

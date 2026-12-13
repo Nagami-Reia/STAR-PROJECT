@@ -36,6 +36,7 @@ void FShipMechanisms::Install(ASurveyShip& Ship)
     Shell=Mesh(TEXT("ArticulatedFuselage"),TEXT("FlightFuselage"),Ship.GetRootComponent());
     // The pressure shell is modelled as formed sheets. Both faces obstruct direct sunlight.
     Shell->bCastShadowAsTwoSided=true;
+    Mesh(TEXT("PressureCollar"),TEXT("PressureCollar"),Shell);
     for(int I=0;I<4;++I)
     {
         Legs[I]=Mesh(LegNames[I],LegNames[I],Shell);

@@ -26,8 +26,9 @@ def framed_light(m, x, y, z):
     m.lathe((x, y, z-.35), [(-.013, .185), (.018, .19)], "WarmLamp", 14)
 
 
-def glazing(m, x, y, z, width, height, cols, rows, glass="Glazed"):
-    m.slab((x, y, z), width, .052, height, glass, .01)
+def glazing(m, x, y, z, width, height, cols, rows, glass="Glazed",counter=False):
+    sill=height/rows if counter else 0.
+    m.slab((x, y, z+sill), width, .052, height-sill, glass, .01)
     for i in range(cols+1):
         m.slab((x-width/2+i*width/cols, y-.037, z), .048, .097, height+.035, "Patina", .006)
     for i in range(rows+1):
@@ -51,19 +52,44 @@ def pallet(m, x, y, z):
     m.solid((x,y,z),1.14,.94,.125)
 
 
+def dispatch_window(m,left,right,x,z,w,h):
+    # Keep the original solid sill for gameplay. Model a deep service aperture
+    # under the fixed glazing, with sloping pigeonholes throwing real shadows.
+    y=-2.87
+    m.solid(((left+right)*.5,y,.09),right-left,.24,3.14)
+    for a,b,low,high in ((left,x-w*.5,.09,3.23),(x+w*.5,right,.09,3.23),
+                         (x-w*.5,x+w*.5,.09,z),(x-w*.5,x+w*.5,z+h,3.23)):
+        m.slab(((a+b)*.5,y,low),b-a,.24,high-low,"Limestone",.012)
+    m.slab((x,-2.40,z),w+.04,.065,h,"Carbon")
+    m.slab((x,-2.68,z-.03),w,.72,.056,"Cladding")
+    for edge in (x-w*.5,x+w*.5):
+        m.slab((edge,-2.60,z),.04,.34,h,"MarketBlue")
+    for i in range(5):
+        a=x-w*.5+i*w/5.
+        for j in range(2):
+            low=z+.046+j*.30
+            m.profile([(-2.98,low),(-2.44,low+.085),(-2.44,low+.105),(-2.98,low+.02)],
+                      a+.037,a+w/5.-.037,"MarketBlue")
+            if (i+j)%4==1:continue
+            for k in range(1+(3*i+j)%4):
+                m.slab((a+w*.093+.022*math.sin(i+k),-2.79,low+.079+.038*k),
+                       .35+.024*k,.32,.038,"Porcelain" if (k+i)%3 else "MarketCream",.009)
+        m.slab((a+.03,-2.70,z),.018,.53,.635,"Patina")
+    m.slab((x,-2.72,z+h*.5-.068),w,.58,.037,"WarmLamp")
+    glazing(m,x,-3.02,z,w,h,5,2,counter=True)
+
+
 def post_office(m):
     # The loading door is a three metre deep open recess. Its side walls and rear are modelled.
     wall(m,0.,.12,-.27,14.25,6.44,.36,"Precast",.12)
     wall(m,0.,2.92,.09,14.,.27,5.66,"Limestone")
     for x in (-6.86,6.86):wall(m,x,.04,.09,.27,6.15,5.67,"Limestone")
-    wall(m,-4.16,-2.87,.09,5.19,.24,3.14,"Limestone")
-    wall(m,1.21,-2.87,.09,4.13,.24,3.14,"Limestone")
+    dispatch_window(m,-6.755,-1.565,-4.72,.92,3.43,1.62)
+    dispatch_window(m,-.855,3.275,1.06,1.01,3.52,1.50)
     wall(m,6.31,-2.87,.09,.85,.24,3.14,"Limestone")
     wall(m,0.,-2.87,3.23,13.85,.27,1.03,"Limestone")
     wall(m,3.41,-1.23,.09,.17,3.35,3.18,"Carbon")
     wall(m,4.88,.42,.09,3.05,.23,3.15,"MarketBlue")
-    glazing(m,-4.72,-3.02,.92,3.43,1.62,5,2)
-    glazing(m,1.06,-3.02,1.01,3.52,1.50,5,2)
     wall(m,-1.21,-2.42,.09,.73,.13,2.49,"Patina")
     glazing(m,-1.21,-2.50,1.1,.57,1.29,1,2)
     m.tube((-1.00,-2.58,.96),(-1.00,-2.58,1.29),.025,"Brass",10)
@@ -146,6 +172,17 @@ def pump_shop(m):
             left=max(2.,min(x0,x0+2.20/slope));right=min(5.54,max(x0,x0+2.20/slope))
             if right-left>.025:m.beam((left,-2.49,.21+(left-x0)*slope),(right,-2.49,.21+(right-x0)*slope),.012,.012,"Stainless")
     m.solid((3.77,-2.48,.1),3.57,.067,2.39)
+    # Louvered service cover raised on stays. Keep the working apron behind the fence.
+    m.profile([(-1.19,2.24),(-.19,2.03),(-.19,2.07),(-1.19,2.28)],2.53,4.42,"MarketBlue")
+    for x in (2.57,4.38):
+        m.tube((x,-.35,1.22),(x,-1.10,2.25),.022,"Stainless",10)
+        m.tube((x,-.35,1.22),(x,-.78,1.81),.036,"Carbon",10)
+    for i in range(8):
+        x=2.74+.205*i
+        m.pipe([(x,-.32,1.55),(x,-.56,1.34),(x,-.56,.79),(x,-.26,.56)],.034,"Oxide")
+        m.tube((x,-.56,.86),(x,-.56,.94),.052,"Brass",8)
+    m.slab((3.8,-1.59,.09),3.37,.37,.012,"Carbon")
+    for i in range(32):m.slab((2.2+i*.103,-1.59,.102),.034,.38,.012,"Stainless")
     for x in (-3.82,-2.20):
         for y in (.50,1.77):m.slab((x,y,5.00),.12,.12,.68,"Patina")
     m.lathe((-3.,1.10,5.58),[(0.,.90),(.11,1.03),(1.42,1.03),(1.56,.90)],"Oxide",26,.83)
@@ -194,6 +231,16 @@ def arcade(m):
         if i!=1:
             wall(m,x,.91,.53,2.94,.51,.10,"Cladding",.045)
             for dx in (-.92,.92):wall(m,x+dx,.91,.10,.15,.46,.46,"Patina")
+            for dx in (-1.37,1.37):
+                m.slab((x+dx,.635,.48),.106,.076,.184,"Carbon",.014)
+            for j in range(3 if i==0 else 2):
+                cx=x-.92+j*.91
+                h=(.48,.65,.36)[(i+j)%3]
+                m.slab((cx,.91,.63),.82,.48,.065,"Cladding",.009)
+                m.slab((cx,.91,.695),.77,.44,h,"MarketBlue" if j==1 else "Canvas",.036)
+                for s in (-.22,.22):
+                    m.slab((cx+s,.91,.688),.024,.457,h+.022,"Carbon")
+                m.slab((cx-.12,.682,.77),.14,.018,.067,"MarketCream")
         framed_light(m,x,1.68,3.65)
 
 
@@ -203,8 +250,14 @@ def mail_tray(m):
     for x in (-.148,.148):wall(m,x,0.,.032,.022,.39,.128,"MarketBlue",.008)
     for j in range(4):
         x=-.086+(j%2)*.134;y=-.099+(j//2)*.178
-        m.slab((x,y,.034),.11,.142,.052+.011*j,"Cladding" if j==1 else "Porcelain",.005)
-        m.slab((x,y-.034,.087+.011*j),.084,.032,.003,"MarketCream")
+        for i in range(4+j):
+            m.slab((x+.004*math.sin(i*4.+j),y,.035+.013*i),.103,.142,.012,
+                   "Cladding" if (i+2*j)%5==2 else "Porcelain",.004)
+        m.slab((x,y-.014,.034),.118,.024,.014*(4+j),"MarketCream",.002)
+        m.slab((x+.027,y+.042,.035+.013*(4+j)),.036,.025,.003,"MarketBlue")
+    for x in (-.148,.148):
+        m.slab((x,0.,.154),.035,.412,.011,"MarketBlue",.005)
+        m.slab((x,0.,.117),.027,.388,.009,"MarketCream")
     for y in (-.207,.207):m.beam((-.105,y,.142),(.105,y,.142),.017,.024,"Brass")
 
 

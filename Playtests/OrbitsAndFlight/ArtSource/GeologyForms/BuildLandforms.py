@@ -145,13 +145,56 @@ class Debris:
         return kit.mesh(name, self.coordinates, self.faces, self.materials, self.slots, smooth=smooth_angle)
 
 
+def align_deposits(surface,body,face,line):
+    """Run scan coordinates along the deposit while retaining the registered survey."""
+    mesh=surface.data
+    atlas=mesh.uv_layers['UVDetail'].uv
+    ice=body=='Rime'
+    slots={m.name:i for i,m in enumerate(mesh.materials)}
+    crest=[Vector(p) for p in line['Lip']]
+    foot=[Vector(p) for p in line['Junction']]
+    keys=[p.x for p in crest]
+    def at(row,x):
+        i=max(0,min(len(keys)-2,bisect_right(keys,x)-1))
+        return row[i].lerp(row[i+1],(x-keys[i])/(keys[i+1]-keys[i]))
+    for poly in mesh.polygons:
+        x,y,z=poly.center
+        low,high=at(foot,x),at(crest,x)
+        if face:
+            depth=(z-low.z)/max(.25,high.z-low.z)
+            seam=depth+.067*math.sin(x*.93)+.022*math.sin(x*3.11)
+            if ice:
+                gap=abs(math.sin(1.07*x+.59*z+.51*math.sin(1.8*x)))
+                mat='DeepIce' if seam<.12 or gap<.047 else (
+                    'AeratedIce' if seam>.81 or abs(seam-.594)<.022 or abs(seam-.349)<.013 else 'ShelfIce')
+            else:
+                mat='FreshClinker' if seam>.78 else 'ScoriaFracture' if seam<.24 else 'VesicularFlow'
+            poly.material_index=slots[mat]
+        elif not ice and y<high.y-.35:
+            shear=y-high.y+.48*math.sin(.67*x)+.17*math.sin(1.97*x)
+            fold=abs(math.sin(.94*shear+.41*math.cos(1.5*shear)))
+            if fold<.145:poly.material_index=slots['RopeHighlight']
+            elif y>high.y-1.02:poly.material_index=slots['FreshClinker']
+        for i in poly.loop_indices:
+            p=mesh.vertices[mesh.loops[i].vertex_index].co
+            x,y,z=p
+            # Continuous, gently meandering charts. Keep tangent handedness at material borders.
+            if face:
+                drift=.098*math.sin(.83*x)+.018*math.cos(3.45*x+.32*z)
+                atlas[i].vector=(-x*.97,(z+drift)*(1.03 if ice else 1.35))
+            else:
+                drift=.32*math.sin(.59*x+.14*y)+.19*math.cos(.68*y-.35*x)
+                cross=.21*math.cos(.52*y+.09*x)+.092*math.sin(.99*x)
+                atlas[i].vector=((x+cross)*.74,(y+drift)*(.86 if ice else 1.04))
+
+
 def polish_contacts(kit):
-    names = ("Rime_FirstSampleFace", "Rime_MineExposure", "Cinder_FirstSampleFace")
+    names = ("Rime_FirstSampleFace", "Rime_MineExposure", "Cinder_FirstSampleFace", "Cinder_MineExposure")
     with bpy.data.libraries.load(str(DISTRICTS/"FieldExposures.blend")) as (source, target):
         target.objects = [name+" • terrain" for name in names]
         target.materials = list(source.materials)
     palette = {"FreshClinker":(.091,.081,.075), "ScoriaFracture":(.17,.11,.08), "VesicularFlow":(.095,.085,.085),
-               "AeratedIce":(.62,.78,.82), "ShelfIce":(.32,.55,.66)}
+               "AeratedIce":(.62,.78,.82), "ShelfIce":(.32,.55,.66),"Firn":(.73,.805,.853)}
     for name, color in palette.items():
         kit.finishes[name] = dict(color=color, worn=color)
     for name in names:
@@ -167,6 +210,26 @@ def polish_contacts(kit):
         else:
             report[name] = dict(vertices=len(surface.data.vertices),
                                 unchanged_vertex_coordinate_sha256=coordinate_digest(surface.data))
+        align_deposits(surface,body,name.endswith("FirstSampleFace"),line)
+        assert coordinate_digest(surface.data)==report[name]['unchanged_vertex_coordinate_sha256']
+        if name.endswith("MineExposure"):
+            # Partly buried slabs break up the foot of the overhang in short fans.
+            ice=body=='Rime'
+            icefall=Debris(['Firn','AeratedIce','ShelfIce'] if ice else ['VesicularFlow','FreshClinker','ScoriaFracture'])
+            rng=random.Random(668 if ice else 669)
+            foot=[Vector(p) for p in line['Junction']]
+            for j,(a,b) in enumerate(zip(foot,foot[1:])):
+                if j in (2,7,12):continue
+                for k in range(7+(j%4)*2):
+                    q=a.lerp(b,rng.uniform(.06,.94))
+                    r=rng.uniform(.08,.29) if k else rng.uniform(.31,.54)
+                    q.y+=rng.uniform(.01,.38)
+                    q.z+=.08*r
+                    icefall.add(rng,q,(r*1.28,r*.91,r*(.52 if ice else .74)),
+                        (rng.uniform(-.34,.42),rng.uniform(-.27,.27),rng.uniform(-2.5,2.5)),
+                        'ice' if ice else 'clinker',2 if k<5 else 1,rng.choice((0,0,1)))
+            pieces.append(icefall.finish(kit,body+' slope deposits',29 if ice else 41))
+            report[name].update(individual_fragments=icefall.count,fragments_over_44cm_wide=icefall.large)
         if name.endswith("FirstSampleFace"):
             is_ice = body=="Rime"
             debris = Debris(["AeratedIce","ShelfIce"] if is_ice else ["FreshClinker","ScoriaFracture","VesicularFlow"])
@@ -291,14 +354,26 @@ def quarry(kit):
         slope=(rng.uniform(-.31,.31),rng.uniform(-.27,.27))
         breaks=[rng.uniform(.01,.13) if rng.random()<.39 else 0. for _ in cell]
         cut=rng.uniform(.23,.66)
+        # The exposed ridge, slide apron and partly buried western spur share
+        # their original bed. Keep the mapped survey route below free of debris.
+        slump=smooth(.23,.86,math.sin(.27*x-.45*y))*(1.-smooth(1.,5.,row))
+        burial=smooth(.2,.84,math.cos(.35*x+.31*y))*(1.-slump)
+        floor=surface(x,y)
+        high=floor+(high-floor)*(1.-.55*slump-.69*burial)
+        tilt=(tilt[0]+.28*slump*math.cos(1.2*x),tilt[1]+.32*slump)
+        breaks=[b*(1.+1.2*slump) for b in breaks]
         start=len(vs);n=len(cell)
         rings=[(0.,.98),(cut-.022,.98),(cut,.915),(cut+.024,.96),(.89,.97),(.956,.915),(1.,.76)]
         for t,scale in rings:
             for k,(a,b) in enumerate(cell):
                 h=base+(high-base)*t
                 if t>.88:
-                    h+=(slope[0]*(a-x)+slope[1]*(b-y)-breaks[k])*smooth(.88,1.,t)
-                size=scale-(breaks[k]*.53 if t>.95 else 0.)
+                    lift=slope[0]*(a-x)+slope[1]*(b-y)-breaks[k]
+                    h+=max(-.081*(high-base),lift)*smooth(.88,1.,t)
+                size=scale-(breaks[k]*.69 if t>.95 else 0.)
+                if .1<t<.82:
+                    h+=.052*math.sin(.71*x+3.7*a-2.9*b)
+                    size-=.047*slump
                 vs.append(blender(x+(a-x)*size+tilt[0]*(h-base),y+(b-y)*size+tilt[1]*(h-base),h))
         for l in range(len(rings)-1):
             for k in range(n):
@@ -448,7 +523,10 @@ def quarry_crowns(kit):
 
 if __name__=="__main__":
     kit=Family(ROOT)
-    if "--crowns-only" in sys.argv:
+    if "--contacts-only" in sys.argv:
+        report.update(json.loads((ROOT/"LandformMeasurements.json").read_text()))
+        polish_contacts(kit)
+    elif "--crowns-only" in sys.argv:
         report.update(json.loads((ROOT/"LandformMeasurements.json").read_text()))
     elif "--ridge-only" in sys.argv:
         report.update(json.loads((ROOT/"LandformMeasurements.json").read_text()))
@@ -456,6 +534,6 @@ if __name__=="__main__":
     else:
         polish_contacts(kit)
         quarry(kit)
-    if "--ridge-only" not in sys.argv:
+    if "--ridge-only" not in sys.argv and "--contacts-only" not in sys.argv:
         quarry_crowns(kit)
     write_json(ROOT/"LandformMeasurements.json",report)

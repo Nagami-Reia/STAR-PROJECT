@@ -947,6 +947,10 @@ def build_torso(B):
     def bfn(z, th):
         rd = V(math.cos(th), math.sin(th), 0)
         off = cr(z, rd) + 0.0015 * noise.noise(V(z * 18, rd.x * 2, rd.y * 2))
+        # The leg gussets gather diagonally below the load belt.
+        off += .0055 * gauss(z-.914,.047) * rd.y**2
+        off += .0032 * gauss(z-.875,.062)*math.sin(102.*z + 5.*rd.x + 3.*rd.y)
+        off -= .0038 * gauss(z-.962,.015)
         return brief_pt(z, th, off)
     zs = [lerp(1.125, 0.805, k / 52) for k in range(53)]
     with B.part('LowerTorsoBrief', 'Fabric_SuitOuter', brief_w):
@@ -1084,6 +1088,13 @@ def build_helmet(B):
         other = [helm(-shell_w(v), v, 0.1465) for v in reversed(rA + rB[:-1])]
         pts = resample(side + other, 0.004)
         loft(B, pts, 0.0045, 12, up=V(1, 0, 0))
+        # Dark inset under the outer rolled seal. Follow the cutout instead
+        # of adding another translucent face across the pilot's sight line.
+        inner = [HC+(p-HC)*.957 for p in pts]
+        loft(B, inner, .0043, 10, up=V(1,0,0))
+    with B.part('HelmetShellLip', 'Hardware_AnodizedAluminum', 'head'):
+        edge = [HC+(p-HC)*1.026 for p in pts]
+        loft(B, edge, .0017, 8, up=V(1,0,0))
     with B.part('ShroudBottomBead', 'Hardware_DarkPolymer', 'head'):
         w0 = shell_w(V_SB)
         pts = [helm(w0 + (2 * math.pi - 2 * w0) * k / 60, V_SB, 0.1465) for k in range(61)]
@@ -1275,10 +1286,12 @@ def convolute(s, s0, half, rd, din, lam0, amp, inner_amp=0.0):
     if env <= 0:
         return 0.0, 0.0
     inner = rd.dot(din)
-    lam = lam0 * (1 - 0.32 * inner)               # baffles bunch on the inside of the bend
-    bump = 0.5 + 0.5 * math.cos(2 * math.pi * (s - s0) / lam)
+    # Compress the inner fold at the joint without splitting the end seams.
+    lam = lam0 * (1 - .18 * inner * env)
+    phase = (s - s0)/lam + .11*rd.y + .08*rd.z + .07*math.sin(74.*s + rd.x*2.)
+    bump = 0.5 + 0.5 * math.cos(2 * math.pi * phase)
     a = amp * (1 + inner_amp * inner)
-    return env * a * (bump ** 1.6 - 0.35), env
+    return env * a * (bump ** 1.9 - 0.35), env
 
 
 def surface_column(B, lf, want, i0, i1, off=0.0024):
@@ -1331,8 +1344,10 @@ def build_arm(B):
     cr.add(10, sE - 0.13, sE - 0.07, 0.06, 0.008).add(10, sE + 0.07, sE + 0.13, 0.06, 0.008)
 
     def prof(i, s, t, rd, th):
-        cv, env = convolute(s, sE, 0.068, rd, din, 0.0185, 0.09)
+        cv, env = convolute(s, sE, 0.074, rd, din, 0.020, 0.125, inner_amp=.25)
         m = 1.0 + cv + cr(s, rd) * (1 - env)
+        m += .073*gauss(s-.067,.052)*(.45+.55*max(rd.z,0.))
+        m += .034*gauss(s-sE-.125,.073)*math.sin(116*s + rd.z*3.7)
         return m + 0.028 * noise.noise(V(s * 22.0, rd.x * 1.7, rd.y * 1.7 + rd.z * 1.3))
 
     def mat_fn(i, s, t, rd, th):
@@ -1480,7 +1495,7 @@ def build_finger(B, fname):
     def rad(i, s, t):
         u = s / tot
         r = r0 * (1 - 0.16 * u)
-        r *= 1 + 0.09 * gauss(s - sK, 0.005) + 0.07 * gauss(s - s1, 0.004) + 0.05 * gauss(s - s2, 0.0035)
+        r *= 1 + 0.11 * gauss(s - sK, 0.005) + 0.10 * gauss(s - s1, 0.004) + 0.08 * gauss(s - s2, 0.0035)
         x = s - (tot - rtip)
         if x > 0:
             r *= math.sqrt(max(0.0, 1 - (x / rtip) ** 2))
@@ -1492,16 +1507,17 @@ def build_finger(B, fname):
         for sj, w in ((sK, 0.003), (s1, 0.0025), (s2, 0.0022)):
             g = gauss(s - sj, w)
             if c < -0.2:
-                m -= 0.10 * g * (-c)                 # palm-side flex creases
+                m -= 0.15 * g * (-c)                 # palm-side flex creases
             elif c > 0.3:
-                m += 0.035 * g * math.sin(6 * th) ** 2  # dorsal knuckle wrinkles
+                m += 0.045 * g * math.sin(6 * th) ** 2  # dorsal knuckle wrinkles
+                m -= .082 * gauss(abs(s-sj)-.005,.0017)*c
         if s > s2 + 0.002 and c < -0.25:
             m += 0.05 * (-c) * smoothstep(s2, s2 + 0.006, s)
         return m
 
     def mat_fn(i, s, t, rd, th):
         c = math.cos(th)
-        if s > tot - rtip * 1.5 or (c > .38 and (abs(s-sK)<.004 or abs(s-s1)<.003)):
+        if s > tot - rtip * 1.5 or (c > .38 and (abs(s-sK)<.004 or abs(s-s1)<.003 or abs(s-s2)<.002)):
             return 'Rubber_GripPad'
         if s > s2 + 0.002 and c < -0.3:
             return 'Rubber_GripPad'
@@ -1538,10 +1554,12 @@ def build_leg(B):
         return smoothstep(sK - 0.02, sK + 0.0, s) * (1 - smoothstep(sK + 0.05, sK + 0.07, s))
 
     def prof(i, s, t, rd, th):
-        cv, env = convolute(s, sK, 0.072, rd, din, 0.021, 0.075, inner_amp=0.45)
+        cv, env = convolute(s, sK, 0.078, rd, din, 0.022, 0.111, inner_amp=0.38)
         front = rd.dot(FWD)
         m = 1.0 + cv * (1 - 0.6 * pad_env(s) * max(0.0, front)) + cr(s, rd) * (1 - env)
-        m += 0.045 * pad_env(s) * smoothstep(0.35, 0.8, front)
+        m += 0.074 * pad_env(s) * smoothstep(0.35, 0.8, front)
+        m += .038 * gauss(s-sK+.168,.09)*(rd.y*rd.y+.35*front)
+        m += .034 * gauss(s-sK-.156,.08)*math.sin(87.*s + 3.*rd.y + 1.5*rd.x)
         return m + 0.010 * noise.noise(V(s * 18.0, rd.x * 1.7 + 3, rd.y * 1.7 + rd.z))
 
     def mat_fn(i, s, t, rd, th):
@@ -1607,7 +1625,9 @@ def footpt(u, th, off=0.0):
     hw = max(foot_hw(x) - 0.002, 0.014)
     c, s = math.cos(th), math.sin(th)
     p = V(x, BY + sgnpow(s, 0.8) * (hw + off), zc + sgnpow(c, 0.8) * (hz + off))
-    p.z = max(p.z, 0.031)
+    # Retain the toe and heel wall thickness where the return sits in the
+    # welt. Flattening both skins to the same plane collapsed their end caps.
+    p.z = max(p.z, 0.031 - off*.62)
     return p
 
 
@@ -1686,7 +1706,10 @@ def build_boot(B):
     # sole: heel and forefoot pieces split at the flex groove, staggered lugs
     for nm, x0, x1, bone in (('BootSoleHeel', BX0, XG - 0.003, 'foot_l'), ('BootSoleFore', XG + 0.003, BX1, 'ball_l')):
         with B.part(nm, 'Rubber_BootSole', bone, mirror=True):
-            prism(B, sole_outline(x0, x1), 0.008, 0.036, 0.004)
+            prism(B, sole_outline(x0, x1), 0.008, 0.027, 0.003)
+            prism(B, sole_outline(x0+.001, x1-.001), .025, .036, .002)
+            welt = [V(x,y,.027) for x,y in sole_outline(x0+.002, x1-.002)]
+            tube_closed(B, welt, .0017, 6, mat='Rubber_GripPad')
             row = 0
             x = x0 + 0.011
             while x < x1 - 0.008:
@@ -2173,6 +2196,7 @@ def main():
         scene.view_settings.view_transform = 'AgX'
     except Exception:
         pass
+    bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'Surveyor.blend'), compress=True)
     log('saved blend')
     if not NO_RENDER:

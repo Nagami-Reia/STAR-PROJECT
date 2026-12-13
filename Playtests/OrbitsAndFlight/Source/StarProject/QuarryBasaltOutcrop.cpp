@@ -1,5 +1,6 @@
 #include "QuarryBasaltOutcrop.h"
 #include "Components/SpotLightComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "HAL/FileManager.h"
@@ -72,8 +73,8 @@ AQuarryBasaltOutcrop::AQuarryBasaltOutcrop()
     Rock->SetCastShadow(false);
 
     // The portable sampling lamp rakes across the western faces at walking height.
-    const FVector Lamp(-365., -192., 105.);
-    const FVector Beam = (FVector(-82., 48., 138.) - Lamp).GetSafeNormal();
+    const FVector Lamp(-365., -192., 214.);
+    const FVector Beam = (FVector(-23., 8., 127.) - Lamp).GetSafeNormal();
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Cube(TEXT("/Engine/BasicShapes/Cube"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> Alloy(TEXT("/Game/Survey/Port/M_Alloy"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> Lens(TEXT("/Game/Survey/Port/M_IceLight"));
@@ -90,7 +91,9 @@ AQuarryBasaltOutcrop::AQuarryBasaltOutcrop()
         Part->SetCullDistance(4000.f);
     };
     Fixture(TEXT("LampFoot"), FVector(Lamp.X, Lamp.Y, 5.), {36., 32., 6.}, FRotator::ZeroRotator, Alloy.Object);
-    Fixture(TEXT("LampPost"), FVector(Lamp.X, Lamp.Y, 54.), {5., 5., 100.}, FRotator::ZeroRotator, Alloy.Object);
+    Fixture(TEXT("LampPost"), FVector(Lamp.X, Lamp.Y, 108.), {5., 5., 212.}, FRotator::ZeroRotator, Alloy.Object);
+    Fixture(TEXT("LampBrace"), FVector(Lamp.X, Lamp.Y, 118.), {7., 7., 8.}, FRotator::ZeroRotator, Alloy.Object);
+    Fixture(TEXT("LampHeel"), FVector(Lamp.X, Lamp.Y, 6.), {37., 34., 12.}, FRotator::ZeroRotator, Alloy.Object);
     Fixture(TEXT("LampHousing"), Lamp, {18., 26., 17.}, Beam.Rotation(), Alloy.Object);
     Fixture(TEXT("LampFace"), Lamp + Beam * 9.2, {1., 21., 12.}, Beam.Rotation(), Lens.Object);
     auto* Light = CreateDefaultSubobject<USpotLightComponent>(TEXT("SamplingLight"));
@@ -98,16 +101,29 @@ AQuarryBasaltOutcrop::AQuarryBasaltOutcrop()
     Light->SetRelativeLocationAndRotation(Lamp + Beam * 10., Beam.Rotation());
     Light->SetMobility(EComponentMobility::Movable);
     Light->SetIntensityUnits(ELightUnits::Lumens);
-    Light->SetIntensity(44.f);
-    Light->SetLightColor(FLinearColor(1.f, .97f, .94f));
+    Light->SetIntensity(82.f);
+    Light->SetLightColor(FLinearColor(1.f, .842f, .68f));
     Light->SetInnerConeAngle(28.f);
     Light->SetOuterConeAngle(49.f);
     Light->SetAttenuationRadius(620.f);
-    Light->SetSourceRadius(3.f);
+    Light->SetSourceRadius(8.f);
     Light->SetVolumetricScatteringIntensity(0.f);
     Light->SetCastShadows(true);
     Light->SetMaxDrawDistance(4000.f);
     Light->MaxDistanceFadeRange = 1000.f;
+    auto* Return = CreateDefaultSubobject<UPointLightComponent>(TEXT("BoreBounce"));
+    Return->SetupAttachment(Rock);
+    Return->SetMobility(EComponentMobility::Movable);
+    Return->SetRelativeLocation(FVector(4.,-27.,215.));
+    Return->SetIntensityUnits(ELightUnits::Lumens);
+    Return->SetLightColor(FLinearColor(1.,.86,.69));
+    Return->SetIntensity(14.f);
+    Return->SetAttenuationRadius(208.f);
+    Return->SetSourceRadius(19.f);
+    Return->SetCastShadows(false);
+    Return->SetSpecularScale(.31f);
+    Return->SetMaxDrawDistance(1800.f);
+    Return->MaxDistanceFadeRange=600.f;
 }
 
 bool AQuarryBasaltOutcrop::HasGeometry() const

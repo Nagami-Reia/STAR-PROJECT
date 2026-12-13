@@ -5,11 +5,10 @@
 
 namespace
 {
-    // The archive counter (StationArt/ArchiveCounter, x 1857-2263 cm, y 1087-1193 cm) stands against the hall's
-    // back wall, so the archivist waits in the bay at its east end, on the -185 cm deck, turned toward the
-    // visitor service point (2060,1020). Station-local centimetres; the mesh faces local -X.
-    const FVector ArchivistFloorCm(2300.,1135.,-185.);
-    constexpr float ArchivistYaw=25.f;
+    // The archivist stands beside the return slot, just forward of the counter.
+    // The window sill projects 28 cm into the bay. Keep the shoulder clear of it.
+    const FVector ArchivistFloorCm(2250.,1048.,-194.6);
+    constexpr float ArchivistYaw=12.f;
 }
 
 UStaticMeshComponent* FieldPersonnel::Place(AActor& Owner,const TCHAR* Folder,const TCHAR* Mesh,FVector LocationCm,float Yaw)

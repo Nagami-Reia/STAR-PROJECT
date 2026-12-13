@@ -1,6 +1,6 @@
 {
   "MeridianGallery": {
-    "triangles": 10780,
+    "triangles": 14020,
     "metres": [
       35.400001525878906,
       43.599998474121094,
@@ -15,10 +15,10 @@
     "distant_triangles": 84
   },
   "MeridianFinTower": {
-    "triangles": 6580,
+    "triangles": 8548,
     "metres": [
       33.959999084472656,
-      42.56999969482422,
+      43.67802810668945,
       15.607603073120117
     ],
     "materials": [
@@ -30,7 +30,7 @@
     "distant_triangles": 84
   },
   "MeridianRotunda": {
-    "triangles": 4588,
+    "triangles": 7272,
     "metres": [
       36.0,
       43.91999816894531,
@@ -45,7 +45,7 @@
     "distant_triangles": 88
   },
   "CityPodium": {
-    "triangles": 2820,
+    "triangles": 7188,
     "metres": [
       36.0,
       44.0,
@@ -60,11 +60,11 @@
     "distant_triangles": 56
   },
   "CityCrown": {
-    "triangles": 1960,
+    "triangles": 3280,
     "metres": [
       35.099998474121094,
       43.599998474121094,
-      3.140000104904175
+      5.349999904632568
     ],
     "materials": [
       "Cladding",
@@ -77,7 +77,7 @@
     "distant_triangles": 56
   },
   "SkyGateCrown": {
-    "triangles": 4992,
+    "triangles": 5856,
     "metres": [
       35.79999923706055,
       44.25,
@@ -93,7 +93,7 @@
     "distant_triangles": 240
   },
   "TerracedCrown": {
-    "triangles": 6536,
+    "triangles": 8280,
     "metres": [
       35.79999923706055,
       43.70000076293945,
@@ -110,11 +110,11 @@
     "distant_triangles": 280
   },
   "DiagonalCrown": {
-    "triangles": 3972,
+    "triangles": 4160,
     "metres": [
       35.79999923706055,
       43.70000076293945,
-      26.853689193725586
+      27.575916290283203
     ],
     "materials": [
       "Brass",
@@ -123,10 +123,10 @@
       "Oxide"
     ],
     "collision_hulls": 0,
-    "distant_triangles": 164
+    "distant_triangles": 192
   },
   "MeridianAvenueBay": {
-    "triangles": 9928,
+    "triangles": 15948,
     "metres": [
       32.0,
       84.0,
@@ -148,7 +148,7 @@
     "distant_triangles": 108
   },
   "MeridianConservatory": {
-    "triangles": 19268,
+    "triangles": 30780,
     "metres": [
       136.0,
       136.0,
@@ -163,11 +163,11 @@
     "collision_hulls": 0
   },
   "CivicBeacon": {
-    "triangles": 16608,
+    "triangles": 23296,
     "metres": [
-      74.86056518554688,
-      61.96625518798828,
-      437.0723571777344
+      75.80000305175781,
+      62.15599822998047,
+      437.07501220703125
     ],
     "materials": [
       "Brass",
@@ -177,7 +177,7 @@
     "collision_hulls": 0
   },
   "TerminalHall": {
-    "triangles": 20112,
+    "triangles": 33092,
     "metres": [
       33.55999755859375,
       80.95500183105469,
@@ -197,11 +197,11 @@
     "collision_hulls": 0
   },
   "SatellitePier": {
-    "triangles": 12524,
+    "triangles": 17076,
     "metres": [
       31.559999465942383,
       27.784799575805664,
-      20.159320831298828
+      20.159931182861328
     ],
     "materials": [
       "Brass",
@@ -217,7 +217,7 @@
     "collision_hulls": 0
   },
   "MaintenanceHangar": {
-    "triangles": 87456,
+    "triangles": 90096,
     "metres": [
       130.1999969482422,
       70.75,
@@ -238,11 +238,11 @@
     "collision_hulls": 13
   },
   "RailGuideway": {
-    "triangles": 4108,
+    "triangles": 6724,
     "metres": [
       25.0,
       5.760000228881836,
-      2.320000171661377
+      2.3540000915527344
     ],
     "materials": [
       "Deck",
@@ -254,11 +254,11 @@
     "distant_triangles": 20
   },
   "CarriageFittings": {
-    "triangles": 24096,
+    "triangles": 35872,
     "metres": [
       15.140000343322754,
-      2.4800000190734863,
-      0.6349999904632568
+      2.549999952316284,
+      0.7300000190734863
     ],
     "materials": [
       "Brass",
@@ -270,10 +270,10 @@
     "collision_hulls": 0
   },
   "RedbankMill": {
-    "triangles": 8820,
+    "triangles": 10172,
     "metres": [
       12.100000381469727,
-      13.375,
+      14.25,
       11.359999656677246
     ],
     "materials": [
@@ -287,11 +287,11 @@
     "collision_hulls": 0
   },
   "ColdstepHabitat": {
-    "triangles": 13088,
+    "triangles": 17116,
     "metres": [
-      12.899999618530273,
-      12.800000190734863,
-      6.599129676818848
+      13.069999694824219,
+      13.06670093536377,
+      6.599453449249268
     ],
     "materials": [
       "Carbon",
@@ -303,7 +303,7 @@
     "collision_hulls": 0
   },
   "AshgateKiln": {
-    "triangles": 8248,
+    "triangles": 12608,
     "metres": [
       12.699999809265137,
       13.300000190734863,
@@ -321,7 +321,7 @@
     "collision_hulls": 0
   },
   "RedbankCompressor": {
-    "triangles": 35764,
+    "triangles": 39300,
     "metres": [
       12.0,
       14.795000076293945,
@@ -341,7 +341,7 @@
     "collision_hulls": 1
   },
   "ColdstepReservoir": {
-    "triangles": 20520,
+    "triangles": 24424,
     "metres": [
       12.0,
       15.975000381469727,
@@ -361,7 +361,7 @@
     "collision_hulls": 2
   },
   "AshgateScrubber": {
-    "triangles": 9596,
+    "triangles": 14428,
     "metres": [
       12.0,
       13.014999389648438,
@@ -379,7 +379,7 @@
     "collision_hulls": 0
   },
   "ArchivePressureNode": {
-    "triangles": 23568,
+    "triangles": 43248,
     "metres": [
       14.559999465942383,
       11.649999618530273,
@@ -396,7 +396,7 @@
     "collision_hulls": 10
   },
   "ArchiveReturnRack": {
-    "triangles": 15900,
+    "triangles": 16040,
     "metres": [
       3.5999999046325684,
       0.6699999570846558,
@@ -414,7 +414,7 @@
     "collision_hulls": 1
   },
   "ExchangeOpticalBench": {
-    "triangles": 27196,
+    "triangles": 32800,
     "metres": [
       5.400000095367432,
       1.3070000410079956,
@@ -434,11 +434,11 @@
     "collision_hulls": 3
   },
   "QuarryBatchSilo": {
-    "triangles": 8148,
+    "triangles": 15224,
     "metres": [
       3.9000000953674316,
       3.9000000953674316,
-      7.259999752044678
+      7.530604839324951
     ],
     "materials": [
       "Cladding",

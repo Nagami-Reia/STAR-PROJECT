@@ -37,6 +37,7 @@ public:
     ESurveyBody ApronBody() const { return SurfaceBody; }
 
 private:
+    friend class FFieldworkCamera;
     struct FPart { UStaticMeshComponent* Mesh=nullptr; FVector Pivot=FVector::ZeroVector; };
     UPROPERTY() TObjectPtr<UCameraComponent> FlightCamera;
     UPROPERTY() TObjectPtr<USceneComponent> PlayerRig;

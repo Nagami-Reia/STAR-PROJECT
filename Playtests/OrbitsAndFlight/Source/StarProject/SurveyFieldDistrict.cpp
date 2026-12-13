@@ -16,6 +16,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "ProceduralMeshComponent.h"
 #include "UObject/ConstructorHelpers.h"
 
@@ -93,8 +94,11 @@ ASurveyFieldDistrict::ASurveyFieldDistrict()
         Lamp->SetupAttachment(RootComponent);
         Lamp->SetMobility(EComponentMobility::Movable);
         Lamp->SetIntensityUnits(ELightUnits::Lumens);
-        Lamp->SetIntensity(640.f);
-        Lamp->SetAttenuationRadius(1450.f);
+        Lamp->SetSourceRadius(24.f);
+        Lamp->SetSoftSourceRadius(32.f);
+        Lamp->SetSpecularScale(.46f);
+        Lamp->SetIntensity(480.f);
+        Lamp->SetAttenuationRadius(1180.f);
         Lamp->SetCastShadows(false);
         Lamp->SetMaxDrawDistance(16000.f);
         Lamp->MaxDistanceFadeRange=2500.f;
@@ -204,8 +208,12 @@ void ASurveyFieldDistrict::OnConstruction(const FTransform& Transform)
     for(UPointLightComponent* L : Lamps)
     {
         const bool Office=L->GetFName()==TEXT("CounterLamp");
-        L->SetRelativeLocation(Office?LocalPoint(66.,0.,3.8):LocalPoint(163.,22.,4.5));
-        L->SetLightColor(Body==ESurveyBody::Rime ? FLinearColor(.80f,.92f,1.f) : FLinearColor(1.f,.87f,.71f));
+        // A broad, slightly offset work lamp gives the clerk and samples the same key.
+        L->SetRelativeLocation(Office?LocalPoint(64.4,-1.05,3.45):LocalPoint(163.,22.,4.5));
+        L->SetLightColor(Office?FLinearColor(1.f,.66f,.36f):
+            (Body==ESurveyBody::Rime?FLinearColor(.87f,.94f,1.f):FLinearColor(1.f,.70f,.44f)));
+        L->SetIntensity(Office?375.f:525.f);
+        L->SetAttenuationRadius(Office?845.f:1250.f);
     }
     Machinery->SetRelativeLocation(LocalPoint(48.,18.,4.));
 }
@@ -227,6 +235,35 @@ void ASurveyFieldDistrict::BeginPlay()
     Face(*ExposureA,TEXT("FirstSampleFace"));
     if(Iron) Face(*ExposureB,TEXT("SecondSampleFace"));
     const double Hall=FloorM(65.,0.);
+    // Broad, shielded lights under the two cross members. The station is also
+    // lit in eclipse, without putting an outdoor skylight inside the building.
+    auto ReturnLight=[this](FVector At,FLinearColor Colour,float Lumens,float Reach)
+    {
+        auto* Lamp=NewObject<UPointLightComponent>(this);
+        Lamp->SetupAttachment(RootComponent);
+        Lamp->SetMobility(EComponentMobility::Movable);
+        Lamp->SetRelativeLocation(At);
+        Lamp->SetIntensityUnits(ELightUnits::Lumens);
+        Lamp->SetIntensity(Lumens);
+        Lamp->SetLightColor(Colour);
+        Lamp->SetSourceRadius(53.f);
+        Lamp->SetSoftSourceRadius(77.f);
+        Lamp->SetSpecularScale(.25f);
+        Lamp->SetCastShadows(false);
+        Lamp->SetAttenuationRadius(Reach);
+        Lamp->SetMaxDrawDistance(6300.f);
+        Lamp->MaxDistanceFadeRange=1900.f;
+        AddInstanceComponent(Lamp);
+        Lamp->RegisterComponent();
+    };
+    const FLinearColor HallHue=Ice?FLinearColor(.67f,.88f,1.f):Iron?FLinearColor(1.f,.78f,.55f):FLinearColor(1.f,.84f,.64f);
+    ReturnLight(FVector(60.79,-2.64,Hall+3.89)*100.,HallHue,Iron?282.f:Ice?475.f:682.f,785.f);
+    ReturnLight(FVector(66.06,2.64,Hall+3.89)*100.,HallHue,Iron?216.f:Ice?428.f:510.f,715.f);
+    if(Ice)
+    {
+        for(const double X:{152.,173.})
+            ReturnLight(LocalPoint(X,22.8,3.16),FLinearColor(.96f,.95f,1.f),366.f,970.f);
+    }
     auto Structure=[&](const TCHAR* Name,double X,double Y,double Z,double HeightScale=1.)
     {
         auto* Part=SurveyArt::Attach(*this,TEXT("SettlementArt"),Name,FVector(X,Y,Z)*100.,FVector(1.,1.,HeightScale));
@@ -241,12 +278,26 @@ void ASurveyFieldDistrict::BeginPlay()
     };
     Structure(TEXT("FieldHallThreshold"),57.60,0.,Hall);
     Structure(TEXT("FieldHallShell"),65.,0.,Hall);
+    SurveyArt::Attach(*this,TEXT("SettlementArt"),Iron?TEXT("RedbankEaves"):Ice?TEXT("ColdstepEaves"):TEXT("AshgateEaves"),
+        FVector(65.,0.,Hall)*100.);
+    SurveyArt::Attach(*this,TEXT("SettlementArt"),TEXT("FieldHallBays"),FVector(65.,0.,Hall)*100.);
     Structure(TEXT("FieldDesk"),66.60,0.,Hall);
     // Keep the visitor's writing space and both sample scales clear.
     const FVector Worktop=FVector(66.60,0.,Hall+1.167)*100.;
     SurveyArt::Attach(*this,TEXT("Workshop"),TEXT("BenchVice"),Worktop+FVector(38.,-192.,0.),FVector::OneVector,90.f);
     SurveyArt::Attach(*this,TEXT("Workshop"),Ice?TEXT("Spanner"):TEXT("Hammer"),Worktop+FVector(32.,84.,0.),FVector::OneVector,Ice?-21.f:27.f);
-    Structure(TEXT("SurveyDeskClerk"),67.90,-.12,Hall+.10);
+    // The posed clerk has a 55 cm lateral offset and soles 10 cm below the pivot.
+    auto* Clerk=Structure(TEXT("SurveyDeskClerk"),67.63,.51,Hall+.25);
+    if(Clerk)
+    {
+        const int32 Band=Clerk->GetMaterialIndex(TEXT("Staff_Web"));
+        if(Band!=INDEX_NONE)
+        {
+            auto* Binding=Clerk->CreateDynamicMaterialInstance(Band);
+            if(Binding)Binding->SetVectorParameterValue(TEXT("Pigment"),Ice?FLinearColor(.07f,.18f,.22f):
+                Iron?FLinearColor(.24f,.08f,.032f):FLinearColor(.30f,.205f,.085f));
+        }
+    }
     const double TransitEast=Iron?147.:Ice?161.:168.;
     SurveyArt::PlaceFieldEquipment(*this,TEXT("FieldTransit"),LocalPoint(TransitEast,18.4,0.),73.f);
     SurveyArt::PlaceFieldEquipment(*this,TEXT("CoreTrolley"),LocalPoint(Ice?62.:57.,-5.8,.18),Iron?-25.f:12.f);
@@ -339,12 +390,19 @@ void ASurveyFieldDistrict::BeginPlay()
 
 void ASurveyFieldDistrict::DisplayDust(const SurveyWeather::FRedbankDust& Dust)
 {
+    const double Seconds=GetWorld()->GetTimeSeconds();
     for(int I=0;I<RoadPlume.Num();++I)
     {
         const double E=80.5+7.*(I%8),N=6.+7.*(I/8);
         // The UE radial kernel integrates to 3*pi*r²/8 on the horizontal lattice.
         constexpr double KernelWeight=49./(.375*UE_DOUBLE_PI*6.4*6.4);
-        const float Extinction=Dust.Extinction(E,N,1.75)*KernelWeight;
+        // Advect the fine wisps towards the gallery, using the simulated strip
+        // for both ends of the vertical profile. The sheltered edge catches less.
+        const double Gust=FMath::Sin(.38*E+.62*N+1.36*Seconds);
+        const double Foot=Dust.Extinction(E,N+.38*Gust,.65);
+        const double Shoulder=Dust.Extinction(E,N,2.15);
+        const double Coverage=FMath::Lerp(.62,1.,FMath::SmoothStep(4.,11.,N));
+        const float Extinction=KernelWeight*Coverage*FMath::Lerp(Shoulder,Foot,.22+.12*Gust);
         RoadPlume[I]->SetVisibility(Extinction>.0001f);
         RoadPlume[I]->SetRadialFogExtinction(Extinction);
     }

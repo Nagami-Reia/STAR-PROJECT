@@ -37,6 +37,36 @@
     ],
     "collision": []
   },
+  "AftPortShoe": {
+    "materials": [
+      "M_Metal_Bare",
+      "M_Gear_Enamel",
+      "M_Shoe_Rubber",
+      "M_Cockpit_FrameMatte"
+    ],
+    "triangles": 12540,
+    "pivot_m": [
+      -4.610000133514404,
+      1.0800000429153442,
+      -0.4399999976158142
+    ],
+    "collision": []
+  },
+  "AftPortPad": {
+    "materials": [
+      "M_Shoe_Rubber",
+      "M_Metal_Bare",
+      "M_Gear_Enamel",
+      "M_Cockpit_FrameMatte"
+    ],
+    "triangles": 6032,
+    "pivot_m": [
+      -6.130000114440918,
+      1.6299999952316284,
+      -1.9900000095367432
+    ],
+    "collision": []
+  },
   "AftStarboardLeg": {
     "materials": [
       "M_Metal_Bare",
@@ -50,6 +80,36 @@
       -4.610000133514404,
       -1.0800000429153442,
       -0.4399999976158142
+    ],
+    "collision": []
+  },
+  "AftStarboardShoe": {
+    "materials": [
+      "M_Metal_Bare",
+      "M_Gear_Enamel",
+      "M_Shoe_Rubber",
+      "M_Cockpit_FrameMatte"
+    ],
+    "triangles": 12540,
+    "pivot_m": [
+      -4.610000133514404,
+      -1.0800000429153442,
+      -0.4399999976158142
+    ],
+    "collision": []
+  },
+  "AftStarboardPad": {
+    "materials": [
+      "M_Shoe_Rubber",
+      "M_Metal_Bare",
+      "M_Gear_Enamel",
+      "M_Cockpit_FrameMatte"
+    ],
+    "triangles": 6032,
+    "pivot_m": [
+      -6.130000114440918,
+      -1.6299999952316284,
+      -1.9900000095367432
     ],
     "collision": []
   },
@@ -69,6 +129,36 @@
     ],
     "collision": []
   },
+  "NosePortShoe": {
+    "materials": [
+      "M_Metal_Bare",
+      "M_Gear_Enamel",
+      "M_Shoe_Rubber",
+      "M_Cockpit_FrameMatte"
+    ],
+    "triangles": 12540,
+    "pivot_m": [
+      1.0299999713897705,
+      0.8799999952316284,
+      -0.4399999976158142
+    ],
+    "collision": []
+  },
+  "NosePortPad": {
+    "materials": [
+      "M_Shoe_Rubber",
+      "M_Metal_Bare",
+      "M_Gear_Enamel",
+      "M_Cockpit_FrameMatte"
+    ],
+    "triangles": 6032,
+    "pivot_m": [
+      2.5299999713897705,
+      1.5099999904632568,
+      -1.9900000095367432
+    ],
+    "collision": []
+  },
   "NoseStarboardLeg": {
     "materials": [
       "M_Metal_Bare",
@@ -82,6 +172,36 @@
       1.0299999713897705,
       -0.8799999952316284,
       -0.4399999976158142
+    ],
+    "collision": []
+  },
+  "NoseStarboardShoe": {
+    "materials": [
+      "M_Metal_Bare",
+      "M_Gear_Enamel",
+      "M_Shoe_Rubber",
+      "M_Cockpit_FrameMatte"
+    ],
+    "triangles": 12540,
+    "pivot_m": [
+      1.0299999713897705,
+      -0.8799999952316284,
+      -0.4399999976158142
+    ],
+    "collision": []
+  },
+  "NoseStarboardPad": {
+    "materials": [
+      "M_Shoe_Rubber",
+      "M_Metal_Bare",
+      "M_Gear_Enamel",
+      "M_Cockpit_FrameMatte"
+    ],
+    "triangles": 6032,
+    "pivot_m": [
+      2.5299999713897705,
+      -1.5099999904632568,
+      -1.9900000095367432
     ],
     "collision": []
   },
@@ -121,7 +241,7 @@
       "M_Cockpit_FrameMatte",
       "M_Metal_Bare"
     ],
-    "triangles": 768,
+    "triangles": 1528,
     "pivot_m": [
       0.0,
       0.0,
@@ -134,131 +254,11 @@
       "M_Hull_Paint",
       "M_Cockpit_FrameMatte"
     ],
-    "triangles": 216,
+    "triangles": 1084,
     "pivot_m": [
       0.0,
       0.0,
       0.0
-    ],
-    "collision": []
-  },
-  "AftPortShoe": {
-    "materials": [
-      "M_Metal_Bare",
-      "M_Gear_Enamel",
-      "M_Shoe_Rubber",
-      "M_Cockpit_FrameMatte"
-    ],
-    "triangles": 11224,
-    "pivot_m": [
-      -4.610000133514404,
-      1.0800000429153442,
-      -0.4399999976158142
-    ],
-    "collision": []
-  },
-  "AftStarboardShoe": {
-    "materials": [
-      "M_Metal_Bare",
-      "M_Gear_Enamel",
-      "M_Shoe_Rubber",
-      "M_Cockpit_FrameMatte"
-    ],
-    "triangles": 11224,
-    "pivot_m": [
-      -4.610000133514404,
-      -1.0800000429153442,
-      -0.4399999976158142
-    ],
-    "collision": []
-  },
-  "NosePortShoe": {
-    "materials": [
-      "M_Metal_Bare",
-      "M_Gear_Enamel",
-      "M_Shoe_Rubber",
-      "M_Cockpit_FrameMatte"
-    ],
-    "triangles": 11224,
-    "pivot_m": [
-      1.0299999713897705,
-      0.8799999952316284,
-      -0.4399999976158142
-    ],
-    "collision": []
-  },
-  "NoseStarboardShoe": {
-    "materials": [
-      "M_Metal_Bare",
-      "M_Gear_Enamel",
-      "M_Shoe_Rubber",
-      "M_Cockpit_FrameMatte"
-    ],
-    "triangles": 11224,
-    "pivot_m": [
-      1.0299999713897705,
-      -0.8799999952316284,
-      -0.4399999976158142
-    ],
-    "collision": []
-  },
-  "AftPortPad": {
-    "materials": [
-      "M_Shoe_Rubber",
-      "M_Metal_Bare",
-      "M_Gear_Enamel",
-      "M_Cockpit_FrameMatte"
-    ],
-    "triangles": 3984,
-    "pivot_m": [
-      -6.130000114440918,
-      1.6299999952316284,
-      -1.9900000095367432
-    ],
-    "collision": []
-  },
-  "AftStarboardPad": {
-    "materials": [
-      "M_Shoe_Rubber",
-      "M_Metal_Bare",
-      "M_Gear_Enamel",
-      "M_Cockpit_FrameMatte"
-    ],
-    "triangles": 3984,
-    "pivot_m": [
-      -6.130000114440918,
-      -1.6299999952316284,
-      -1.9900000095367432
-    ],
-    "collision": []
-  },
-  "NosePortPad": {
-    "materials": [
-      "M_Shoe_Rubber",
-      "M_Metal_Bare",
-      "M_Gear_Enamel",
-      "M_Cockpit_FrameMatte"
-    ],
-    "triangles": 3984,
-    "pivot_m": [
-      2.5299999713897705,
-      1.5099999904632568,
-      -1.9900000095367432
-    ],
-    "collision": []
-  },
-  "NoseStarboardPad": {
-    "materials": [
-      "M_Shoe_Rubber",
-      "M_Metal_Bare",
-      "M_Gear_Enamel",
-      "M_Cockpit_FrameMatte"
-    ],
-    "triangles": 3984,
-    "pivot_m": [
-      2.5299999713897705,
-      -1.5099999904632568,
-      -1.9900000095367432
     ],
     "collision": []
   }

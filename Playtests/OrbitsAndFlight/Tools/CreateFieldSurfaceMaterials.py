@@ -100,10 +100,23 @@ def build_ground(surface):
 
 def build_stars(stars):
     stars.set_editor_property("shading_model", ue.MaterialShadingModel.MSM_UNLIT)
-    level = expression(stars, ue.MaterialExpressionScalarParameter, -300, 0)
+    stars.set_editor_property("blend_mode",ue.BlendMode.BLEND_ADDITIVE)
+    stars.set_editor_property("two_sided",True)
+    level = expression(stars, ue.MaterialExpressionScalarParameter, -760, 0)
     level.set_editor_property("parameter_name", "StarLevel")
     level.set_editor_property("default_value", 1.)
-    assert edit.connect_material_property(level, "", ue.MaterialProperty.MP_EMISSIVE_COLOR)
+    coords=expression(stars,ue.MaterialExpressionTextureCoordinate,-760,180)
+    colour=expression(stars,ue.MaterialExpressionVertexColor,-760,320)
+    starlight=custom(stars,"""
+        float2 p=2.*UV-1.;
+        float r2=dot(p,p);
+        float energy=.19+1.95*Intensity;
+        float width=max(.013,.16*dot(fwidth(p),fwidth(p)));
+        float psf=exp2(-6.4*r2/(1.+width))/(1.+width);
+        float halo=.082*Intensity*exp2(-3.8*r2);
+        return Level*StarTint*energy*(psf+halo)*(1.-smoothstep(.67,1.,r2));
+    """,[("Level",level,""),("UV",coords,""),("StarTint",colour,""),("Intensity",colour,"A")])
+    assert edit.connect_material_property(starlight, "", ue.MaterialProperty.MP_EMISSIVE_COLOR)
 
 
 def build_horizon(night):
@@ -134,6 +147,11 @@ for name, build in (("M_FieldRegolith", build_ground),
     if assets.does_asset_exist(path):
         mat = ue.load_asset(path)
         assert mat
+        if name=="M_SurveyStarlight":
+            active = edit.get_material_property_input_node(mat,ue.MaterialProperty.MP_EMISSIVE_COLOR)
+            if not isinstance(active,ue.MaterialExpressionCustom) or 'StarTint' not in active.get_editor_property('code'):
+                build(mat)
+                finish(mat)
         if name == "M_FieldRegolith":
             normal = edit.get_material_property_input_node(mat, ue.MaterialProperty.MP_NORMAL)
             assert isinstance(normal, ue.MaterialExpressionCustom), "Missing field relief material node"

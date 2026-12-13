@@ -45,6 +45,10 @@ for side in (-1, 1):
     for j in range(22):
         x = -.421+j*.040
         tread.append(kit.beam("Pressed chequer", (x-.007,side*.117,-.001),(x+.007,side*.134,-.001),.004,.0025,polished,.0007,.65))
+for sign in (-1,1):
+    tread.append(kit.box("Returned safety lip",(0,sign*.132,-.031),(.879,.010,.024),metal,.004,.32))
+    for x in (-.226,.205):
+        tread.append(kit.box("Boot contact surface",(x,sign*.125,-.0005),(.153,.012,.0016),polished,.0007,.74))
 kit.export("CrewExtensionTread", tread)
 
 kit.group("Telescopic load channel")
@@ -58,11 +62,19 @@ slide.append(kit.box("Travel slot", (0,.042,.69),(.015,.004,.54),dark,.002))
 slide.append(kit.box("Lock shoulder", (0,.009,.785),(.070,.088,.060),metal,.004,.38))
 pin(slide,0,.008,.77,.035,.009)
 pin(slide,0,0,.10,.031,.011)
+for z in (.438,.932):
+    slide.append(kit.box("Guide stop",(0,.043,z),(.031,.008,.018),metal,.002))
+for x in (-.019,.019):
+    slide.append(kit.box("Slider runner",(x,.039,.682),(.003,.004,.578),polished,.001,.53))
 kit.export("CrewExtensionSlide", slide)
 
 kit.group("Handrail and sleeves")
 rail = [kit.tube("Handrail", (0,0,0),(0,0,1),.023,yellow,sides=24,wear=.29),
         kit.tube("Crimped join", (0,0,.02),(0,0,.095),.026,metal,sides=20)]
+rail.append(kit.tube("Rail return",(0,0,.978),(0,0,.995),.024,metal,end_radius=.022,sides=32))
+rail.append(kit.tube("Spun rail cap",(0,0,.995),(0,0,1.),.022,metal,end_radius=.017,sides=32))
+for z in (.025,.089):
+    rail.append(kit.ring("Crimp bead",(0,0,z),(0,0,1),.026,.0017,metal,32))
 kit.export("CrewExtensionRail", rail)
 post = [kit.tube("Lower socket", (0,0,0),(0,0,.23),.023,dark,sides=20),
         kit.tube("Upright", (0,0,.16),(0,0,.975),.0185,yellow,sides=20,wear=.31),
@@ -70,6 +82,8 @@ post = [kit.tube("Lower socket", (0,0,0),(0,0,.23),.023,dark,sides=20),
 for z in (.16,.21):
     post.append(kit.ring("Swage band",(0,0,z),(0,0,1),.023,.003,polished))
 pin(post,0,0,.075,.025,.007)
+post.append(kit.tube("Exposed slider",(0,0,.23),(0,0,.402),.019,polished,sides=32))
+post.append(kit.ring("Socket gland",(0,0,.231),(0,0,1),.021,.003,metal,32))
 kit.export("CrewExtensionPost", post)
 
 kit.group("Pivoting ground shoe")
@@ -80,6 +94,8 @@ for side in (-1,1):
     for y in (-.065,.065):
         shoe.append(kit.tube("Shoe bolt",(side*.047,y,.050),(side*.047,y,.055),.008,polished,sides=6))
 pin(shoe,0,0,.085,.050,.014)
+for y in (-.080,-.048,-.016,.016,.048,.080):
+    shoe.append(kit.box("Serrated sole pad",(0,y,.008),(.161,.021,.016),rubber,.004,.55))
 kit.export("CrewExtensionShoe", shoe)
 
 kit.group("Folded stair cassette")
@@ -92,5 +108,9 @@ for i in range(4):
     cassette.append(kit.box("Nested slide end",(0,-.31+i*.006,-.041+i*.022),(.796-i*.022,.055,.016),metal,.004,.36))
 for y in (-.265,.265):
     cassette.append(kit.box("Cassette cross member",(0,y,.04),(.81,.041,.016),dark,.003))
+for side in (-1,1):
+    cassette.append(kit.box("Folded cassette flange",(0,-.333,.045*side),(.811,.018,.014),metal,.004))
+    cassette.append(kit.box("Recessed slide wall",(side*.391,-.201,0),(.012,.214,.087),dark,.003))
+cassette.append(kit.box("Cassette throat",(0,-.222,0),(.775,.018,.082),dark,.002))
 kit.export("CrewExtensionCassette",cassette)
 print("BOARDING_EXTENSION_EXPORTED", {name: data["triangles"] for name,data in kit.exports.items()})

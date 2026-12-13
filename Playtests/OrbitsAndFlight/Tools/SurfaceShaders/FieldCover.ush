@@ -1,0 +1,16 @@
+// P is the bind pose position in centimetres. Keep dirt attached during skinning.
+float3 n=abs(cross(ddx(P),ddy(P)));
+float3 w=pow(n/max(.0001,max(n.x,max(n.y,n.z))),3.);
+w/=max(dot(w,1.),.0001);
+float3 q=P/24.;
+float thread=w.x*Texture2DSample(Cloth,ClothSampler,q.yz).r
+    +w.y*Texture2DSample(Cloth,ClothSampler,q.xz+float2(.37,.22)).r
+    +w.z*Texture2DSample(Cloth,ClothSampler,q.xy+float2(.63,.34)).r;
+float broad=Texture2DSample(Cloth,ClothSampler,(P.xz+.61*P.yx)/84.).r;
+float soil=saturate(.51+(broad-.5)*2.1+(thread-.5)*.71);
+float3 textile=Tint*clamp(.95+(thread-.5)*1.45+(broad-.5)*.67,.47,1.35);
+float patches=1.-smoothstep(4.,8.,abs(P.z-50.));
+float lower=1.-smoothstep(7.,44.+16.*soil,P.z);
+float contact=saturate(lower+.24*patches*w.x+.19*(1.-smoothstep(4.,12.,abs(P.z-96.))));
+float3 dust=lerp(float3(.128,.082,.046),float3(.295,.219,.151),soil);
+return lerp(textile,dust,contact*(.105+.29*soil));

@@ -126,17 +126,55 @@ def mapped_hull(group="Hull",piece="Hull"):
             v=.5+y/w if view=="top" else .5-z/h
             layer.data[li].uv=((t[0]+(t[2]-t[0])*min(1.,max(0.,u)))/2048.,1.-(t[1]+(t[3]-t[1])*min(1.,max(0.,v)))/2048.)
         face.use_smooth=True
-    mod=o.modifiers.new("Production skin topology","DECIMATE");mod.ratio=.43
+    # Relax voxel stair steps before reducing the skin. Do not shrink the
+    # aperture or fittings. The atlas coordinates remain attached to the vertices.
+    soft=o.modifiers.new("Fair the skin","SMOOTH")
+    soft.factor=.36;soft.iterations=3 if piece=="Hull" else 1
+    mod=o.modifiers.new("Production skin topology","DECIMATE");mod.ratio=.53
     return o
+
+def service_panels(hull):
+    # Cast onto the evaluated enamel surface so neither edge of a trim strip floats.
+    bpy.context.view_layer.update()
+    shell=hull.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    def line(a,b,finish,width,n):
+        prev=None
+        for i in range(n+1):
+            x,y=Vector(a).lerp(Vector(b),i/n)
+            hit,p,normal,_=shell.ray_cast((x,y,6.),(0.,0.,-1.))
+            if not hit or abs(normal.z)<.25:
+                prev=None
+                continue
+            q=Vector((p.x,p.y,p.z+.003))
+            if prev is not None and abs(prev.z-q.z)<.16:
+                beam("Flush service trim",prev,q,width,min(.037,width*.54),finish)
+            prev=q
+    for s in (-1.,1.):
+        if NAME=="Tern":
+            line((-.98,s*1.62),(-2.05,s*3.63),"Boot",.052,14)
+            line((-.88,s*1.65),(-1.94,s*3.62),"Amber",.106,14)
+            line((-.03,s*.77),(1.97,s*.735),"Boot",.061,13)
+        elif NAME=="Wisp":
+            line((-.29,s*.86),(-1.26,s*1.81),"Alloy",.107,13)
+            line((-.36,s*.82),(-1.33,s*1.79),"Boot",.032,13)
+            line((.35,s*.39),(1.91,s*.259),"Chrome",.048,12)
+        else:
+            for x in (3.46,-3.41):
+                for dx,w,mat in ((0.,.18,"Amber"),(.184,.056,"Boot")):
+                    line((x+dx,0.),(x+dx,s*2.34),mat,w,15)
+            line((-5.01,s*1.78),(4.1,s*1.78),"Boot",.091,44)
 
 def gear(label,x,y,z,main=True):
     group="Gear"+label
-    mapped_hull(group,"Strut"+label)
     bottom=-1.64 if main else -1.78
     radius=.381 if main else .350
     axle=Vector((x-.05,y*.981 if main else y,bottom+radius))
     pivot=Vector((x+.22 if main else x-.34,y*.933 if main else y,z))
     PIVOTS[group]=tuple(pivot)
+    cylinder(label+" trunnion",pivot+Vector((0.,-.17,0.)),pivot+Vector((0.,.17,0.)),.126,"Alloy",group,20)
+    sleeve=pivot.lerp(axle,.58)
+    cylinder(label+" sliding sleeve",sleeve,sleeve.lerp(axle,.31),.104,"Alloy",group,20,.093)
+    torus(label+" gland seal",sleeve.lerp(axle,.31),axle-sleeve,.084,.015,"Boot",group)
     cylinder(label+" torque tube",pivot,axle+Vector((.055,0,.30)),.093,"Alloy",group)
     cylinder(label+" piston",axle+Vector((.055,0,.33)),axle,.060,"Chrome",group)
     for step in range(6):
@@ -149,10 +187,23 @@ def gear(label,x,y,z,main=True):
     cylinder(label+" spindle",axle+Vector((0,-.143,0)),axle+Vector((0,.143,0)),.11,"Alloy",group)
     tyre=torus(label+" tyre",axle,(0,1,0),radius*.69,radius*.31,"Tyre",group)
     tyre.scale.z=1.42 if main else 1.35
+    # Wheel local XY is radial. Cut a short contact patch into the bottom arc
+    # and let the sidewall bulge just outside the bead.
+    rot=tyre.rotation_euler.to_matrix()
+    for v in tyre.data.vertices:
+        direction=rot@v.co
+        if direction.z<-radius*.83:
+            direction.z=max(direction.z,-radius*.972)
+            direction.y*=1.043
+            v.co=rot.transposed()@direction
     for side in (-1,1):
         c=axle+Vector((0,side*.143,0))
         cylinder(label+" rim",c,c+Vector((0,side*.022,0)),radius*.43,"Alloy",group,24)
         torus(label+" rim bead",c,(0,1,0),radius*.49,.021,"Chrome",group)
+        torus(label+" rolled sidewall",c-Vector((0,side*.012,0)),(0,1,0),radius*.786,.006,"Tyre",group)
+        torus(label+" inset rim",c+Vector((0,side*.024,0)),(0,1,0),radius*.34,.012,"Boot",group)
+        cylinder(label+" rim well",c+Vector((0,side*.022,0)),c+Vector((0,side*.025,0)),radius*.299,"Boot",group,28)
+        cylinder(label+" hub",c+Vector((0,side*.019,0)),c+Vector((0,side*.046,0)),radius*.146,"Chrome",group,20)
         for i in range(6):
             ph=2.*math.pi*i/6
             pos=c+Vector((radius*.31*math.cos(ph),side*.026,radius*.31*math.sin(ph)))
@@ -166,6 +217,11 @@ def cockpit():
     box("Seat back",(.95,0.,.36),(.18,.72,.83),"Seat",name,.075,rot=(0.,-.14,0.))
     for side in (-1,1):
         box("Shoulder webbing",(.998,side*.18,.43),(.052,.081,.67),"Webbing",name,.015,rot=(0.,-.15,side*.055))
+        box("Side bolster",(1.32,side*.303,.125),(.566,.109,.139),"Seat",name,.038)
+        box("Belt slide",(1.037,side*.18,.414),(.022,.109,.078),"Bronze",name,.006)
+        beam("Lap web",(1.18,side*.329,.196),(1.54,side*.112,.133),.069,.019,"Webbing",name)
+        for i in range(3):
+            beam("Seat piping",(1.184+i*.16,side*.082,.10),(1.184+i*.16,side*.28,.10),.013,.013,"Boot",name)
         box("Lap clasp",(1.51,side*.19,.131),(.18,.081,.026),"Bronze",name,.005)
         box("Side console",(1.86,side*.55,.16),(1.57,.20,.40),"Belly",name,.047)
         for i in range(6):
@@ -187,18 +243,23 @@ def cockpit():
     rows=[(3.48,.19,.57,.64),(3.24,.39,.61,.74),(2.05,.705,.66,1.23),(.76,.704,.68,1.29),(.25,.63,.66,1.237)]
     ribs=[]
     for x,w,low,top in rows:
-        ribs.append([(x,-w,low),(x,-w*.37,top-.045),(x,0.,top),(x,w*.37,top-.045),(x,w,low)])
+        ribs.append([(x,-w*math.cos(math.pi*j/16),low+(top-low)*math.sin(math.pi*j/16)**.76) for j in range(17)])
     group="Canopy";PIVOTS[group]=(.25,0.,.70)
+    verts=[p for rib in ribs for p in rib]
+    faces=[]
     for i in range(4):
-        for j in range(4):
-            sheet("Amber pressure glazing",[ribs[i][j],ribs[i+1][j],ribs[i+1][j+1],ribs[i][j+1]],"Glazing",group)
-        for j in (0,4):
+        for j in range(16):
+            a=i*17+j
+            faces.append((a,a+1,a+18,a+17))
+        for j in (0,16):
             beam("Glazing gasket",ribs[i][j],ribs[i+1][j],.053,.045,"Boot",group)
+    glass=mesh("Formed pressure canopy",verts,faces,"Glazing",group)
+    for face in glass.data.polygons:face.use_smooth=True
     for i in (0,2,3,4):
-        for j in range(4):
+        for j in range(16):
             beam("Canopy bow",ribs[i][j],ribs[i][j+1],.040 if i==2 else .054,.049,"Alloy",group)
     for i in range(4):
-        for j in (1,3):
+        for j in (4,12):
             cylinder("Glazing edge",ribs[i][j],ribs[i+1][j],.012,"Bronze",group,8)
 
 def tail_fin(side):
@@ -238,14 +299,22 @@ def tern():
             box("Heat exchanger",(-5.49,y,.195+i*.086),(.045,.75,.022),"Bronze",fillet=.004)
         group="Elevon"+letter;PIVOTS[group]=(-2.38,side*3.15,.14)
         pts=[(-1.92,side*3.91,.20),(-2.22,side*3.06,.24),(-3.63,side*2.61,.23),(-3.17,side*3.27,.18)]
-        surf=sheet("Hinged trailing panel",pts,"Primer",group)
-        solid=surf.modifiers.new("Edges","SOLIDIFY");solid.thickness=.026
+        top=[Vector(p) for p in pts]
+        bottom=[v-Vector((0.,0.,.046 if j<2 else .016)) for j,v in enumerate(top)]
+        faces=[(0,1,2,3),(7,6,5,4)]+[(j,(j+4),(j+1)%4+4,(j+1)%4) for j in range(4)]
+        if (top[1]-top[0]).cross(top[2]-top[0]).z<0:faces=[f[::-1] for f in faces]
+        bevel(mesh("Tapered trailing panel",top+bottom,faces,"Primer",group),.005)
+        cylinder("Recessed hinge barrel",top[0],top[1],.024,"Alloy",group,12)
         for frac in (.19,.78):
             q=Vector(pts[0]).lerp(Vector(pts[2]),frac)
             cylinder("Elevon hinge",q-Vector((0,.060,0)),q+Vector((0,.060,0)),.035,"Alloy",group)
         bay="Bay"+letter;PIVOTS[bay]=(-.21,side*.77,-.39)
         box("Signal bay gasket",(-.22,side*.88,-.476),(1.15,.45,.09),"Boot",fillet=.038)
         box("Relay spool door",(-.22,side*.89,-.532),(1.09,.39,.035),"Primer",bay,.012)
+        for x in (-.697,-.22,.257):
+            box("Inside fold",(x,side*.89,-.509),(.029,.331,.027),"Primer",bay,.006)
+        for y0 in (.726,1.05):
+            box("Rolled door hem",(-.22,side*y0,-.549),(.967,.017,.012),"Bronze",bay,.004)
         for xx in (-.61,.17):
             box("Door latch",(xx,side*.90,-.553),(.07,.068,.022),"Bronze",bay,.004)
         # Isolated physical modules for service and emergency-return display.
@@ -264,12 +333,20 @@ def other():
         for s in (-1,1):
             y=s*.82
             box("Courier jack socket",(-.52,y,.49),(.22,.16,.045),"Chrome")
+            box("Socket recess",(-.52,y,.519),(.152,.104,.022),"Boot",fillet=.006)
+            for xx in (-.581,-.459):
+                cylinder("Socket pin",(xx,y,.51),(xx,y,.536),.018,"Alloy",vertices=8)
             for k in range(4):
                 box("Air exchange fin",(-1.47-k*.11,s*1.03,.34),(.045,.30,.035),"Alloy",fillet=.007)
     else:
         for s in (-1,1):
             y=s*2.28
             for x in (2.24,-2.57):
+                for z in (.494,1.31):
+                    beam("Freight sill",(x-.85,y,z),(x+.85,y,z),.082,.084,"Belly")
+                beam("Tiedown bar",(x-.71,y*1.014,1.19),(x+.71,y*1.014,1.19),.047,.046,"Amber")
+                for dx in (-.625,.625):
+                    box("Wear block",(x+dx,y*1.012,.47),(.23,.11,.171),"Boot",fillet=.032)
                 for xx in (x-.85,x+.85):
                     beam("Freight latch guard",(xx,y,.45),(xx,y,1.35),.072,.085,"Amber")
                     box("Latch barrel",(xx,y*1.015,.70),(.22,.14,.18),"Chrome")
@@ -349,7 +426,8 @@ def main():
         mat("Glazing",(.60,.37,.13),.18,.17,.17)
         image_material(NAME+"Paint",NAME+"_Enamel.png",NAME+"_Finish.png",NAME+"_Panels.png")
         if NAME=="Tern":image_material("Instruments","Tern_Instruments.png")
-        mapped_hull()
+        hull=mapped_hull()
+        service_panels(hull)
         if NAME=="Tern":tern()
         else:other()
         bpy.context.view_layer.update()

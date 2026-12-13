@@ -126,16 +126,21 @@ void UCivilShiftCrew::TickComponent(float Dt,ELevelTick Type,FActorComponentTick
     }
     else
     {
-        const double Stroke=.5-.5*FMath::Cos(T*(Task==ECivilWork::Lamps?.66:1.18));
-        const double Cycle=.5+.5*FMath::Sin(T*.16);
-        Pose.Reach=.30+.48*Stroke;
-        Pose.LookPitch=Task==ECivilWork::Transit?-4.:-24.;
-        Pose.LookYaw=9.*FMath::Sin(T*.52);
+        const bool Waiting=Task==ECivilWork::Transit;
+        const bool Sorting=Task==ECivilWork::Counter;
+        const double Rate=Task==ECivilWork::Lamps?.66:Waiting?.35:Sorting?.94:1.41;
+        const double Cycle=.5+.5*FMath::Sin(T*.16+Phase*.43);
+        const double Pause=FMath::SmoothStep(.75,.98,Cycle);
+        const double Stroke=(.5-.5*FMath::Cos(T*Rate+.38*FMath::Sin(.29*T)))*(1.-.83*Pause);
+        Pose.Reach=Waiting?.12+.07*Stroke:.30+.48*Stroke;
+        Pose.LookPitch=Waiting?-4.+6.*Cycle:-24.+Pause*18.;
+        Pose.LookYaw=(Waiting?22.:9.)*FMath::Sin(T*.52)+Pause*12.;
         const double Height=Task==ECivilWork::Repair?76.:Task==ECivilWork::Counter?87.:Task==ECivilWork::Lamps?89.:126.;
         const double Forward=Task==ECivilWork::Repair?45.:39.;
         Pose.HandTargets[0]=Site.TransformPosition(FVector(Forward-7.,-17.,Height-3.));
-        Pose.HandTargets[1]=Site.TransformPosition(FVector(Forward+3.*Stroke,12.+7.*Cycle,Height+8.*Stroke));
-        Pose.StandingLean=FVector(6.*Stroke,0.,0.);
+        Pose.HandTargets[1]=Site.TransformPosition(FVector(Forward+3.*Stroke,
+            12.+7.*Cycle+(Sorting?10.*FMath::Sin(.91*T):0.),Height+8.*Stroke));
+        Pose.StandingLean=FVector((Waiting?1.:6.)*Stroke,1.38*FMath::Sin(.57*T),0.);
     }
     Worker->Pose(Pose);
 }

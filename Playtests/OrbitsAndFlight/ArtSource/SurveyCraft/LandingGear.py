@@ -32,6 +32,8 @@ def round_pad(kit, lower, ankle):
     disc("Forged circular landing pad",ground+.036,radius,.042,radius,ALLOY)
     disc("Pad crown",ground+.078,.240,.043,radius-.012,PAINT)
     disc("Ankle pedestal",ground+.119,.170,.060,.235,STEEL)
+    lower.append(kit.ring("Sole bead",axis+Z*(ground+.032),Z,radius-.005,.004,STEEL,64))
+    lower.append(kit.ring("Swaged shoe edge",axis+Z*(ground+.069),Z,radius-.005,.005,ALLOY,64))
     for n in range(16):
         angle = n*math.tau/16.
         v = Vector((math.cos(angle),math.sin(angle),0.))
@@ -95,6 +97,13 @@ def build_leg(kit, pivot, ankle, separate_pad=False):
     ram(lower,"Gland sleeve",.49,.535,.151,.16,ALLOY)
     ram(lower,"Main oleo barrel",.535,.865,.160,.145,PAINT)
     ram(lower,"Axle end taper",.865,.968,.144,.080,ALLOY)
+    ram(lower,"Barrel wiper",.478,.495,.126,.145,RUBBER)
+    collar(lower,"Dust lip",.480,.126,.004,RUBBER)
+    for t,r in ((.606,.157),(.785,.149)):
+        ram(lower,"Cylinder restraint band",t-.007,t+.007,r+.004,r+.003,STEEL)
+        for s in (-1,1):
+            p=at(t,s*r)
+            lower.append(kit.tube("Split clamp stud",p,p+transverse*(s*.012),.012,ALLOY,sides=6))
     for t,r in ((.528,.16),(.57,.161),(.81,.15),(.865,.145)):
         collar(lower,"Rolled barrel hoop",t,r,.009,ALLOY)
     for sign in (-1.,1.):

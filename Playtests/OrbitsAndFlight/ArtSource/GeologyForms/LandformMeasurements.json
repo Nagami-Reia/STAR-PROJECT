@@ -8,7 +8,9 @@
   },
   "Rime_MineExposure": {
     "vertices": 62087,
-    "unchanged_vertex_coordinate_sha256": "249c441795fecb694f74885095a7af213a5f1f4695fa716fdbbefa5249197599"
+    "unchanged_vertex_coordinate_sha256": "249c441795fecb694f74885095a7af213a5f1f4695fa716fdbbefa5249197599",
+    "individual_fragments": 129,
+    "fragments_over_44cm_wide": 86
   },
   "Cinder_FirstSampleFace": {
     "vertices": 6460,
@@ -30,5 +32,11 @@
     "sawn_vertices_unchanged": 304,
     "basal_vertices_unchanged": 449,
     "vertices": 5073
+  },
+  "Cinder_MineExposure": {
+    "vertices": 64460,
+    "unchanged_vertex_coordinate_sha256": "191641e91b425b0c61f812e8bb517df69ef2e65c733dca529c44130f2595bada",
+    "individual_fragments": 129,
+    "fragments_over_44cm_wide": 70
   }
 }

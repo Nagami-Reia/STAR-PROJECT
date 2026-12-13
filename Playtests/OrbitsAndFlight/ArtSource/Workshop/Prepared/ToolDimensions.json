@@ -6,7 +6,8 @@
       0.28519560620306544
     ],
     "triangles": 2864,
-    "pivot": "bottom centre"
+    "pivot": "bottom centre",
+    "refined_corner_normals": 4481
   },
   "Hammer": {
     "size_m": [
@@ -15,7 +16,8 @@
       0.02427574433386326
     ],
     "triangles": 2124,
-    "pivot": "bottom centre"
+    "pivot": "bottom centre",
+    "refined_corner_normals": 1181
   },
   "Spanner": {
     "size_m": [
@@ -24,6 +26,7 @@
       0.030590344220399857
     ],
     "triangles": 5390,
-    "pivot": "bottom centre"
+    "pivot": "bottom centre",
+    "refined_corner_normals": 3315
   }
 }

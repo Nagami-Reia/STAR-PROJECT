@@ -23,7 +23,8 @@ def main():
         report=json.loads(receipt.read_text())
     editor = ue.get_editor_subsystem(ue.StaticMeshEditorSubsystem)
     ue.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX 0")
-    if selected=={"QuarryFines"} or selected=={""} or "BasaltColonnade" in selected:
+    if selected=={"QuarryFines"} or selected=={""} or ("BasaltColonnade" in selected and
+            not ue.EditorAssetLibrary.does_asset_exist("/Game/Survey/Geology/Scans/MI_QuarryFines")):
         master=ue.load_asset("/Game/Survey/Geology/Scans/M_SampledExposure")
         widths=json.loads((ROOT/"ArtSource/GeologyScans/Sources.json").read_text())["scans"]
         finish=exposure_instance("QuarryFines",master,library,widths)

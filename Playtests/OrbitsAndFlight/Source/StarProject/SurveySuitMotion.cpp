@@ -22,6 +22,30 @@ bool FCrewPose::FindSupport(UWorld& World,const FCollisionQueryParams& Query,FVe
         Hit.ImpactNormal.Dot(Up)>=MinNormal;
 }
 
+void USurveySuit::AnimateLoad(const FCrewPose& In,bool Reset)
+{
+    const double Dt=FMath::Clamp(In.Dt,0.,.10);
+    const FVector Local=In.Facing.UnrotateVector(In.Velocity);
+    const double Speed=FVector2D(Local.X,Local.Y).Size();
+    if(Reset)
+    {
+        ChestRoll=ChestPitch=BreathPhase=0.;
+        PreviousStrideSpeed=Speed;
+    }
+    if(Dt<UE_SMALL_NUMBER) return;
+    const double Effort=FMath::SmoothStep(40.,390.,Speed);
+    BreathPhase=FMath::Fmod(BreathPhase+Dt*(1.46+.96*Effort),2.*UE_PI);
+    const double Rise=FMath::Sin(BreathPhase)+.16*FMath::Sin(2.*BreathPhase);
+    const double Accel=FMath::Clamp((Speed-PreviousStrideSpeed)/Dt,-700.,700.);
+    PreviousStrideSpeed=Speed;
+    const double Free=In.Grounded && !In.OnStairs ? (1.-In.Seat)*(1.-In.Reach) : 0.;
+    const double Pitch=Rise*(.44-.20*Effort)+Accel*.002*FMath::Clamp(Local.X/75.,-1.,1.);
+    const double Roll=-FMath::Clamp(Local.Y*.004,-.88,.88)+.11*FMath::Cos(BreathPhase);
+    const double Blend=1.-FMath::Exp(-Dt*8.5);
+    ChestPitch=FMath::Lerp(ChestPitch,Free*Pitch,Blend);
+    ChestRoll=FMath::Lerp(ChestRoll,Free*Roll,Blend);
+}
+
 void USurveySuit::FinishBodyBlend(bool Recorded,bool Reset,double Dt)
 {
     if(Reset)
@@ -122,7 +146,13 @@ void USurveySuit::FitRecordedBoots(const FCrewPose& In,bool Reset)
                     .28+FMath::Min(In.Velocity.Size()/590.,.45),I?1.035:.966);
                 if(!In.MetalDeck)
                     if(auto* Pilot=Cast<ASurveyPawn>(GetOwner()))
-                        Pilot->DisturbGround(RecordedAnchor[I],Up,.46+.0028*In.Velocity.Size());
+                    {
+                        const FVector GroundUp=Solid?Hit.ImpactNormal:Up;
+                        const FVector Sole=Solid?Hit.ImpactPoint:GroundProbe;
+                        const FVector Fore=Frame.TransformVectorNoScale(Ball-Heel);
+                        Pilot->DisturbGround(RecordedAnchor[I],GroundUp,.46+.0028*In.Velocity.Size(),
+                            Sole+FVector::VectorPlaneProject(Fore,GroundUp)*(Low?-.5:.5),Fore);
+                    }
             }
             LastStepTime[I]=0.;
         }
