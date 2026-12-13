@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Contract Acceptance Lab | STAR-PROJECT</title>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/lab.css">
+  <script type="module" src="/lab.mjs"></script>
+</head>
+<body>
+  <header>
+    <div><p class="kicker">STAR-PROJECT</p><h1>Contract Acceptance Lab</h1></div>
+    <span class="pill warning">Fixture mode · Shared C++ core</span>
+  </header>
+  <main>
+    <section class="controls" aria-label="Fixture controls">
+      <label>Offer <select id="offer" aria-label="Offer" disabled></select></label>
+      <label>Injected failure <select id="fault" aria-label="Injected failure">
+        <option>None</option><option>Validated</option><option>Inventory</option><option>Demand</option>
+        <option>Finance</option><option>Snapshot</option><option>Registration</option><option>BeforeCommit</option><option>AfterCommit</option>
+      </select></label>
+      <section class="actions" aria-label="Assignment actions">
+        <button data-command="preview">Preview current quote</button>
+        <button class="primary" data-command="accept">Accept previewed quote</button>
+        <button data-command="repeat">Repeat last request</button>
+        <button data-command="npc">Simulate NPC acceptance</button>
+        <button data-command="cancel">Cancel before pickup</button>
+      </section>
+      <section class="actions" aria-label="Market changes">
+        <button data-command="reprice">Revise quote</button>
+        <button data-command="expire">Expire offer</button>
+        <label>Physical units <input id="inventory" type="number" min="0" max="10000" value="9"></label>
+        <button data-command="inventory">Set inventory</button>
+        <button data-command="equipment">Toggle equipment</button>
+        <button data-command="license">Toggle license</button>
+      </section>
+      <section class="actions" aria-label="Save and restore">
+        <button data-local="save">Save snapshot</button>
+        <button data-local="restore" disabled>Restore saved snapshot</button>
+        <button data-command="reset">Reset fixture</button>
+      </section>
+    </section>
+    <p id="outcome" role="status" aria-live="polite">Starting fixture engine…</p>
+    <div id="inspectors" aria-label="Assignment state"></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Market Runtime Lab · STAR-PROJECT</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+    <main>
+        <header class="masthead">
+            <div>
+                <p class="project">STAR-PROJECT</p>
+                <h1>Market Runtime Lab</h1>
+                <p id="mode-note">Fixture Mode uses synthetic test data.</p>
+            </div>
+            <dl class="clock">
+                <div><dt>World time</dt><dd id="world-time">—</dd></div>
+                <div><dt>Market version</dt><dd id="market-version">—</dd></div>
+            </dl>
+        </header>
+
+        <section class="panel controls" aria-label="Simulation controls">
+            <div class="toolbar">
+                <label>Data source <select id="mode"><option value="fixture">Fixture Mode</option><option value="connected" disabled>Connected Mode</option></select></label>
+                <label>Scenario <select id="scenario"></select></label>
+                <label>Fixed seed <input id="seed" type="number" min="0" max="4294967295" step="1" value="1" required></label>
+                <button id="reset" type="button">Reset</button>
+                <button id="save" type="button">Save Snapshot</button>
+                <button id="restore" type="button">Restore Snapshot</button>
+            </div>
+            <div id="clock-controls" class="toolbar">
+                <button id="play" class="primary" type="button">Play</button>
+                <button id="pause" type="button" disabled>Pause</button>
+                <button id="step" type="button">Single Step</button>
+                <button type="button" data-advance="300">+5 min</button>
+                <button type="button" data-advance="3600">+1 hour</button>
+                <button type="button" data-advance="86400">+1 day</button>
+                <button type="button" data-advance="604800">+7 days</button>
+            </div>
+            <output id="feedback" aria-live="polite"></output>
+        </section>
+
+        <div class="market-grid">
+            <section class="panel" aria-labelledby="market-heading">
+                <div class="panel-heading">
+                    <h2 id="market-heading">Live Market</h2>
+                    <label class="inline-label">Status
+                        <select id="offer-status">
+                            <option value="Available">Available</option>
+                            <option value="All">All recent offers</option>
+                            <option value="AssignmentPending">Pending assignment</option>
+                            <option value="AssignedToNPC">Assigned to NPC</option>
+                            <option value="AssignedToPlayer">Assigned to player</option>
+                            <option value="Withdrawn">Withdrawn</option>
+                            <option value="Expired">Expired</option>
+                            <option value="Archived">Archived</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Contract ID</th><th>Cargo</th><th>Origin</th><th>Destination</th><th>Reward</th><th>Published</th><th>Remaining</th><th>Contract / Quote</th><th>Status</th></tr></thead>
+                        <tbody id="offers"></tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <span id="offer-count"></span>
+                    <button id="previous" type="button">Previous</button>
+                    <button id="next" type="button">Next</button>
+                </div>
+            </section>
+
+            <section class="panel" aria-labelledby="inspector-heading">
+                <div class="panel-heading"><h2 id="inspector-heading">Market Inspector</h2></div>
+                <div id="inspector" class="inspector"><p class="muted">Select an offer or a contract in the timeline.</p></div>
+            </section>
+        </div>
+
+        <section class="panel" aria-labelledby="economy-heading">
+            <div class="panel-heading"><h2 id="economy-heading">Economic Input</h2></div>
+            <div class="economy-grid">
+                <div>
+                    <h3>Demand allocation</h3>
+                    <div class="table-wrap compact">
+                        <table>
+                            <thead><tr><th>Demand</th><th>Version</th><th>Cargo</th><th>Total</th><th>Unassigned</th><th>Offered</th><th>Reserved</th><th>In transit</th><th>Delivered</th><th>Cancelled</th></tr></thead>
+                            <tbody id="demands"></tbody>
+                        </table>
+                    </div>
+                    <button class="show-more" id="demand-limit" type="button" hidden>Show all demands</button>
+                </div>
+                <div>
+                    <h3>Facility inventory</h3>
+                    <div class="table-wrap compact">
+                        <table>
+                            <thead><tr><th>Facility</th><th>Cargo</th><th>Physical</th><th>Reserved</th><th>Available</th><th>Exposed</th></tr></thead>
+                            <tbody id="inventory"></tbody>
+                        </table>
+                    </div>
+                    <button class="show-more" id="inventory-limit" type="button" hidden>Show all inventory rows</button>
+                </div>
+            </div>
+        </section>
+
+        <details id="injection-panel" class="panel injection">
+            <summary><h2>Fixture Event Injection</h2></summary>
+            <p class="muted">Test events affect the current fixture session.</p>
+            <form id="inject">
+                <label>Event
+                    <select id="event-type">
+                        <option value="demand-add">Increase demand</option>
+                        <option value="demand-reduce">Decrease demand</option>
+                        <option value="inventory-add">Increase inventory</option>
+                        <option value="inventory-reduce">Decrease inventory</option>
+                        <option value="route-close">Close route</option>
+                        <option value="route-open">Reopen route</option>
+                        <option value="price">Change price multiplier</option>
+                        <option value="npc">Assign offer to NPC</option>
+                        <option value="fail">Simulate assignment failure</option>
+                    </select>
+                </label>
+                <label id="demand-field">Demand <select id="event-demand"></select></label>
+                <label id="cargo-field">Cargo <select id="event-cargo"></select></label>
+                <label id="origin-field">Origin <select id="event-origin"></select></label>
+                <label id="destination-field">Destination <select id="event-destination"></select></label>
+                <label id="quantity-field">Units <input id="event-quantity" type="number" min="1" step="1" value="1" required></label>
+                <label id="multiplier-field">Multiplier <input id="event-multiplier" type="number" min="0.01" step="0.01" value="1.20" required></label>
+                <label id="offer-field">Available offer <select id="event-offer"></select></label>
+                <button class="primary" type="submit">Inject Test Event</button>
+            </form>
+        </details>
+
+        <div class="market-grid">
+            <section class="panel" aria-labelledby="timeline-heading">
+                <div class="panel-heading"><h2 id="timeline-heading">Event Timeline</h2><span id="timeline-count" class="muted"></span></div>
+                <div class="table-wrap timeline">
+                    <table>
+                        <thead><tr><th>Time</th><th>Event</th><th>Contract / Demand</th><th>Status</th><th>Reason</th></tr></thead>
+                        <tbody id="events"></tbody>
+                    </table>
+                </div>
+                <button class="show-more" id="timeline-limit" type="button" hidden>Show all retained events</button>
+            </section>
+            <section class="panel" aria-labelledby="diagnostics-heading">
+                <div class="panel-heading"><h2 id="diagnostics-heading">Diagnostics</h2></div>
+                <div class="inspector" id="diagnostics"></div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

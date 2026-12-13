@@ -40,5 +40,5 @@ bool USurveyJournal::Valid() const
         CabinEye.X<129. || CabinEye.X>461. || CabinEye.Y<SurveyVessel::AirlockSillY-1. || CabinEye.Y>112. ||
         CabinEye.Z<SurveyVessel::AisleEye.Z-1. || CabinEye.Z>SurveyVessel::MaxEyeZ+1.)) return false;
     for(const auto& M:Marks) if(!M.Fix.Valid() || M.Name.IsEmpty() || M.Name.Len()>64) return false;
-    return true;
+    return FreightEconomy.Valid() && (FreightEconomy.Schema != 0 || Logistics.Valid());
 }

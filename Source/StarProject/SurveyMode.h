@@ -5,6 +5,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/HUD.h"
 #include "SurveyJournal.h"
+#include "Logistics/ContractRuntime.h"
 #include "QuantumSight.h"
 #include "SurveyFlightDynamics.h"
 #include "SurveyGravity.h"
@@ -78,6 +79,14 @@ public:
     int FreightContext=INDEX_NONE;
     bool SelectFreight(int Site);
     bool UseFreightTerminal();
+    const FContractRuntime& Contracts() const { return Delivery; }
+    bool SaveSuggestedFreightPlan(FString& Message);
+    bool MoveFreightPlanStop(int32 From, int32 To, int32 ExpectedRevision, FString& Message);
+    bool PrioritizeFreightJob(const FString& Id, int32 Priority, FString& Message);
+    bool ConductFreightAcceptance(const FFreightAcceptanceRequest& Request, FString& Message);
+    bool ConductDeliveryHandover(EFreightAction Action, const FString& Id, const TArray<FString>& CargoIds, FString& Message);
+    bool TrackDelivery(const FString& Id, FString& Message);
+    bool BuyFreightUpgrade(const FString& Id, FString& Message);
     void CloseNavigation();
     FString Notice;
     double NoticeUntil=0.;
@@ -141,6 +150,8 @@ private:
     bool bFirstTick=true;
     bool bCheckpointEnabled=true;
     TSharedPtr<class SWidget> NavigationPanel;
+    FContractRuntime Delivery;
+    int32 DeliveryTerminalAtPilot() const;
     int TravelTarget=INDEX_NONE;
     // Passenger coordinates in the moving deck, in centimetres.
     FVector DeckEye=FVector::ZeroVector,DeckHeading=FVector::ForwardVector;
@@ -211,7 +222,7 @@ private:
     FVector HullVelocity=FVector::ZeroVector;
     FVector PersonVelocity=FVector::ZeroVector; // cm/s in the exterior world or the occupied deck's local frame.
     double RollRate=0.;
-    void CoastVessel(double Dt);
+    double CoastVessel(double Dt);
     FSurveyGravity GravityAt(FVector Eye,const FTransform& Hull) const;
     void MovePerson(const FVector& Input,bool Jump,double Dt,const FTransform& PreviousHull);
     FVector2D MouseCue=FVector2D::ZeroVector;

@@ -33,11 +33,12 @@ FString OutputDir()
     IFileManager::Get().MakeDirectory(*Path,true);
     return Path;
 }
-bool StartAt(ASurveyPawn* P,FVector Eye,FVector Ship,FVector Forward,bool Flying)
+bool StartAt(ASurveyPawn* P,FVector Eye,FVector Ship,FVector Forward,bool Flying,bool CurrentLayout=false)
 {
     FString Profile;
     if(!FParse::Value(FCommandLine::Get(),TEXT("SurveyTestProfile="),Profile))return false;
     auto* Save=NewObject<USurveyJournal>();Save->Version=2;Save->Generation=FDateTime::UtcNow().GetTicks();
+    Save->FreightLayout=CurrentLayout?1:0;
     Save->Pilot=FSurveyFix::At(Eye);Save->Vessel=FSurveyFix::At(Ship);
     Save->Forward=Save->ShipForward=Forward;Save->Flying=Flying;Save->VesselLanded=Save->PilotLanded=!Flying;
     const FString Slot=TEXT("SurveyTest_")+Profile+FString::FromInt(Save->Generation%2);
@@ -50,8 +51,8 @@ const TCHAR* Stages[]={TEXT("Dispatch"),TEXT("SelectMine"),TEXT("CloseBook"),TEX
 class FHaul final:public IAutomationLatentCommand
 {
 public:
-    FHaul(ASurveyPawn* InPilot,const FFreightSite& From,const FFreightSite& To,FAutomationTestBase& InTest):
-        P(InPilot),Hub(From),Mine(To),Test(InTest)
+    FHaul(ASurveyPawn* InPilot,const FFreightSite& From,const FFreightSite& To,FAutomationTestBase& InTest,bool InDelivery=false):
+        P(InPilot),Hub(From),Mine(To),Test(InTest),Delivery(InDelivery)
     {
         PC=CastChecked<APlayerController>(P->GetController());
         Film=FParse::Param(FCommandLine::Get(),TEXT("FreightFilm"));
@@ -79,7 +80,19 @@ public:
         };
         switch(Stage){
         case ELeg::Dispatch: if(Age>.6)NextKeys.Add(EKeys::F);Done=P->FreightContext!=INDEX_NONE;break;
-        case ELeg::Select: Done=Click(Mine.Code+TEXT("   "));if(Done)Test.TestTrue(TEXT("Dispatch plotted selected mine"),P->TargetLabel(P->Destination).StartsWith(Mine.Code));break;
+        case ELeg::Select:
+            if (Delivery)
+            {
+                const auto* Contract = P->Contracts().Find(TEXT("SP-0001"));
+                if (!Contract) return End();
+                const auto State = Contract->Stage();
+                if (State == EContractStage::Available) Click(TEXT("Accept Aster Regional Supply"));
+                else if (State == EContractStage::Reserved) Click(TEXT("Collect Industrial Tools"));
+                Done = P->Contracts().Find(TEXT("SP-0001")) && P->Contracts().Find(TEXT("SP-0001"))->Stage() == EContractStage::InTransit;
+            }
+            else Done=Click(Mine.Code+TEXT("   "));
+            if(Done)Test.TestTrue(TEXT("Dispatch plotted selected mine"),P->TargetLabel(P->Destination).StartsWith(Mine.Code));
+            break;
         case ELeg::Close: Done=Click(TEXT("Return to view"));break;
         case ELeg::Door:
             if(AroundBow && Waypoint==0){if(Move({1120.-Local.X,0,0},45.))++Waypoint;}
@@ -154,11 +167,39 @@ public:
             else Done=Move(P->GetActorQuat().UnrotateVector(Mine.Desk()-Eye),45.);
             break;
         case ELeg::Assay: Done=P->FreightContext==P->Freight->ByCode(Mine.Code);if(!Done)NextKeys.Add(EKeys::F);break;
-        case ELeg::Return: Done=Click(TEXT("Return to  ")+Hub.Code);break;
+        case ELeg::Return:
+            if (Delivery)
+            {
+                if (Age >= 1. && !SavedAtArrival)
+                {
+                    if (!Test.TestTrue(TEXT("Saved in-transit cargo at the delivery terminal"), P->WriteCheckpoint())) return End();
+                    SavedAtArrival = true;
+                }
+                if (SavedAtArrival) Click(TEXT("Deliver and settle"));
+                Done = P->Contracts().Find(TEXT("SP-0001")) && P->Contracts().Find(TEXT("SP-0001"))->Stage() == EContractStage::Settled;
+            }
+            else Done=Click(TEXT("Return to  ")+Hub.Code);
+            break;
         case ELeg::Finish:
             if(Age>1.){
-                Test.TestTrue(TEXT("Manifest sets original regional hub as return waypoint"),P->TargetLabel(P->Destination).StartsWith(Hub.Code));
                 Test.TestTrue(TEXT("Pilot is standing at mine terminal"),!P->IsFlying() && !P->InCabin() && FVector::Dist(Eye,Mine.Desk())<350.);
+                if (Delivery)
+                {
+                    const auto& Economy = P->Contracts().Get();
+                    const auto* Job = P->Contracts().Find(TEXT("SP-0001"));
+                    const int64 SettledBalance = Economy.Balance;
+                    Test.TestTrue(TEXT("Applied pickup and settlement once"), Job && Economy.Valid() && Economy.Ledger.Num() >= 3 && Economy.Deliveries == 1);
+                    Test.TestTrue(TEXT("Observed manual flight and one quantum leg"), Job && Job->OperatingSeconds > 0. && Job->ManualKm > 0. && Job->LocalJumps == 1);
+                    if (Film) P->Contracts().ExportTelemetry(TEXT("SP-0001"));
+                    P->CloseNavigation();
+                    if (!Test.TestTrue(TEXT("Saved the settled shipment"), P->WriteCheckpoint())) return End();
+                    Test.TestTrue(TEXT("Older checkpoint restores cargo in transit"), P->ContinueCheckpoint(true) &&
+                        P->Contracts().Find(TEXT("SP-0001")) && P->Contracts().Find(TEXT("SP-0001"))->Stage() == EContractStage::InTransit && P->Contracts().Get().Ledger.Num() >= 2);
+                    Test.TestTrue(TEXT("Latest checkpoint restores the settlement"), P->ContinueCheckpoint() &&
+                        P->Contracts().Find(TEXT("SP-0001")) && P->Contracts().Find(TEXT("SP-0001"))->Stage() == EContractStage::Settled && P->Contracts().Get().Balance == SettledBalance);
+                    return End();
+                }
+                Test.TestTrue(TEXT("Manifest sets original regional hub as return waypoint"),P->TargetLabel(P->Destination).StartsWith(Hub.Code));
                 P->CloseNavigation();
                 Test.TestTrue(TEXT("Saved return destination at mine"),P->WriteCheckpoint());return End();
             }break;
@@ -180,6 +221,7 @@ public:
 private:
     ASurveyPawn* P; APlayerController* PC=nullptr;FFreightSite Hub,Mine;FAutomationTestBase& Test;
     FVector Heading,Pad;FQuat Frame;bool AroundBow=false;int Waypoint=0;double Age=0.,Start=0.,LastShot=0.;ELeg Stage=ELeg::Dispatch;
+    bool Delivery=false,SavedAtArrival=false;
     bool Film=false,EnteredDrive=false;int Frames=0;FDelegateHandle Handle;FString Dir,Timing;TSet<FKey> Held,NextKeys;
     void Aim(FVector Direction,double Dt)
     {
@@ -315,6 +357,39 @@ bool FFreightHaul::RunTest(const FString&)
     FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FHaul>(P,Hub,Mine,*this));
     return true;
 }
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FAsterDeliveryRoundTrip, "StarProject.Missions.DeliveryRoundTrip",
+    EAutomationTestFlags::ClientContext | EAutomationTestFlags::ProductFilter)
+bool FAsterDeliveryRoundTrip::RunTest(const FString&)
+{
+    FString Profile;
+    if (!FParse::Value(FCommandLine::Get(), TEXT("SurveyTestProfile="), Profile) || Profile.IsEmpty())
+    {
+        AddError(TEXT("Supply an isolated -SurveyTestProfile=AsterDelivery"));
+        return false;
+    }
+    auto* P = CastChecked<ASurveyPawn>(GEngine->GameViewport->GetWorld()->GetFirstPlayerController()->GetPawn());
+    const auto* N = P->Freight.Get();
+    const int32 HubIndex = N->ByCode(TEXT("RF-01"));
+    const int32 MineIndex = N->ByCode(TEXT("R01-D1-S001"));
+    if (!TestTrue(TEXT("Aster route exists in the live freight catalog"), HubIndex != INDEX_NONE && MineIndex != INDEX_NONE))
+        return false;
+    const auto& Hub = N->Sites()[HubIndex];
+    const auto& Mine = N->Sites()[MineIndex];
+    if (FParse::Param(FCommandLine::Get(), TEXT("VerifyDeliveryRestart")))
+    {
+        const auto* Job = P->Contracts().Find(TEXT("SP-0001"));
+        return TestTrue(TEXT("Restart preserved the settled delivery, cargo custody, and accounting"),
+            Job && Job->Stage() == EContractStage::Settled && P->Contracts().Get().Valid() &&
+            P->IsShipLanded() && FVector::Dist(P->GetActorLocation(), Mine.Desk()) < 350.);
+    }
+    const FVector Heading = FVector::VectorPlaneProject(Mine.Pad() - Hub.Pad(), Hub.Up).GetSafeNormal();
+    if (!TestTrue(TEXT("Started at the existing Aster dispatch terminal"),
+        StartAt(P, Hub.Desk(), Hub.Pad() + Hub.Up * 220., Heading, false, true)))
+        return false;
+    FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FHaul>(P, Hub, Mine, *this, true));
+    return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFreightRelocation,"StarProject.Freight.LegacyLayout",EAutomationTestFlags::ClientContext|EAutomationTestFlags::ProductFilter)
 bool FFreightRelocation::RunTest(const FString&)
 {

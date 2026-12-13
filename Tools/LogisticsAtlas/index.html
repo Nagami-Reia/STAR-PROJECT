@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STAR-PROJECT | Logistics Atlas</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="atlas.mjs"></script>
+</head>
+<body>
+  <header><h1>Logistics Atlas</h1><a href="../EconomyLab/">Economy Lab</a></header>
+  <nav aria-label="Map controls">
+    <label>Network export <input type="file" id="network" accept=".json,application/json"></label>
+    <label>Region <select id="region"><option value="">All regions</option></select></label>
+    <label>Facility <select id="facility"><option value="">All types</option><option>Distribution</option><option>Extraction</option><option>Processing</option></select></label>
+    <label>Layer <select id="layer"><option>Facility type</option><option>Inventory</option><option>Stock shortage</option><option>Production</option><option>Consumption</option><option>Incoming NPC units</option><option>Offers at snapshot</option><option>Landing berths</option></select></label>
+    <label>Cargo <select id="cargo"></select></label>
+  </nav>
+  <main>
+    <section>
+      <canvas id="map" width="1000" height="510" aria-label="Meridian longitude and latitude freight map"></canvas>
+      <p id="legend">Load a game-exported network.json to plot the actual facilities.</p>
+      <div><button id="step">Step</button><button id="play">Play</button><button id="pause">Pause</button>
+        <button id="reset">Reset</button><label>Ticks per update <input id="speed" type="number" min="1" max="288" value="12"></label>
+        <label>Advance <select id="horizon"><option value="1">1 hour</option><option value="24">24 hours</option>
+          <option value="168">7 days</option><option value="720">30 days</option><option value="2160">90 days</option></select></label>
+        <button id="advance">Run period</button></div>
+      <p id="status" role="status"></p>
+    </section>
+    <aside><h2>Facility inspector</h2><p id="details">Select a facility on the map.</p>
+      <h2>Industry configuration</h2><label>Import configuration <input type="file" id="config-file" accept=".json,application/json"></label>
+      <textarea id="config" rows="14" aria-label="Industry configuration JSON"></textarea>
+      <div><button id="apply">Validate and apply</button><button id="undo">Undo</button><button id="redo">Redo</button>
+        <button id="export">Export config</button></div>
+    </aside>
+  </main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "source": "fixture",
+  "currentFacility": "RF-01",
+  "worldTime": 31500,
+  "vehicleId": "Survey Vessel",
+  "jobs": [
+    {
+      "id": "SP-0001",
+      "title": "Aster Regional Supply",
+      "vehicleId": "Survey Vessel",
+      "lifecycle": "PartiallyPickedUp",
+      "progress": {"total": 2, "waiting": 1, "aboard": 1, "delivered": 0, "pickedUp": 1, "returned": 0},
+      "deliveryDeadline": 33600,
+      "slackSeconds": 720,
+      "deadlineRisk": "TightSchedule",
+      "nextAction": {"type": "PickUpCargo", "targetNode": "RF-01", "targetPoint": "RF-01/PICKUP/01"},
+      "objectives": [
+        {"id": "SP-0001/TravelToPickup", "type": "TravelToPickup", "status": "Completed", "evidence": "RF-01"},
+        {"id": "SP-0001/PickUpCargo", "type": "PickUpCargo", "status": "Active", "required": 2, "completed": 1},
+        {"id": "SP-0001/DeliverCargo", "type": "DeliverCargo", "status": "Available", "required": 2, "completed": 0}
+      ],
+      "events": [{"kind": "jobCreated", "time": 31000}, {"kind": "cargoPickedUp", "time": 31500}]
+    },
+    {
+      "id": "FMR/27",
+      "title": "Kestrel Replenishment",
+      "vehicleId": "Survey Vessel",
+      "lifecycle": "AwaitingPickup",
+      "progress": {"total": 5, "waiting": 5, "aboard": 0, "delivered": 0, "pickedUp": 0, "returned": 0},
+      "deliveryDeadline": 38400,
+      "slackSeconds": 3600,
+      "deadlineRisk": "OnSchedule",
+      "nextAction": {"type": "TravelToPickup", "targetNode": "KST-01", "targetPoint": "KST-01/PICKUP/01"},
+      "objectives": [{"type": "TravelToPickup", "status": "Available"}, {"type": "PickUpCargo", "status": "Locked"}],
+      "events": [{"kind": "jobCreated", "time": 31120}]
+    }
+  ],
+  "plan": {
+    "saved": false, "feasible": true, "complete": true, "distanceKm": 1184, "costCents": 17600,
+    "stops": [
+      {"jobId": "SP-0001", "node": "RF-01", "kind": "pickup", "units": 1, "arrival": 31500, "departure": 31500, "kgBefore": 30, "kgAfter": 60, "m3Before": 0.1, "m3After": 0.2},
+      {"jobId": "SP-0001", "node": "R01-D1-S001", "kind": "deliver", "units": 2, "arrival": 32700, "departure": 32880, "kgBefore": 60, "kgAfter": 0, "m3Before": 0.2, "m3After": 0, "slackSeconds": 720},
+      {"jobId": "FMR/27", "node": "KST-01", "kind": "pickup", "units": 5, "arrival": 33600, "departure": 33720, "kgBefore": 0, "kgAfter": 120, "m3Before": 0, "m3After": 0.5},
+      {"jobId": "FMR/27", "node": "KST-04", "kind": "deliver", "units": 5, "arrival": 34680, "departure": 34800, "kgBefore": 120, "kgAfter": 0, "m3Before": 0.5, "m3After": 0, "slackSeconds": 3600}
+    ]
+  }
+}
