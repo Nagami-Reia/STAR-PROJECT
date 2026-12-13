@@ -1,8 +1,11 @@
 """Station loft, pressure cupola and forward pilot glazing of the survey launch."""
 from bisect import bisect_right
 import math
+from collections import defaultdict
+import bpy
 
 from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
 
 
 def mix(a, b, f):
@@ -46,6 +49,10 @@ CABIN_FLOOR=-.35
 CABIN_HEAD=1.74
 # Door aperture in the skin (make) and the fixed door head from BuildCabin.py.
 DOOR_AFT,DOOR_FORE=.355,1.40
+SILL_BAND,HEAD_BAND=2,4
+# Longitudinal stations and outer half-widths of the rolled cabin shoulder (m).
+SHOULDER=[(-.90,1.845),(-.46,1.81),(.32,1.775),(DOOR_FORE,1.739),(2.4,1.71),(2.75,1.69)]
+BLEND_STATIONS=(SHOULDER[0][0],SHOULDER[-1][0])
 
 
 class Shell:
@@ -54,6 +61,8 @@ class Shell:
         self.parts=parts
         self.fast=fast
         self.stations=design["hull"]
+        self.plating=[]
+        self.shoulder_liners={}
         p=design["foreGlass"]
         self.upper=sorted([p[i] for i in (0,1,2,3,4,5)])
         self.lower=sorted([p[i] for i in (0,8,7,6,5)])
@@ -66,11 +75,11 @@ class Shell:
         section=[(0.,.025),(.029,.46),(.10,.74),(.21,.90),(.37,.984),(.54,1.),(.69,.975),
                  (.81,.91),(.90,.81),(.957,.65),(.989,.38),(1.,.012)]
         width=w*sample(section,t)[0]
-        if side<0:
-            # Recessing the boarding flange leaves the real hinge and landing in their design frame.
-            lip=smooth((x+.92)/.55)*(1.-smooth((x-2.19)/.75))
-            vertical=smooth((z+.90)/.31)*(1.-smooth((z-1.73)/.38))
-            width=mix(width,1.197,lip*vertical)
+        # Both sides share the same recessed waist. Only the starboard side
+        # gets an opening, with the existing leaf, stops and hinges.
+        lip=smooth((x+.46)/.70)*(1.-smooth((x-2.05)/.49))
+        vertical=smooth((z+.90)/.31)*(1.-smooth((z-1.71)/.10))
+        width=mix(width,1.197,lip*vertical)
         return Vector((x,side*width,z))
 
     def panel(self,label,points,finish,out):
@@ -79,11 +88,18 @@ class Shell:
         normal=Vector()
         for p,q in zip(points,points[1:]+points[:1]): normal+=p.cross(q)
         if normal.length<1e-7:return
-        if normal.dot(Vector(out))<0:face.reverse()
         x=sum(p.x for p in points)/len(points)
+        shoulder=label=="Formed pressure hull skin" and -1.30<x<self.lower[0][0]
+        if normal.dot(Vector(out))<0:
+            face.reverse()
+            if shoulder:
+                # Preserve the first corner when mirroring a longitudinal patch.
+                face=face[-1:]+face[:-1]
         n=normal.normalized()
         dorsal=finish==SKIN and (x>FRONT_SILL or x< -5.50) and abs(n.z)>.55
         ob=self.k.mesh(label,points,[face],["M_Weathered_DorsalPlate" if dorsal else finish],wear=.18,smooth=38)
+        if label in ("Formed pressure hull skin","Dorsal skin joint","Keel seam"):
+            self.plating.append(ob)
         if dorsal:
             self.k._attributes(ob.data,.18)
             uv=ob.data.uv_layers["UVDetail"].uv
@@ -106,6 +122,102 @@ class Shell:
             for i,j in zip(face,face[1:]+face[:1]):
                 backing.append([j+n,i+n,i,j])
             self.parts.append(self.k.mesh(name,inner+points,backing,[mat],wear=.21,smooth=38))
+            if shoulder:
+                self.shoulder_liners[ob]=self.parts[-1]
+
+    def fair_plating(self):
+        """Fair the pressure panels together, leaving open edges and hard folds fixed.
+
+        Each plate has a separate lining, UV placement and material. The common
+        edge curve and corner normals must therefore be computed before export.
+        """
+        corners=defaultdict(list)
+        edges=defaultdict(list)
+        patches=[]
+        def key(p):
+            return tuple(round(x*100000) for x in p)
+        def edge(a,b):
+            return tuple(sorted((key(a),key(b))))
+        for ob in self.plating:
+            f=ob.data.polygons[0]
+            pts=[ob.data.vertices[i].co.copy() for i in f.vertices]
+            if len(pts)!=4:
+                continue
+            normal=f.normal.copy()
+            patches.append((ob,pts,normal))
+            for j,p in enumerate(pts):
+                before,after=pts[j-1]-p,pts[(j+1)%4]-p
+                corners[key(p)].append((normal,before.angle(after,0.)))
+                edges[edge(p,pts[j-1])].append(normal)
+        def average(p,n):
+            return sum((v*w for v,w in corners[key(p)] if v.dot(n)>.55), Vector()).normalized()
+        def curve(a,b,t):
+            # Cubic Hermite displacement from the straight control edge. Keep
+            # frames, hinge seats and inspection hatches on the original datum.
+            pair=edges[edge(a,b)]
+            if len(pair)!=2 or pair[0].dot(pair[1])<.62:
+                return Vector()
+            common=(pair[0]+pair[1]).normalized()
+            na,nb=average(a,common),average(b,common)
+            chord=b-a
+            shift=t*(1.-t)*(na*((t-1.)*na.dot(chord))+nb*(t*nb.dot(chord)))
+            if shift.length>.018:
+                shift.length=.018
+            return shift
+        count=3
+        stride=count+1
+        faces=[(a,a+1,a+1+stride,a+stride) for j in range(count)
+               for i in range(count) for a in [j*stride+i]]
+        # Blender's automatic triangulation can pick opposite diagonals on
+        # warped port/starboard quads. Use the same physical corners on both.
+        rolled_faces=[tri for a,b,c,d in faces for tri in ((a,b,c),(a,c,d))]
+        for ob,pts,n in patches:
+            old=ob.data
+            mat=old.materials[0]
+            a,b,c,d=pts
+            na,nb,nc,nd=[average(p,n) for p in pts]
+            points,normals=[],[]
+            for row in range(stride):
+                v=row/count
+                for col in range(stride):
+                    u=col/count
+                    p=a.lerp(b,u).lerp(d.lerp(c,u),v)
+                    p+=curve(a,b,u).lerp(curve(d,c,u),v)
+                    p+=curve(a,d,v).lerp(curve(b,c,v),u)
+                    points.append(p)
+                    normals.append(na.lerp(nb,u).lerp(nd.lerp(nc,u),v).normalized())
+            me=bpy.data.meshes.new("Rolled pressure plate")
+            me.from_pydata(points,[],rolled_faces if ob in self.shoulder_liners else faces)
+            me.materials.append(mat)
+            for f in me.polygons:f.use_smooth=True
+            me.update()
+            me.normals_split_custom_set_from_vertices(normals)
+            ob.data=me
+            if not old.users:bpy.data.meshes.remove(old)
+            if ob in self.shoulder_liners:
+                # Follow the rolled skin on both sides of the fold. A flat
+                # backing spanning a twisted shoulder can cut through it.
+                liner=self.shoulder_liners[ob]
+                old_liner=liner.data
+                depth=LINED["Formed pressure hull skin"]
+                inside=[p-depth*normal for p,normal in zip(points,normals)]
+                backing=[tuple(reversed(f)) for f in rolled_faces]
+                boundary=([i for i in range(count)]+[count+i*stride for i in range(count)]+
+                          [len(points)-1-i for i in range(count)]+[stride*(count-i) for i in range(count)])
+                for i,j in zip(boundary,boundary[1:]+boundary[:1]):
+                    backing.append((i,j,j+len(points),i+len(points)))
+                lining=bpy.data.meshes.new("Rolled pressure lining")
+                lining.from_pydata(inside+points,[],backing)
+                lining.materials.append(old_liner.materials[0])
+                lining.update()
+                liner.data=lining
+                if not old_liner.users:bpy.data.meshes.remove(old_liner)
+            if mat.name=="M_Weathered_DorsalPlate":
+                self.k._attributes(me,.18)
+                uv=me.uv_layers["UVDetail"].uv
+                for i,loop in enumerate(me.loops):
+                    p=points[loop.vertex_index]
+                    uv[i].vector=(p.x/.81,p.y/.81)
 
     def bar(self,name,a,b,width,depth,mat):
         if (Vector(b)-Vector(a)).length>.004:
@@ -202,9 +314,23 @@ class Shell:
             end=hi
             edge=self.surface(x,end,side)
         zs=[lo+f*(end-lo) for f in (0.,.029,.10,.21,.37,.54,.69,.81,.90,.957,.989,1.)]
-        if not glazed and .35-1e-4<=x<=1.40+1e-4 and side<0:
-            # Fixed-height bands meet the actual sill and head of the pressure door.
-            zs=[lo,lo+.08*(end-lo),-.44,-.32,-.02,.36,.76,1.12,1.48,1.71,1.91,hi]
+        if not glazed and BLEND_STATIONS[0]<=x<=BLEND_STATIONS[1]:
+            # The shoulder rolls out above the hatch swing. Its continuous
+            # taper follows the wing root and forward cabin, independent of
+            # the width of the landing or the recess for the operator.
+            beam=sample(SHOULDER,x)[0]
+            # Gradually move the widest band from the cabin shoulder back
+            # to the ordinary mid-height longeron at either end of the bay.
+            if x in BLEND_STATIONS:
+                lower=[self.surface(x,z,side) for z in (lo,lo+.055*(hi-lo),-.53,.04,.52)]
+                roll=[(beam,.90),(beam,1.26),(.958*beam,1.54),
+                      (.86*beam,mix(1.54,hi,.53)),(.68*beam,mix(1.54,hi,.84)),(.40*beam,mix(1.54,hi,.96)),(.012*w,hi)]
+            else:
+                lower=[self.surface(x,z,side) for z in (lo,lo+.08*(end-lo),-.44,.61,1.71)]
+                roll=[(beam-.052,1.79),(beam,1.87),
+                      (beam-.027,mix(1.87,hi,.32)),(.9*beam,mix(1.87,hi,.67)),
+                      (.70*beam,mix(1.87,hi,.89)),(.40*beam,mix(1.87,hi,.97)),(.012*w,hi)]
+            return lower+[Vector((x,side*y,z)) for y,z in roll]
         ps=[self.surface(x,z,side) for z in zs]
         if glazed:
             for j in range(6,len(ps)):
@@ -215,13 +341,14 @@ class Shell:
 
     def make(self):
         lo,hi=self.glass_x
-        xs=sorted({r[0] for r in self.stations}|{p[0] for p in self.upper+self.lower}|{-.46,.355,1.40,2.29,FRONT_BROW,FRONT_SILL})
+        xs=sorted({r[0] for r in self.stations+SHOULDER}|{p[0] for p in self.upper+self.lower}|
+                  {-.11,.24,DOOR_AFT,DOOR_FORE,2.05,2.29,FRONT_BROW,FRONT_SILL})
         for side in (-1.,1.):
             for a,b in zip(xs,xs[1:]):
                 glazed=lo<(a+b)*.5<hi
                 pa=self.flank(a,side,glazed);pb=self.flank(b,side,glazed)
                 for j in range(len(pa)-1):
-                    if .355-1.e-5<=a and b<=1.40+1.e-5 and side<0 and 2<=j<9:continue
+                    if DOOR_AFT<=a and b<=DOOR_FORE and side<0 and SILL_BAND<=j<HEAD_BAND:continue
                     self.panel("Formed pressure hull skin",[pa[j],pb[j],pb[j+1],pa[j+1]],SKIN if j>=2 else PAINT,
                                (0.,side,-.8 if j<3 else .6 if j>8 else 0.))
                 self.panel("Keel seam",[pa[0],pb[0],Vector((b,0,pb[0].z)),Vector((a,0,pa[0].z))],DARK,(0,0,-1))
@@ -246,7 +373,7 @@ class Shell:
                     if any(abs(a-x)<.015 for x in [lo,self.upper[3][0]]):
                         self.frames("Canopy bow",la,ua,side)
                         if a<3.99:self.frames("Aft canopy header",ua,ra,side)
-                if abs(a-.355)>.02 and abs(a-1.40)>.02 and not glazed and (a<-.46 or a>2.29):
+                if a not in BLEND_STATIONS and not glazed and (a<-.46 or a>2.29):
                     for j in range(2,9):
                         v=Vector((0,.004*side,0))
                         self.bar("Pressed transverse lap",pa[j]+v,pa[j+1]+v,.012,.008,METAL)
@@ -261,6 +388,7 @@ class Shell:
                 l,u=self.glass(x,side)
                 self.panel("Centre roof former",[reg[-1],l,u,Vector((x,0,u.z+.106)),Vector((x,0,reg[-1].z))],PAINT,(1 if x==hi else -1,0,0))
             self.cupola(side)
+        self.fair_plating()
         self.front_frame()
         # The end frame lies behind the paired power modules; the probe cap closes the extreme nose.
         for x in (xs[0],xs[-1]):
@@ -423,6 +551,39 @@ class Shell:
                     self.panel("Lift jet stator",pts,METAL,(0,0,-1))
                 self.parts.append(self.k.tube("Ventral impeller boss",(x,y,z+.001),(x,y,z+.029),.066,METAL,sides=24))
 
+    def shoulder_hatch(self,chain,side):
+        # Seat the continuous seal and its corner fasteners on the actual
+        # triangulated skin. Straight chords cut through the cabin flare.
+        verts,faces=[],[]
+        for plate in self.shoulder_liners:
+            start=len(verts)
+            verts.extend(v.co.copy() for v in plate.data.vertices)
+            faces.extend(tuple(start+i for i in f.vertices) for f in plate.data.polygons)
+        skin=BVHTree.FromPolygons(verts,faces,all_triangles=True)
+        def seat(x,z):
+            p,n,_,_=skin.ray_cast(Vector((x,side*3.,z)),Vector((0.,-side,0.)),2.)
+            if p is None or n.y*side<=0.:
+                raise ValueError(f"Missing shoulder surface at {x}, {z}")
+            return p
+        path=[Vector(p) for p in chain]
+        centre=sum(path,Vector((0.,0.)))/len(path)
+        points,quads=[],[]
+        profile=[(.980,-.002),(.989,.006),(1.011,.006),(1.020,-.002)]
+        for a,b in zip(path,path[1:]+path[:1]):
+            self.fast.add(seat(*a)+Vector((0.,side*.008,0.)),(0.,side,0.),.012)
+            steps=math.ceil((b-a).length/.016)
+            for i in range(steps):
+                p=a.lerp(b,i/steps)
+                for scale,depth in profile:
+                    points.append(seat(*(centre+(p-centre)*scale))+Vector((0.,side*depth,0.)))
+        width=len(profile)
+        for i in range(0,len(points),width):
+            j=(i+width)%len(points)
+            for k in range(width-1):
+                f=(i+k+1,j+k+1,j+k,i+k)
+                quads.append(f if side<0 else tuple(reversed(f)))
+        self.parts.append(self.k.mesh("Flush access hatch edge",points,quads,[DARK],smooth=38))
+
     def aft_service(self):
         # The paired powerplants share a riveted rear equipment bay with individually accessible trays.
         # The transom steps forward nearer the keel, where the lower longitudinal members meet.
@@ -452,6 +613,9 @@ class Shell:
                     self.bar("Rolled heat exchanger lip",a+Vector((0,0,.013)),b+Vector((0,0,.013)),.012,.009,METAL)
             for x,zc,wx,hz in [(-4.76,.63,.65,.43),(-3.22,.085,.55,.36),(2.44,.03,.70,.51),(6.39,.40,.34,.15)]:
                 chain=[(x+u*wx,zc+v*hz) for u,v in [(-.48,-.42),(.38,-.5),(.5,-.32),(.48,.42),(-.38,.50),(-.50,.32)]]
+                if BLEND_STATIONS[0]<=x<=BLEND_STATIONS[1]:
+                    self.shoulder_hatch(chain,side)
+                    continue
                 for i,(xa,za) in enumerate(chain):
                     xb,zb=chain[(i+1)%len(chain)]
                     a,b=self.surface(xa,za,side),self.surface(xb,zb,side)

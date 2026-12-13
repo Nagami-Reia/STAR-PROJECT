@@ -171,6 +171,22 @@ bool FModelRouteReview::RunTest(const FString&)
             After(.10f,[=]{Ship->Hardware.SetPower(0.,0.);});
             Photograph(TEXT("22-cutoff"),TailEye,TailAim,51.,true);
             After(.05f,[=]{Ship->SetPilotControls(0.,0.,0.,0.,1.);});
+            if(FParse::Param(FCommandLine::Get(),TEXT("SymmetryInspection")))
+            {
+                // Compare both flanks in the flight pose, without the boarding gear or camera roll.
+                const double Gear=Ship->Hardware.Gear,Stair=Ship->Hardware.Stair;
+                const bool GearDown=Ship->Hardware.bGearDown;
+                After(.10f,[=]{
+                    P->Crew.Hatch=0.;
+                    Ship->SetHatch(0.);
+                    Ship->Hardware.Restore(0.,0.,false,true);
+                });
+                Photograph(TEXT("23-flight-plan"),{35.,0.,3200.},{35.,0.,0.},54.,true);
+                Photograph(TEXT("24-flight-high-aft"),{-1390.,0.,2530.},{20.,0.,60.},59.,true);
+                Photograph(TEXT("25-flight-shoulders"),{84.,0.,1190.},{84.,0.,0.},46.,true);
+                Photograph(TEXT("26-flight-starboard"),{125.,1270.,369.},{85.,0.,61.},45.,true);
+                After(.10f,[=]{Ship->Hardware.Restore(Gear,Stair,GearDown,false);});
+            }
         }
         After(1.3f,[=]{
             PC->SetViewTarget(PreviousTarget);Camera->Destroy();Ship->SetActorTransform(Parked);P->SetActorTransform(Start);
