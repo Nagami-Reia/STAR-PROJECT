@@ -81,15 +81,21 @@ bool FCoachWalkTest::RunTest(const FString&)
         Wait(TEXT("clear platform"),[=]{return FVector::Dist(Port->CoachFrame(From).GetLocation(),Frame.GetLocation())>1500.;});
         After(.01f,[=]{Port->CustomTimeDilation=1.f;Key(EKeys::D,true);});
         Wait(TEXT("along aisle"),[=]{return Here().X*Side>204.;});
+        // Sample the jump in simulation time. In benchmark mode the entire jump
+        // can finish inside the 160 ms wall-clock delay of a latent command.
+        auto JumpSampleAt=MakeShared<double>(0.);
         After(.03f,[=,this]{
             Key(EKeys::D,false);Key(EKeys::S,true);Key(EKeys::SpaceBar,true);
+            *JumpSampleAt=World->GetTimeSeconds()+.16;
             TestTrue(Name+TEXT(" player walked two metres in moving car"),Here().X*Side>200. &&
                 (MX?Port->IsMoving():Port->MetroMoving(To)));
         });
-        After(.16f,[=,this]{
+        FAutomationTestFramework::Get().EnqueueLatentCommand(MakeShared<FFunctionLatentCommand>([=,this]{
+            if(World->GetTimeSeconds()<*JumpSampleAt)return false;
             Key(EKeys::SpaceBar,false);
             TestTrue(Name+TEXT(" on-deck jump respects overhead equipment"),Here().Z>193. && Here().Z<=246.);
-        });
+            return true;
+        }));
         After(.64f,[=,this]{
             Key(EKeys::S,false);
             TestTrue(Name+TEXT(" seat row blocks lateral motion"),FMath::Abs(Here().Y*Side-62.)<1.);

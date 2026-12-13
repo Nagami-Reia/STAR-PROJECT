@@ -318,12 +318,14 @@ void ASurveyPawn::Tick(float Dt)
     const bool Controls=!NavigationPanel.IsValid();
     if (IsValid(Freight) && Delivery.Get().Schema == 0) Delivery.Initialize(Freight->Sites());
     const double RealSeconds = FApp::GetDeltaTime();
+    // The flight model keeps a hard-docked ship off the landing gear.
+    // For freight accounting a latched vessel is parked, even while the pilot walks away.
+    const bool ParkedAtStart = IsShipLanded() || ClampedPort != INDEX_NONE;
     if (!Controls && (bFlying || bDrivingRover))
     {
-        Delivery.Observe(Dt, RealSeconds, false, 0., false, false, false, IsShipLanded());
+        Delivery.Observe(Dt, RealSeconds, false, 0., false, false, false, ParkedAtStart);
         return;
     }
-    const bool AirborneAtStart = !IsShipLanded();
     const FVector VelocityAtStart = HullVelocity;
     const EQuantumPhase PhaseAtStart = DrivePhase;
     const bool Restoring = Controls && PC->WasInputKeyJustPressed(EKeys::F9);
@@ -334,12 +336,13 @@ void ASurveyPawn::Tick(float Dt)
     {
         if (!Restoring)
         {
-            const bool Operating = AirborneAtStart || !IsShipLanded();
+            const bool Parked = IsShipLanded() || ClampedPort != INDEX_NONE;
+            const bool Operating = !ParkedAtStart || !Parked;
             const bool Jump = PhaseAtStart != EQuantumPhase::Travelling && DrivePhase == EQuantumPhase::Travelling;
             Delivery.Observe(SimulationSeconds, RealSeconds, Operating, ManualKm, QuantumMotion, Jump,
-                Jump && DriveRoute.IsTransfer(), IsShipLanded(), DeckStatus == EDeckStatus::Landing,
-                DeckStatus == EDeckStatus::AlignGear || (AirborneAtStart && IsShipLanded()));
-            if (AirborneAtStart && !IsShipLanded() && !QuantumMotion && SimulationSeconds >= .004f)
+                Jump && DriveRoute.IsTransfer(), Parked, DeckStatus == EDeckStatus::Landing,
+                DeckStatus == EDeckStatus::AlignGear || (!ParkedAtStart && IsShipLanded()));
+            if (!ParkedAtStart && !Parked && !QuantumMotion && SimulationSeconds >= .004f)
                 Delivery.ObserveCargoAcceleration(SimulationSeconds,
                     FVector::Dist(VelocityAtStart, HullVelocity) * .01 / SimulationSeconds);
         }

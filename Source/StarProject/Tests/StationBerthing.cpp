@@ -168,6 +168,8 @@ bool FStationBerthingTest::RunTest(const FString&)
                         Contact({132,0,0}) && Contact({-132,0,0}) && Contact({0,0,148}));
                 }
                 TestEqual(TEXT("Manual thrust captured axial dock without holding N"),P->ClampedPort,0);
+                TestTrue(TEXT("Freight billing stops while latched at the axial port"),
+                    P->Contracts().Get().Schema != 0 && P->Contracts().Get().ActiveTrip.Id == 0);
                 FString Profile;
                 if(FParse::Value(FCommandLine::Get(),TEXT("SurveyTestProfile="),Profile))TestTrue(TEXT("Saved hard dock restores its collar and pilot"),
                     P->WriteCheckpoint() && P->ContinueCheckpoint() && P->ClampedPort==0 && S->BridgeWalkable(0));
@@ -176,6 +178,8 @@ bool FStationBerthingTest::RunTest(const FString&)
             if(ShipEye.X>2.27)Keys.Add(EKeys::S);else Next();}break;
         case 5: if(Eye.Y>120.12)Keys.Add(EKeys::A);else {
             TestTrue(TEXT("Walked through the real port hatch, bridge and collar into axial lobby"),!P->InCabin() && Eye.Z<25.85 && Eye.Z>25.61);
+            TestTrue(TEXT("Restoring a hard dock and walking into the station do not start a trip"),
+                P->Contracts().Get().ActiveTrip.Id == 0);
             Photos->Shot(TEXT("Axial-Lobby"));Next();}break;
         case 6: if(Eye.X>276.0)Keys.Add(EKeys::S);else {Keys.Add(EKeys::F);Next();}break;
         case 7: if(S->OpenAt(MeridianHabitat::AxialHub))Next();break;
