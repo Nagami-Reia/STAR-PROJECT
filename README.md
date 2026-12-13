@@ -188,8 +188,11 @@ Windows Development 中的 `StarProject.Orbit.DockArrival` 会从机库按正常
 ## 更新0.9.0
 meridian地面站分布更加随机均衡，完善了meridian近地轨道系统，添加COMMS ARRAY（通讯卫星）以便后续玩法的完善，添加OM（轨道标记Orbit Mark）；制作了其他三个行星（Ferrum, Cinder, Rime）的基础模型；优化了恒星光照
 
+## 更新0.10.0
+制作了空间站内部生活空间以及对接设施，添加地面站建筑基础内部空间
+
 ## 注意 Reminder
-该项目由CODEX（CHATGPT 6.2Astra）主导，请注意分辨
+该项目由CODEX（CHATGPT 6.3 Astra）主导，请注意分辨
 This project is currently dominated by CODEX (CHATGPT 6.2 Astra). Please pay attention
 
 ## 撞击盆地云层
