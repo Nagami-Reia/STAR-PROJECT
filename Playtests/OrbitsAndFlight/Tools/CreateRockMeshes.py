@@ -31,6 +31,23 @@ for seed,(name,(sides,xscale,yscale,profile)) in enumerate(forms.items(),105):
             x=xscale*r*cos(a)+lean_x*height
             y=yscale*r*sin(a)+lean_y*height
             z=height+.085*x-.07*y+(.03+.045*width)*faults[i]+rng.uniform(-.013,.013)
+            if name=='BasaltBlock':
+                x=min(x,.73+.14*height-.13*y)
+                if x<-.26 and height>.4:z-=.078*abs(x)
+            elif name=='BeddedLedge':
+                if row in (3,5):y*=.925+.046*sin(x*2.21+row)
+                z+=.047*sin(x*1.94+y*.72)+.018*sin(y*4.1)
+            elif name=='Blade':
+                y*=1.-.19*max(0.,height)
+                x+=.067*sin(height*4.1)
+                z-=.118*max(0.,-sin(a*2.3))*(height>1.32)
+            elif name=='BrokenSlab':
+                z+=.054*sin(1.3*x-.4*y)-.066*max(0.,x-.64)
+            elif name=='Talus':
+                y+=.063*sin(x*2.1+height*4.8)
+                z-=.118*abs(y)
+            else:
+                z*=.78+.2*cos(5.1*y)
             vertices.append((x,y,z))
             if row:
                 low=(row-1)*sides+i; right=(row-1)*sides+(i+1)%sides
@@ -44,7 +61,8 @@ for seed,(name,(sides,xscale,yscale,profile)) in enumerate(forms.items(),105):
     obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
     bpy.context.view_layer.objects.active=obj;obj.select_set(True)
     bevel=obj.modifiers.new("Weathered fracture edges","BEVEL")
-    bevel.width=.025 if name!="Chip" else .008
+    bevel.width={'BasaltBlock':.036,'Blade':.014,'Chip':.006,'BrokenSlab':.016,
+                 'BeddedLedge':.023,'Talus':.027}[name]
     bevel.segments=2
     bevel.limit_method="ANGLE"
     bpy.ops.object.modifier_apply(modifier=bevel.name)
@@ -59,6 +77,14 @@ for seed,(name,(sides,xscale,yscale,profile)) in enumerate(forms.items(),105):
     for v in bm.verts:
         q=v.co+offset
         erosion=.039*noise.noise_vector(q*3.1).x+.013*noise.noise_vector(q*9.7).y
+        if name in ('BeddedLedge','BrokenSlab'):
+            erosion=.57*erosion+.017*sin(35*q.z-2.8*q.x)
+        elif name=='BasaltBlock' and v.co.x>.6:
+            erosion*=.21
+        elif name=='Blade':
+            erosion+=.014*sin(13.*q.z-6.*q.x)
+        elif name=='Chip':
+            erosion*=.58
         displacements.append((v,v.normal.copy()*erosion*min(1.,xscale)))
     for v,delta in displacements:
         v.co+=delta

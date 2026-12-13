@@ -1,6 +1,6 @@
 {
   "LockService": {
-    "triangles": 106584,
+    "triangles": 95948,
     "metres": [
       4.800000190734863,
       2.5125067234039307,
@@ -23,7 +23,7 @@
     "collision_hulls": 9
   },
   "FreightWeighDesk": {
-    "triangles": 28316,
+    "triangles": 30348,
     "metres": [
       3.5299999713897705,
       1.8494600057601929,

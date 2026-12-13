@@ -85,7 +85,7 @@ public:
     double Altitude() const;
     double SurfaceClearance() const;
     double HullClearanceM() const;
-    void DisturbGround(FVector ContactCm,FVector Up,double Speed);
+    void DisturbGround(FVector ContactCm,FVector Up,double Speed,FVector SoleCenter,FVector Facing);
     FVector ShipPosition() const;
     static FText LogText(FName Key);
 private:
@@ -139,6 +139,8 @@ private:
     friend class FBerthWalk;
     friend class FPlayabilityFlight;
     friend class FModelRouteReview;
+    friend class FFieldworkCamera;
+    friend class FMeridianJourney;
     friend class FCivilArchitectureReview;
     friend class FSurveyFlightHandoff;
     bool IsWithinBoardingRange(const FVector& WorldPosition) const;

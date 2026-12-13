@@ -89,9 +89,23 @@ for x in (-.60,-.2,.2,.60):
     pieces.append(kit.box("Bay door rib",(x,.23,.048),(.032,.32,.027),alloy,.009))
 for x in (-.54,.54):
     pieces.append(kit.tube("Door hinge",(x-.07,.014,.014),(x+.07,.014,.014),.027,alloy,sides=16))
+for s in (-1.,1.):
+    pieces.append(kit.box("Door edge return",(s*.723,.23,.03),(.033,.37,.032),steel,.006))
+    pieces.append(kit.box("Lower rebate",(s*.697,.23,-.019),(.013,.353,.005),steel,.002))
+    for y in (.09,.368):
+        pieces.append(kit.tube("Setting stud",(s*.724,y,.046),(s*.724,y,.053),.011,alloy,sides=8))
+for y in (.043,.421):
+    pieces.append(kit.box("Door hem",(0,y,.034),(1.455,.024,.027),alloy,.006))
 deliver("GearWellDoor",pieces)
 stair_lid=[kit.box("Stair cassette lid",(0,-.365,0),(.91,.73,.048),"M_Hull_Paint",.019),
            kit.box("Recessed step latch",(0,-.64,-.033),(.18,.043,.024),steel,.009)]
+for s in (-1.,1.):
+    stair_lid.append(kit.box("Lid fold",(s*.417,-.362,.028),(.029,.646,.037),steel,.006))
+    stair_lid.append(kit.box("Weather seam",(s*.395,-.366,-.024),(.009,.669,.006),steel,.002))
+    for y in (-.65,-.13):
+        stair_lid.append(kit.tube("Seating screw",(s*.381,y,-.028),(s*.381,y,-.021),.012,steel,sides=8))
+for y in (-.064,-.32,-.618):
+    stair_lid.append(kit.box("Lid stiffener",(0,y,.033),(.81,.04,.038),steel,.006))
 deliver("StairBayDoor",stair_lid)
 
 # The shader uses longitudinal UVs and the per-corner red channel to distinguish the hot core.

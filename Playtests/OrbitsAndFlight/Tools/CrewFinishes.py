@@ -81,18 +81,7 @@ def textile():
         pin.set_editor_property("input_name", name)
         pins.append(pin)
     shade.set_editor_property("inputs", pins)
-    shade.set_editor_property("code", """
-        float3 w = abs(cross(ddx(P),ddy(P)));
-        w = pow(w / max(max(w.x,max(w.y,w.z)),0.0001),3.);
-        w /= max(dot(w,1.),0.0001);
-        float3 q = P / 31.;
-        float g = w.x * Texture2DSample(Cloth,ClothSampler,q.yz).r
-                + w.y * Texture2DSample(Cloth,ClothSampler,q.xz+float2(.37,.22)).r
-                + w.z * Texture2DSample(Cloth,ClothSampler,q.xy+float2(.63,.34)).r;
-        float low = 1.-smoothstep(12.,59.,P.z);
-        float3 textile = Tint * clamp(.98 + (g-.5)*2.15,.38,1.5);
-        return lerp(textile,float3(.235,.151,.080),low*(.18+.35*saturate((.51-g)*2.)));
-    """)
+    shade.set_editor_property("code", (Path(__file__).parent/"SurfaceShaders/FieldCover.ush").read_text(encoding="utf-8-sig"))
     for source, target in ((local,"P"), (pigment,"Tint"), (cloth,"Cloth")):
         assert E.connect_material_expressions(source,"",shade,target)
     rough = node(m,ue.MaterialExpressionScalarParameter,-350,180,parameter_name="Roughness",default_value=.84)

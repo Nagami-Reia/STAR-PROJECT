@@ -73,6 +73,13 @@ ASurveyPort::ASurveyPort()
     Carriage->SetStaticMesh(ExpressModel.Object);
     Carriage->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     Carriage->SetCanEverAffectNavigation(false);
+    auto* Coachwork=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ExpressCoachwork"));
+    Coachwork->SetupAttachment(Car);
+    Coachwork->SetMobility(EComponentMobility::Movable);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> Panels(TEXT("/Game/Survey/Transit/ExpressCoachwork"));
+    Coachwork->SetStaticMesh(Panels.Object);
+    Coachwork->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Coachwork->SetCanEverAffectNavigation(false);
     Traction=CreateDefaultSubobject<UAudioComponent>(TEXT("TractionMotor"));
     Traction->SetupAttachment(Car);
     Traction->SetRelativeLocation(FVector(-310.,0.,70.));
@@ -84,6 +91,8 @@ void ASurveyPort::BeginPlay()
     if(DistrictGeometry[BlockDeck]->GetInstanceCount()==0) BuildDistricts();
     SurveyArt::Attach(*this,TEXT("SettlementArt"),TEXT("MeridianPortTower"),FVector(-65.,78.,0.)*100.);
     SurveyArt::Attach(*this,TEXT("SettlementArt"),TEXT("PortLoadingBridge"),FVector(-8.,22.,.36)*100.);
+    for(const double Y:{-62.,62.})
+        CivilArchitecture::TaskLight(*this,FVector(30.2,Y,4.30),FVector(.36,0.,-1.),2250.f,12.f,66.f);
     SurveyArt::PlaceFieldEquipment(*this,TEXT("CoreTrolley"),FVector(14.,-9.,.34)*100.,-8.f);
     SurveyArt::PlaceFieldEquipment(*this,TEXT("FieldTransit"),FVector(20.,-4.2,.34)*100.,85.f);
     if(auto* Bogies=SurveyArt::PlaceSiteDetail(*this,TEXT("ExpressUnderframe"),FVector::ZeroVector,0.f,false))

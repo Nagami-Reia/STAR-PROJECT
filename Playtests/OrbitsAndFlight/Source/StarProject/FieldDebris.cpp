@@ -103,5 +103,29 @@ void FieldDebris::Install(AActor& District,ESurveyBody Body,TFunctionRef<double(
         const double Offset=Random.FRandRange(17.f,139.f)*(I%2?1.:-1.);
         Fan(Line+Cross*Offset,Ice?.26:Iron?-.33:.68,Random.FRandRange(.39f,1.73f),8);
     }
+    // Loose chips stay on the exposed footwall, below the sampling edge.
+    // Use an independent stream so changes to the distant field do not move this deposit.
+    FRandomStream Chips(5193+int(Body)*41);
+    for(int Cluster=0;Cluster<24;++Cluster)
+    {
+        const double Centre=Iron?((Cluster%2?152.:173.)+Chips.FRandRange(-4.6f,4.6f)):
+            148.6+30.8*(Cluster+Chips.FRand())/24.;
+        const double Spread=Chips.FRandRange(.24f,1.2f);
+        for(int I=0;I<6;++I)
+        {
+            const double X=Centre+Spread*Chips.FRandRange(-.9f,.9f);
+            const double Along=FMath::Clamp(X-148.,0.,32.);
+            const double Edge=Iron?26.+.32*FMath::Sin(X*.91):
+                Ice?27.2+1.35*FMath::Sin(.31*Along)+.37*FMath::Sin(.83*Along):
+                    27.9+1.55*FMath::Cos(.23*Along)+.65*FMath::Sin(.58*Along);
+            const double Offset=.37+Spread*(.23*I+Chips.FRandRange(0.f,.5f));
+            const double Y=Edge-Offset;
+            const double S=Chips.FRandRange(.038f,.098f)/(1.+.24*I);
+            const double H=Iron?0.:.24-.16*Offset/(Edge-17.);
+            const FVector At(X,Y,HeightM(X,Y)+H-.063*S);
+            const FRotator R(Chips.FRandRange(-9.f,9.f),Chips.FRandRange(-68.f,68.f),I%2?9.:-7.);
+            Beds[I%3].Small.Emplace(R.Quaternion(),At*100.,FVector(S,S*.82,S*.66));
+        }
+    }
     for(const auto& Bed:Beds){InstallBed(District,Bed,true);InstallBed(District,Bed,false);}
 }

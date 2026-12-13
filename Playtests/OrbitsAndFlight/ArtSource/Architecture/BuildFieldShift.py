@@ -36,6 +36,9 @@ def pallet(m,length,width):
 
 def changeout(m):
     pallet(m,2.04,1.38)
+    m.slab((-.39,-.04,.209),.86,.94,.019,"Carbon",.048)
+    for y in (-.485,.405):m.slab((-.39,y,.223),.854,.021,.059,"Stainless",.01)
+    for x in (-.794,.016):m.slab((x,-.04,.221),.021,.904,.059,"Stainless")
     for x,angle in ((-.62,.27),(-.17,-.20)):
         for dx,r,w in ((-.085,.29,.16),(.02,.365,.060)):
             ring(m,(x+dx,-.04,.54),(x+dx+w,-.04,.54),r,.166,"Oxide",24,angle,math.tau+angle-.34)
@@ -52,6 +55,7 @@ def changeout(m):
     m.solid((.56,.15,.21),.64,.64,.34)
 
 def muster(m):
+    m.pipe([(-.89+i*.11,.039,1.48-.232*math.sin(i*math.pi/16)) for i in range(17)],.011,"Patina")
     for x in (-1.,1.):
         m.slab((x,0,-.12),.40,.36,.27,"Precast",.04)
         m.slab((x,0,.15),.31,.27,.032,"Stainless",.014)
@@ -68,11 +72,18 @@ def muster(m):
         m.pipe([(x-.083,-.20,1.26),(x-.076,-.20,1.40),(x,-.20,1.46),(x+.077,-.20,1.38),(x+.083,-.20,1.26)],.012,"Brass")
         m.lathe((x,-.20,.99),[(0,.077),(.03,.091),(.21,.089),(.25,.072)],"Glazed",20)
         m.lathe((x,-.20,1.21),[(0,.105),(.05,.104),(.092,.045)],"Brass",18)
+        m.lathe((x,-.20,.974),[(0,.049),(.017,.095),(.041,.098)],"Brass",20)
+        ring(m,(x,-.20,1.07),(x,-.20,1.082),.097,.089,"Stainless",20)
         for j in range(6):
             t=j*math.tau/6.;xx=x+.095*math.cos(t);yy=-.20+.095*math.sin(t)
             m.pipe([(xx,yy,1.23),(xx,yy,1.03),(x,-.20,.963)],.006,"Stainless")
 
 def ore_skip(m):
+    for s in (-1.,1.):
+        m.tube((-.92,s*.534,.949),(.92,s*.534,.949),.027,"Stainless",12)
+        m.tube((s*.92,-.534,.949),(s*.92,.534,.949),.027,"Stainless",12)
+        for x in (-.45,.0,.45):
+            m.beam((x,s*.383,.463),(x,s*.535,.941),.05,.04,"Oxide")
     for x in (-.57,.57):
         m.tube((x,-.61,.20),(x,.61,.20),.04,"Oxide")
         for y in (-.53,.53):
@@ -86,15 +97,18 @@ def ore_skip(m):
             [(-.93,-.55,.95),(.93,-.55,.95),(.93,.55,.95),(-.93,.55,.95)],
             [(-.90,-.52,.95),(.90,-.52,.95),(.90,.52,.95),(-.90,.52,.95)],
             [(-.63,-.34,.46),(.63,-.34,.46),(.63,.34,.46),(-.63,.34,.46)]],"Oxide")
-    for j in range(13):
-        x=-.53+.175*(j%7);y=-.16+.25*(j//7)+.09*math.sin(j*2.67)
-        m.lathe((x,y,.48),[(0,.071),(.08,.13),(.17,.05)],"Ore",7,.72)
+    for j in range(29):
+        x=-.53+.175*(j%7);y=-.21+.186*((j//7)%3)+.041*math.sin(j*2.67)
+        r=.079+.048*(.5+.5*math.cos(2.2*j))
+        m.lathe((x+(j>20)*.18,y,.455+(j>20)*.092),[(0,.061),(.068,r),(.081+r*.75,.031)],"Ore",6+j%3,.72)
     for j in range(5):
         x=1.02+j*.18;y=-.31+.24*math.sin(j*2.3)
         m.lathe((x,y,-.04),[(0,.09),(.07,.126),(.14,.039)],"Ore",7,.78)
     m.solid((0,0,.33),1.64,.86,.60)
 
 def sledge(m):
+    for y in (-.45,.45):
+        m.pipe([(-1.09,y,.09),(-1.23,y,.114),(-1.31,y,.19),(-1.33,y,.32),(-1.24,y,.406)],.031,"Stainless")
     for y in (-.48,.48):
         shape=[(-1.42,.40),(-1.31,.24),(-1.06,.094),(-.79,.048),(.89,.048),(1.16,.11),(1.34,.24)]
         for (x,h),(xx,hh) in zip(shape,shape[1:]):
@@ -117,6 +131,9 @@ def sledge(m):
     m.solid((0,0,.37),2.28,1.04,.13)
 
 def jacket(m):
+    for x in (-.69,.79):
+        ring(m,(x,0,.63),(x+.035,0,.63),.276,.252,"Stainless",32)
+        m.slab((x+.018,-.275,.59),.073,.053,.098,"Brass",.015)
     for x in (-.96,.83):
         m.slab((x,0.,-.04),.45,1.03,.24,"Precast",.054)
         m.tube((x-.15,0,.55),(x+.15,0,.55),.40,"Patina",22)
@@ -136,6 +153,9 @@ def jacket(m):
 def cores(m):
     m.slab((0,0,-.08),1.62,.81,.29,"Frost",.084)
     for i,x in enumerate((-.49,0.,.49)):
+        m.lathe((x,0,.056),[(0,.213),(.104,.182),(.159,.204)],"Frost",28)
+        ring(m,(x,0,.168),(x,0,.203),.211,.176,"Carbon",28)
+        for s in (-1.,1.):m.slab((x+s*.207,0,.127),.047,.194,.165,"Stainless",.011)
         m.lathe((x,0,.21),[(0,.174),(.028,.174)],"Carbon",28)
         ring(m,(x,0,.237),(x,0,.284),.207,.169,"Stainless",28)
         if i==1:continue
@@ -166,6 +186,8 @@ def crucibles(m):
         for k in range(2):
             m.slab((-.90+.30*j+.025*(k%2),-.22+k*.44,-.045),.29,.43,.22,"Limestone",.026)
     for x,r,broken,mat in ((-.51,.39,True,"Basalt"),(.53,.368,False,"Brass")):
+        ring(m,(x,0,.169),(x,0,.207),r*.89,r*.63,"Basalt",24)
+        if not broken:ring(m,(x,0,.745),(x,0,.779),r*1.02,r*.964,"Limestone",24)
         temp=Mesh();vessel(temp,x,0,r,.63,broken,mat)
         start=len(m.vertices);m.vertices.extend([(a,b,c+.178) for a,b,c in temp.vertices])
         m.faces.extend([tuple(start+j for j in f) for f in temp.faces]);m.names.extend(temp.names)
@@ -173,6 +195,13 @@ def crucibles(m):
     m.solid((0,0,-.045),2.13,.89,.22)
 
 def canopycart(m):
+    for s in (-1.,1.):
+        m.slab((0,s*.514,.516),2.16,.057,.082,"Stainless",.015)
+        for x in (-.625,.625):
+            m.slab((x,s*.54,.501),.105,.079,.119,"Brass",.012)
+    for i in range(17):
+        x=-.73+.087*i
+        m.beam((x,-.46,.486),(x,.46,.486),.043,.022,"Carbon")
     for x in (-.86,.86):
         for y in (-.53,.53):
             m.tube((x,y-.047,.223),(x,y+.047,.223),.212,"Carbon",26)
@@ -188,7 +217,8 @@ def canopycart(m):
 def spill(m):
     for j in range(11):
         x=-1.02+j*.20;y=.35*math.sin(j*.63);r=.29-.012*j
-        m.lathe((x,y,-.061),[(0,r*.73),(.065,r*1.15),(.125,r*.80),(.148,r*.31)],"NewFlow",11,.75)
+        m.lathe((x,y,-.064),[(0,r*.74),(.061,r*1.23),(.079,r*1.04)],"OldFlow",11,.77)
+        m.lathe((x,y,-.009),[(0,r*.71),(.028,r*1.11),(.047,r*1.14),(.073,r*.76),(.087+.021*math.sin(j*1.7),r*.31)],"NewFlow",11,.75)
         if j in (3,4,5,7):
             for k in (1,2,3):
                 m.lathe((x+k*.071,y-k*.13,-.042),[(0,r*.53),(.061,r*.67),(.105,r*.32)],"OldFlow",8,.61)
@@ -198,6 +228,10 @@ def spill(m):
     m.solid((-1.19,.23,-.04),.46,.43,.19)
 
 def board(m):
+    for s in (-1.,1.):
+        for z in (2.39,3.7):
+            m.slab((.166,s*4.7,z),.09,.227,.17,"Stainless",.023)
+            for y in (-.062,.062):m.tube((.207,s*4.7+y,z),(.237,s*4.7+y,z),.026,"Carbon",6)
     for y in (-4.27,4.27):
         m.slab((.02,y,-.16),.86,1.03,.38,"Precast",.085)
         m.slab((.01,y,.22),.62,.70,.052,"Stainless",.036)

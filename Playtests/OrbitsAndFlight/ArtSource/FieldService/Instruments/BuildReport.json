@@ -1,0 +1,54 @@
+{
+  "SoundingTransducer": {
+    "materials": [
+      "ApronGrit",
+      "GalleryTeal",
+      "CraneOchre",
+      "MillSteel",
+      "OpalStrip",
+      "BrushedNickel"
+    ],
+    "triangles": 6784,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "FieldTransit": {
+    "materials": [
+      "CraneOchre",
+      "BrushedNickel",
+      "GalleryTeal",
+      "ApronGrit",
+      "MillSteel",
+      "ServiceIvory",
+      "EnclosurePane"
+    ],
+    "triangles": 13992,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "CoreTrolley": {
+    "materials": [
+      "MillSteel",
+      "ApronGrit",
+      "GalleryTeal",
+      "BrushedNickel",
+      "CraneOchre",
+      "ServiceIvory"
+    ],
+    "triangles": 23240,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  }
+}

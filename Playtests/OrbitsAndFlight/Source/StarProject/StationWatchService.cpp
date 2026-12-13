@@ -6,7 +6,43 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/AudioComponent.h"
+#include "Components/LightComponent.h"
 #include "GameFramework/PlayerController.h"
+
+namespace
+{
+    void DisplayStationLoad(ASurveyOrbitalStation* Station,const FStationPowerWatch& Watch)
+    {
+        if(!Station)return;
+        const bool Active=Watch.Phase==EWatchPhase::OnWatch || Watch.Phase==EWatchPhase::Missed;
+        const double Voltage=Watch.PrimaryWh+(Watch.bTie?.48*Watch.ReserveWh:0.);
+        const double Reserve=Active?1.-FMath::SmoothStep(1.,21.,Voltage):0.;
+        const double Loss=Active?FMath::SmoothStep(0.,6.,Watch.BrownoutSeconds):0.;
+        auto* Design=GetMutableDefault<ASurveyOrbitalStation>();
+        TInlineComponentArray<ULightComponent*> Lamps(Station);
+        for(auto* Lamp:Lamps)
+        {
+            const FName Key=Lamp->GetFName();
+            const auto* Normal=Cast<ULightComponent>(Design->GetDefaultSubobjectByName(Key));
+            if(!Normal)continue;
+            const bool Floor=Key==TEXT("LockLight") || Key==TEXT("CorridorLight") || Key==TEXT("ArchiveCornerReturn");
+            const bool Outside=Key==TEXT("ExternalWorkLight");
+            const bool Work=Key==TEXT("ArchiveWorkLight") || Lamp->GetName().StartsWith(TEXT("GalleryDiffuser"));
+            if(!Floor && !Work && !Outside)continue;
+            // Locator beacons have their own circuit. Keep the aisle lit when
+            // the archive lights shed load and the external wash decays.
+            const double Load=FMath::Max(Reserve,Loss);
+            const double Fade=Floor?.23*Load:Outside?.54*Reserve+.39*Loss:.65*Reserve+.30*Loss;
+            const float Flux=Normal->Intensity*(1.-Fade);
+            if(!FMath::IsNearlyEqual(Lamp->Intensity,Flux,.001f))Lamp->SetIntensity(Flux);
+            if(Floor)
+            {
+                const FLinearColor Target=FMath::Lerp(Normal->GetLightColor(),FLinearColor(1.f,.43f,.15f),float(Load));
+                if(!Lamp->GetLightColor().Equals(Target,.005f))Lamp->SetLightColor(Target);
+            }
+        }
+    }
+}
 
 void ASurveyPawn::SpeakWatch(FName Key)
 {
@@ -46,11 +82,13 @@ void ASurveyPawn::ObserveArray(APlayerController& PC)
     ArrayCamera->SetActorLocationAndRotation(EyeM*100.,FRotationMatrix::MakeFromXZ(Aim,Up).ToQuat());
     if(PC.GetViewTarget()!=ArrayCamera)PC.SetViewTarget(ArrayCamera);
     if(StationActor)StationActor->SetFerryReady(PowerWatch.bComplete);
+    DisplayStationLoad(StationActor,PowerWatch);
 }
 
 void ASurveyPawn::CloseWatch(APlayerController& PC)
 {
     PowerWatch.Phase=EWatchPhase::Off;PowerWatch.bPaused=false;
+    DisplayStationLoad(StationActor,PowerWatch);
     if(WatchRadio) WatchRadio->Stop();
     PC.SetViewTarget(this);
     ApplyStationPose();WriteCheckpoint();

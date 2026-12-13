@@ -116,9 +116,10 @@ ASurveyShip::ASurveyShip()
     CabinLight->SetupAttachment(Cockpit);
     CabinLight->SetRelativeLocation(FVector(428.,15.,155.));
     CabinLight->SetIntensityUnits(ELightUnits::Lumens);
-    CabinLight->SetIntensity(32.f);
-    CabinLight->SetSourceRadius(9.f);
-    CabinLight->SetLightColor(FLinearColor(1.f,.90f,.77f));
+    CabinLight->SetIntensity(28.f);
+    CabinLight->SetSourceRadius(14.f);
+    CabinLight->SetSpecularScale(.58f);
+    CabinLight->SetLightColor(FLinearColor(1.f,.70f,.43f));
     CabinLight->SetAttenuationRadius(125.f);
     CabinLight->SetCastShadows(false);
     for(int32 I=0;I<2;++I)
@@ -127,11 +128,12 @@ ASurveyShip::ASurveyShip()
         Dome->SetupAttachment(Cockpit);
         Dome->SetRelativeLocationAndRotation(FVector(I?185.:-4.,0.,163.),FRotator(-90.,0.,0.));
         Dome->SetIntensityUnits(ELightUnits::Lumens);
-        Dome->SetIntensity(210.f);
-        Dome->SetLightColor(FLinearColor(1.f,.88f,.71f));
+        Dome->SetIntensity(I?152.f:132.f);
+        Dome->SetLightColor(FLinearColor(1.f,.69f,.39f));
         Dome->SetInnerConeAngle(54.f);
         Dome->SetOuterConeAngle(79.f);
-        Dome->SetSourceRadius(7.f);
+        Dome->SetSourceRadius(15.f);
+        Dome->SetSpecularScale(.65f);
         Dome->SetAttenuationRadius(295.f);
         Dome->SetCastShadows(true);
     }
@@ -609,6 +611,29 @@ void ASurveyShip::Fly(ESurveyBody Body,FVector& Position,FQuat& Orientation,FVec
     const FVector Local=SurveySystem::LocalCm(Body,Position,GetWorld()),Up=Local.GetSafeNormal();
     LocalUp=Up;
     const FVector Gravity=SurveyEphemeris::GravityInBody(Body,{Local*.01,VelocityMS},USurveyScene::Time(GetWorld()));
+    if(!Supported && VelocityMS.Size()>.75)bLeftLandingPrints=false;
+    if(Supported && bShoesActive && !bLeftLandingPrints && LastSupportShape.Get()==TerrainContact &&
+        (Body!=ESurveyBody::Meridian || !SurveyTerrain::IsGradedMeridianGround(Local)))
+    {
+        // Project each load-bearing pad independently. A shoe that is still in the
+        // air on a slope must leave no trace. This does not change the solver contacts.
+        bool Touched=false;
+        for(int Quadrant=0;Quadrant<4;++Quadrant)
+        {
+            FBox Foot(ForceInit);
+            for(const FVector& Point:ShoeContactVertices)
+                if(int(Point.X>0.)*2+int(Point.Y>0.)==Quadrant)Foot+=Point;
+            if(!Foot.IsValid)continue;
+            FVector Toe=Foot.GetCenter();Toe.Z=Foot.Min.Z;
+            const FVector At=Position+Orientation.RotateVector(Toe);
+            const FVector Radial=SurveySystem::LocalCm(Body,At,GetWorld());
+            const double Height=Radial.Size()-SurveyTerrain::GroundRadius(Radial.GetSafeNormal(),Body);
+            if(FMath::Abs(Height)>8.)continue;
+            Grains->LeavePrint(Body,At-Up*Height,Orientation.GetForwardVector(),LastSupportPlaneNormal,Air.Wind.Size(),true);
+            Touched=true;
+        }
+        bLeftLandingPrints=Touched;
+    }
     auto Command=Controls;
     Command.VehicleKg=SurveyLaunch::Mass(PropellantKg);
     Command.Stick*=Airframe.ControlAuthority();

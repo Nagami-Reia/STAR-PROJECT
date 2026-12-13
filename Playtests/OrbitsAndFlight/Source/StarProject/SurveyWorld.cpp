@@ -347,28 +347,41 @@ void ASurveyStar::BeginPlay()
             Mesh->SetVisibility(false);
     }
     FRandomStream Stream(743219);
+    FRandomStream Temperatures(978123);
     TArray<FVector> Vertices;
     TArray<int32> Indices;
+    TArray<FVector2D> UV;
+    TArray<FLinearColor> Colours;
     constexpr int32 Count=5200;
-    Vertices.Reserve(Count*3);
-    Indices.Reserve(Count*3);
+    Vertices.Reserve(Count*4);
+    Indices.Reserve(Count*6);
+    UV.Reserve(Count*4);
+    Colours.Reserve(Count*4);
     for (int32 I=0; I<Count; ++I)
     {
         const FVector Direction=Stream.VRand();
         FVector Tangent,Unused;
         Direction.FindBestAxisVectors(Tangent,Unused);
         const FVector Bitangent=FVector::CrossProduct(Direction,Tangent);
-        const double Size=.00036 + .00135*FMath::Pow(Stream.FRand(),4.f);
+        const float Flux=FMath::Pow(Stream.FRand(),5.f);
+        const float Temperature=Temperatures.FRand();
+        FLinearColor Tint=FMath::Lerp(FLinearColor(1.f,.67f,.45f),FLinearColor(.61f,.78f,1.f),Temperature);
+        Tint=FMath::Lerp(FLinearColor::White,Tint,.40f+.56f*Flux);
+        Tint.A=.075f+.925f*Flux;
+        const double Size=1.14+.78*Flux;
         const FVector Center=Direction*1000.;
-        Vertices.Add(Center+Tangent*(Size*1000.));
-        Vertices.Add(Center+(-.5*Tangent+.8660254*Bitangent)*(Size*1000.));
-        Vertices.Add(Center+(-.5*Tangent-.8660254*Bitangent)*(Size*1000.));
-        Indices.Append({3*I,3*I+1,3*I+2});
+        for(const FVector2D Corner:{FVector2D(-1.,-1.),FVector2D(1.,-1.),FVector2D(1.,1.),FVector2D(-1.,1.)})
+        {
+            Vertices.Add(Center+(Tangent*Corner.X+Bitangent*Corner.Y)*Size);
+            UV.Add(Corner*.5+FVector2D(.5,.5));
+            Colours.Add(Tint);
+        }
+        Indices.Append({4*I,4*I+1,4*I+2,4*I,4*I+2,4*I+3});
     }
     DistantStars->SetAbsolute(true,true,true);
     DistantStars->SetWorldLocationAndRotation(FVector::ZeroVector,FRotator::ZeroRotator);
     DistantStars->SetWorldScale3D(FVector(5.e8)); // Celestial sphere radius 5 million km.
-    DistantStars->CreateMeshSection_LinearColor(0,Vertices,Indices,{},{},{},{},false);
+    DistantStars->CreateMeshSection_LinearColor(0,Vertices,Indices,{},UV,Colours,{},false);
     StarBrightness=DistantStars->CreateDynamicMaterialInstance(0);
     NightSky->SetAbsolute(true,true,true);
     NightSky->SetWorldLocationAndRotation(FVector::ZeroVector,FRotator::ZeroRotator);

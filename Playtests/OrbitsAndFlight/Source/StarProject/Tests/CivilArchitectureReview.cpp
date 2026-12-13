@@ -74,7 +74,7 @@ bool FCivilArchitectureReview::RunTest(const FString&)
                     for(double X:{-1.,1.}) for(double Y:{-1.,1.})
                     {
                         const FVector WorldCm=Frame.TransformPosition((Bottom+FVector(X*HalfWidth.X,Y*HalfWidth.Y,0.))*100.);
-                        const FVector Local=SurveySystem::LocalCm(District->Planet(),WorldCm);
+                        const FVector Local=SurveySystem::LocalCm(District->Planet(),WorldCm,World);
                         const double Embed=SurveyTerrain::GroundRadius(Local.GetSafeNormal(),District->Planet())-Local.Size();
                         MinEmbed=FMath::Min(MinEmbed,Embed);
                     }
@@ -153,8 +153,8 @@ bool FCivilArchitectureReview::RunTest(const FString&)
                 if(Grounded)
                 {
                     const FVector Seed=Frame.TransformPosition(FVector(A.X,A.Y,0.)*100.);
-                    const FVector Up=SurveySystem::LocalCm(Body,Seed).GetSafeNormal();
-                    const FVector Surface=SurveySystem::WorldCm(Body,Up*SurveyTerrain::GroundRadius(Up,Body));
+                    const FVector Up=SurveySystem::LocalCm(Body,Seed,World).GetSafeNormal();
+                    const FVector Surface=SurveySystem::WorldCm(Body,Up*SurveyTerrain::GroundRadius(Up,Body),World);
                     A.Z+=Frame.InverseTransformPosition(Surface).Z*.01;
                 }
                 return Frame.TransformPosition(A*100.);

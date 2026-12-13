@@ -48,6 +48,9 @@ bool FRegolithMotion::RunTest(const FString&)
     Host->SetRootComponent(Chips);Host->AddInstanceComponent(Chips);Chips->RegisterComponent();
     const FVector Point(134.,-214.,400.);
     Chips->Disturb(Body,Point,FVector::UpVector,2.4,.0017,Wind,Gravity);
+    Chips->LeavePrint(Body,Point,FVector::ForwardVector,FVector::UpVector,2.);
+    Chips->LeavePrint(Body,Point+FVector(200.,0.,0.),FVector::ForwardVector,FVector::UpVector,4.,true);
+    TestEqual(TEXT("Two independent ground impressions"),Chips->PrintCount(),2);
     FTransform Initial,Later;
     const bool Visible=Chips->GetInstanceTransform(0,Initial,true);
     Chips->TickComponent(.06f,LEVELTICK_All,nullptr);
@@ -57,6 +60,7 @@ bool FRegolithMotion::RunTest(const FString&)
     Scene->ShowBody(ESurveyBody::Meridian);
     Chips->TickComponent(.01f,LEVELTICK_All,nullptr);
     TestTrue(TEXT("Grains clear on departure from their own world"),Chips->GetInstanceCount()==0 && !Chips->IsComponentTickEnabled());
+    TestEqual(TEXT("Ground impressions clear on departure"),Chips->PrintCount(),0);
     Host->Destroy();Scene->ShowBody(Previous);
     AddInfo(FString::Printf(TEXT("After 0.6 s in a 12 m/s crosswind Cinder displacement from vacuum %.3f mm, dense-air lateral drift %.4f m"),ThinError*1000.,Meridian.P.Y));
     return true;

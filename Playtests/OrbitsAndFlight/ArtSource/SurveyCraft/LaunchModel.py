@@ -19,12 +19,24 @@ WING=DESIGN["wing"]; HALF_CIRC=math.pi; TAU=math.tau
 SKIN="M_Registered_Survey_Skin"
 WING_SKIN="M_LaunchWingSkin"
 
+def station_slopes(i):
+    # Monotone tangents preserve the spars, root and tip dimensions exactly.
+    widths=[b[0]-a[0] for a,b in zip(WING,WING[1:])]
+    s=[(b[i]-a[i])/h for a,b,h in zip(WING,WING[1:],widths)]
+    result=[s[0]]
+    for a,b,u,v in zip(s,s[1:],widths,widths[1:]):
+        result.append(3*(u+v)/((u+2*v)/a+(2*u+v)/b) if a*b>0 else 0.)
+    return result+[s[-1]]
+
+SLOPES=[station_slopes(i) for i in range(1,len(WING[0]))]
 def section(y):
     y=max(WING[0][0],min(WING[-1][0],y))
-    for a,b in zip(WING,WING[1:]):
+    for j,(a,b) in enumerate(zip(WING,WING[1:])):
         if y<=b[0]+1e-8:
-            t=(y-a[0])/(b[0]-a[0])
-            return [a[i]+t*(b[i]-a[i]) for i in range(1,len(a))]
+            h=b[0]-a[0]
+            t=(y-a[0])/h
+            return [a[i]+(b[i]-a[i])*t*t*(3.-2.*t)
+                    +h*t*(1.-t)*((1.-t)*s[j]-t*s[j+1]) for i,s in enumerate(SLOPES,1)]
     raise ValueError(y)
 
 def foil(y,f,side,upper,offset=0.):
@@ -76,7 +88,8 @@ def sculpt_wing(kit,parts,fast,side):
     def inner(y,f,face):
         lower,upper=foil(y,f,side,-1),foil(y,f,side,1)
         return lower.lerp(upper,.86 if face>0 else .14)
-    rings=[[inner(y,f,1) for f in fractions]+[inner(y,f,-1) for f in fractions[::-1][1:-1]] for y in ys]
+    support=[y for a,b in zip(ys,ys[1:]) for y in steps(a,b,3)[:-1]]+[ys[-1]]
+    rings=[[inner(y,f,1) for f in fractions]+[inner(y,f,-1) for f in fractions[::-1][1:-1]] for y in support]
     parts.append(kit.loft("Continuous wing torsion box",rings,[TRIM],smooth=65))
     for a,b in zip(ys,ys[1:]):
         short=b-a<.20
@@ -225,12 +238,15 @@ def propulsion(kit,parts,fast,side):
     inner=[(-4.302,.382),(-4.268,.372),(-4.202,.335),(-4.130,.279),(-4.067,.215),(-4.019,.157),(-3.995,.099),(-3.973,.079)]
     skin("Expansion bell heat band",outer,heat);skin("Open flared ceramic liner",inner,graphite)
     radial("Rolled heat shield rim",-4.296,.394,.008,heat,80)
-    parts.append(kit.tube("Recessed throat shadow",(-3.972,cy,z),(-3.964,cy,z),.080,FRAME,sides=64))
-    for x,r in inner[2:-1]:radial("Liner expansion joint",x,r-.0008,.0016,DARK,80)
-    for j in range(42):
-        a=TAU*j/42
+    skin("Ceramic return", [inner[-1],(-3.951,.073),(-3.923,.073),(-3.917,.067)],graphite)
+    skin("Recessed throat", [(-3.917,.067),(-3.898,.067),(-3.876,.056),(-3.831,.050)],FRAME)
+    radial("Throat retainer",-3.918,.068,.002,heat,64)
+    parts.append(kit.tube("Throat shadow",(-3.831,cy,z),(-3.825,cy,z),.0505,FRAME,sides=64))
+    for x,r in inner[2:-1:2]:radial("Liner expansion joint",x,r-.0004,.00095,DARK,80)
+    for j in range(24):
+        a=TAU*j/24
         for (x,r),(xx,rr) in zip(inner[1:-2],inner[2:-1]):
-            parts.append(kit.tube("Ceramic expansion seam",v(x,r-.001,a),v(xx,rr-.001,a),.0014,DARK,sides=6))
+            parts.append(kit.tube("Ceramic expansion seam",v(x,r-.00045,a),v(xx,rr-.00045,a),.00085,DARK,sides=6))
     for j in range(72):
         a=TAU*j/72
         nodes=[v(x,r,a+.045*t) for t,(x,r) in enumerate(((-3.72,.383),(-3.82,.402),(-3.93,.397),(-4.079,.377)))]

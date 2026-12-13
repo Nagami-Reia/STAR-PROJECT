@@ -58,6 +58,11 @@ def sample_case(m):
     ring(m,(.282,0,z),(.293,0,z),.055,.039,"Stainless",48)
     ring(m,(.285,0,z),(.292,0,z),.041,.0373,"Carbon",48)
     m.tube((.286,0,z),(.2886,0,z),.03745,"InspectionWindow",64)
+    ring(m,(.289,0,z),(.294,0,z),.0386,.0364,"Brass",40)
+    for s in (-1.,1.):
+        m.slab((.104*s,-.11,z-.035),.032,.018,.079,"Indigo",.005)
+        m.slab((.104*s,-.121,z-.032),.023,.007,.026,"Brass",.003)
+        m.tube((s*.038,-.116,z-.018),(s*.038,-.116,z+.02),.007,"Carbon",10)
     for i in range(6):
         a=math.tau*i/6.+.24
         y,zz=.047*math.cos(a),z+.047*math.sin(a)
@@ -77,6 +82,10 @@ def stand(m):
         u,v=math.cos(a),math.sin(a)
         p=(.219*u,.219*v)
         knee=(.168*u,.168*v,.167)
+        for r,h,size in ((.168,.167,.018),(.052,.363,.016)):
+            m.tube((r*u-.023*v,r*v+.023*u,h),(r*u+.023*v,r*v-.023*u,h),size,"Stainless",16)
+            m.tube((r*u-.024*v,r*v+.024*u,h),(r*u-.027*v,r*v+.027*u,h),size*.61,"Carbon",6)
+        ring(m,(*p,.001),(*p,.009),.048,.037,"Carbon",20)
         m.lathe((*p,0.),[(0.,.046),(.010,.048),(.017,.043)],"Ivory",28)
         m.lathe((*p,.017),[(0.,.027),(.013,.019),(.023,.021)],"Stainless",20)
         m.beam((.035*u,.035*v,.386),knee,.025,.018,"Cladding")
@@ -106,6 +115,12 @@ def probe(m):
     for z in (.078,.123,.168):
         m.tube((0,0,z),(0,0,z+.003),.0075,"Oxide",18)
     m.tube((0,0,.271),(0,0,.312),.012,"Brass",16)
+    for i in range(24):
+        z=.041+i*.0088
+        if min(abs(z-h) for h in (.078,.123,.168))<.004:continue
+        ring(m,(0,0,z),(0,0,z+.0014),.00737,.0068,"Brass" if i%5 else "Oxide",16,0,1.90 if i%5 else 4.85)
+    for z in (.274,.282,.290,.298,.306):
+        ring(m,(0,0,z),(0,0,z+.002),.0124,.012,"Stainless",16)
 
 
 def main():

@@ -1,0 +1,19 @@
+{
+  "protected_vertices": 1171,
+  "sculpted_vertices": 16271,
+  "reprojected": 45600,
+  "low": 45992,
+  "high": 110554,
+  "sockets": {
+    "SOCKET_CoreSite": [
+      0.3118869960308075,
+      0.09427399933338165,
+      1.100000023841858
+    ],
+    "SOCKET_SampleFace_West": [
+      -1.565545916557312,
+      0.6796748042106628,
+      1.0508875846862793
+    ]
+  }
+}

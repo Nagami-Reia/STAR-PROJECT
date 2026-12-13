@@ -1,6 +1,6 @@
 {
   "WaitingShelter": {
-    "triangles": 24712,
+    "triangles": 31020,
     "metres": [
       7.650000095367432,
       3.6750001907348633,
@@ -21,9 +21,9 @@
     "collision_hulls": 10
   },
   "CourierBarrow": {
-    "triangles": 7784,
+    "triangles": 8440,
     "metres": [
-      2.370971441268921,
+      2.383664131164551,
       1.0499999523162842,
       1.0649999380111694
     ],
@@ -38,10 +38,10 @@
     "collision_hulls": 1
   },
   "BarrowWheel": {
-    "triangles": 24412,
+    "triangles": 25324,
     "metres": [
       0.7563393115997314,
-      0.13199999928474426,
+      0.14000000059604645,
       0.7563393115997314
     ],
     "materials": [
@@ -52,11 +52,11 @@
     "collision_hulls": 0
   },
   "ServiceCut": {
-    "triangles": 3368,
+    "triangles": 4248,
     "metres": [
       2.0799999237060547,
-      1.4795773029327393,
-      0.6887521743774414
+      1.4802753925323486,
+      0.6894469261169434
     ],
     "materials": [
       "Carbon",
@@ -70,7 +70,7 @@
     "collision_hulls": 3
   },
   "ThreeLamps": {
-    "triangles": 7620,
+    "triangles": 9468,
     "metres": [
       1.8899999856948853,
       0.6499999761581421,

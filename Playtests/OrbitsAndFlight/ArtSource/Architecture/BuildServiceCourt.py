@@ -25,8 +25,15 @@ def shelter(m):
         m.solid((x,.96,.17),.22,.27,2.65)
         for side in (-1,1):
             m.beam((x,.94,2.35),(x,side*1.42,2.98+side*.11),.085,.12,"Patina")
+        for z in (.73,2.43):
+            for s in (-1,1):
+                m.slab((x+s*.145,.985,z),.148,.13,.078,"Stainless",.011)
+                m.tube((x+s*.161,.918,z+.038),(x+s*.161,.901,z+.038),.016,"Patina",8)
         for xb in (-.145,.145):
             for yb in (-.15,.15):m.lathe((x+xb,.96+yb,.484),[(0,.026),(.014,.024)],"Stainless",6)
+    m.tube((-3.72,1.49,3.033),(3.72,1.49,3.033),.063,"Stainless",16)
+    for x in (-3.25,3.25):
+        m.pipe([(x,1.49,3.03),(x,1.49,2.84),(x,1.19,2.61),(x,1.19,.25)],.041,"Patina")
     for x in (-2.44,-.82,.82,2.44):
         m.slab((x,1.055,.63),1.56,.072,1.94,"Glazed",.018)
         m.slab((x,1.052,1.59),1.61,.11,.041,"Patina")
@@ -66,6 +73,9 @@ def cart(m):
         for a,b in zip(pts,pts[1:]):m.tube(a,b,.029,"Stainless",12)
         m.tube((-1.48,y,.19),(-1.15,y,.52),.035,"Carbon",12)
     m.tube((-1.48,-.31,.19),(-1.48,.31,.19),.036,"Carbon")
+    for y in (-.31,.31):
+        m.tube((-1.46,y,.197),(-1.30,y,.36),.038,"Carbon",16)
+        m.tube((.71,y,.716),(.805,y,.55),.039,"Stainless",12)
     m.tube((0.,-.525,.39),(0.,.525,.39),.040,"Stainless")
     for x in (-.49,.01,.55):m.beam((x,-.39,.58),(x,.39,.58),.07,.06,"Patina")
     m.slab((.04,0.,.585),1.29,.79,.077,"Patina",.048)
@@ -89,6 +99,9 @@ def wheel(m):
     for i in range(14):
         a=i*math.tau/14.;m.tube((0.,0.,0.),(.324*math.cos(a),.013*(-1)**i,.324*math.sin(a)),.010,"Stainless",8)
     m.tube((0,-.066,0),(0,.066,0),.066,"Brass",18)
+    for side in (-1,1):
+        m.tube((0,.046*side,0),(0,.061*side,0),.083,"Stainless",20)
+        m.tube((0,.062*side,0),(0,.070*side,0),.039,"Carbon",8)
     for i in range(24):
         a=i*math.tau/24.;b=(i+1)*math.tau/24.
         m.tube((.325*math.cos(a),0,.325*math.sin(a)),(.325*math.cos(b),0,.325*math.sin(b)),.024,"Stainless",8)
@@ -99,6 +112,9 @@ def repair(m):
         m.solid((0.,side*.49,0.),2.08,.22,.30)
     for x in (-.96,.96):m.slab((x,0.,0.),.16,1.05,.29,"Precast",.025)
     m.slab((0,0,0),1.94,.86,.035,"Carbon",.03)
+    for s in (-1,1):
+        m.slab((0,s*.377,.031),1.81,.025,.231,"Carbon",.006)
+        m.slab((0,s*.38,.251),1.81,.065,.033,"Stainless",.008)
     for y in (-.18,.18):
         m.tube((-.98,y,.17),(.98,y,.17),.089,"Porcelain",16)
         for x in (-.69,.19,.77):m.tube((x,y,.17),(x+.050,y,.17),.105,"Stainless",16)
@@ -115,6 +131,8 @@ def remembrance(m):
     m.slab((0.,0.,.332),1.80,.59,.022,"Limestone",.048)
     m.solid((0,0,-.065),1.88,.65,.43)
     for x in (-.58,-.02,.49):
+        m.lathe((x,.01,.35),[(0,.14),(.018,.132),(.028,.121)],"Brass",24)
+        m.lathe((x,.01,.526),[(0,.089),(.011,.089)],"Patina",24)
         m.slab((x,.01,.355),.234,.234,.053,"Patina",.037)
         m.lathe((x,.01,.40),[(0,.096),(.094,.084),(.135,.104)],"Brass",18)
         m.lathe((x,.01,.528),[(0,.081),(.154,.084),(.188,.065)],"Glazed",22)

@@ -1,6 +1,6 @@
 {
   "PostalSortingOffice": {
-    "triangles": 35956,
+    "triangles": 48196,
     "metres": [
       14.25,
       8.350000381469727,
@@ -25,7 +25,7 @@
     "collision_hulls": 34
   },
   "PumpServiceYard": {
-    "triangles": 36560,
+    "triangles": 46136,
     "metres": [
       11.360000610351562,
       5.872597694396973,
@@ -47,7 +47,7 @@
     "collision_hulls": 10
   },
   "FreightArcade": {
-    "triangles": 38124,
+    "triangles": 42824,
     "metres": [
       16.200000762939453,
       5.389999866485596,
@@ -67,11 +67,11 @@
     "collision_hulls": 17
   },
   "PostalTray": {
-    "triangles": 2628,
+    "triangles": 8124,
     "metres": [
-      0.3199999928474426,
+      0.3310000002384186,
       0.4309999942779541,
-      0.1599999964237213
+      0.16500000655651093
     ],
     "materials": [
       "Brass",

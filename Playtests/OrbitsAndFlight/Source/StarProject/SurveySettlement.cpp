@@ -99,8 +99,10 @@ ASurveySettlement::ASurveySettlement()
     BenchLight->SetRelativeLocationAndRotation(FVector(0., 190., 431.), FRotator(-90., 0., 0.));
     BenchLight->SetMobility(EComponentMobility::Movable);
     BenchLight->SetIntensityUnits(ELightUnits::Lumens);
-    BenchLight->SetIntensity(260.f);
-    BenchLight->SetLightColor(FLinearColor(1.f, .91f, .80f));
+    BenchLight->SetIntensity(195.f);
+    BenchLight->SetSourceRadius(25.f);
+    BenchLight->SetSpecularScale(.56f);
+    BenchLight->SetLightColor(FLinearColor(1.f, .62f, .32f));
     BenchLight->SetInnerConeAngle(24.f);
     BenchLight->SetOuterConeAngle(52.f);
     BenchLight->SetAttenuationRadius(750.f);
@@ -159,10 +161,12 @@ void ASurveySettlement::BeginPlay()
     {
         SurveyArt::Attach(*this,TEXT("SettlementArt"),TEXT("ExchangeArcade"));
         CivilArchitecture::Place(*this,TEXT("ExchangeOpticalBench"),FVector(5.6,3.22,.1));
+        CivilArchitecture::TaskLight(*this,FVector(.85,1.42,3.76),FVector(.0,.42,-1.),378.f,5.4f,53.f);
+        CivilArchitecture::TaskLight(*this,FVector(-3.5,1.65,3.71),FVector(-.12,.37,-1.),385.f,4.5f,46.f);
         for(double X:{3.70,7.44})
             CivilArchitecture::TaskLight(*this,FVector(X,3.42,2.50),FVector(0.,-.20,-1.),155.f,3.9f,59.f);
         SurveyArt::PlaceSiteDetail(*this,TEXT("SpecimenCabinet"),FVector(-375.,300.,15.),90.f);
-        SurveyArt::Attach(*this,TEXT("SettlementArt"),TEXT("SurveyDeskClerk"),FVector(83.,277.,11.),FVector::OneVector,90.f);
+        SurveyArt::Attach(*this,TEXT("SettlementArt"),TEXT("SurveyDeskClerk"),FVector(39.,258.,21.),FVector::OneVector,90.f);
     }
     if (bQuarry)
     {

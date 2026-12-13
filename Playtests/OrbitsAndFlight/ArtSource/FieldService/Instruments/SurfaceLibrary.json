@@ -1,0 +1,218 @@
+{
+  "ServiceIvory": {
+    "color": [
+      0.62,
+      0.6,
+      0.5
+    ],
+    "worn": [
+      0.62,
+      0.6,
+      0.5
+    ],
+    "roughness": 0.49,
+    "metallic": 0.08,
+    "normal": null,
+    "strength": 0.21,
+    "emission": 0,
+    "alpha": 1
+  },
+  "OxidePrimer": {
+    "color": [
+      0.33,
+      0.11,
+      0.044
+    ],
+    "worn": [
+      0.38,
+      0.35,
+      0.28
+    ],
+    "roughness": 0.67,
+    "metallic": 0.26,
+    "normal": null,
+    "strength": 0.21,
+    "emission": 0,
+    "alpha": 1
+  },
+  "MillSteel": {
+    "color": [
+      0.135,
+      0.161,
+      0.153
+    ],
+    "worn": [
+      0.135,
+      0.161,
+      0.153
+    ],
+    "roughness": 0.58,
+    "metallic": 0.57,
+    "normal": null,
+    "strength": 0.21,
+    "emission": 0,
+    "alpha": 1
+  },
+  "GalleryTeal": {
+    "color": [
+      0.037,
+      0.16,
+      0.164
+    ],
+    "worn": [
+      0.037,
+      0.16,
+      0.164
+    ],
+    "roughness": 0.46,
+    "metallic": 0.3,
+    "normal": null,
+    "strength": 0.21,
+    "emission": 0,
+    "alpha": 1
+  },
+  "BrushedNickel": {
+    "color": [
+      0.4,
+      0.44,
+      0.42
+    ],
+    "worn": [
+      0.4,
+      0.44,
+      0.42
+    ],
+    "roughness": 0.38,
+    "metallic": 0.77,
+    "normal": null,
+    "strength": 0.21,
+    "emission": 0,
+    "alpha": 1
+  },
+  "CastAggregate": {
+    "color": [
+      0.255,
+      0.213,
+      0.164
+    ],
+    "worn": [
+      0.255,
+      0.213,
+      0.164
+    ],
+    "roughness": 0.87,
+    "metallic": 0,
+    "normal": null,
+    "strength": 0.21,
+    "emission": 0,
+    "alpha": 1
+  },
+  "ApronGrit": {
+    "color": [
+      0.104,
+      0.118,
+      0.11
+    ],
+    "worn": [
+      0.38,
+      0.35,
+      0.28
+    ],
+    "roughness": 0.84,
+    "metallic": 0,
+    "normal": null,
+    "strength": 0.21,
+    "emission": 0,
+    "alpha": 1
+  },
+  "CraneOchre": {
+    "color": [
+      0.61,
+      0.33,
+      0.056
+    ],
+    "worn": [
+      0.38,
+      0.35,
+      0.28
+    ],
+    "roughness": 0.54,
+    "metallic": 0.32,
+    "normal": null,
+    "strength": 0.21,
+    "emission": 0,
+    "alpha": 1
+  },
+  "CeramicLagging": {
+    "color": [
+      0.46,
+      0.52,
+      0.53
+    ],
+    "worn": [
+      0.46,
+      0.52,
+      0.53
+    ],
+    "roughness": 0.69,
+    "metallic": 0.04,
+    "normal": null,
+    "strength": 0.21,
+    "emission": 0,
+    "alpha": 1
+  },
+  "Refractory": {
+    "color": [
+      0.186,
+      0.116,
+      0.084
+    ],
+    "worn": [
+      0.186,
+      0.116,
+      0.084
+    ],
+    "roughness": 0.92,
+    "metallic": 0,
+    "normal": null,
+    "strength": 0.21,
+    "emission": 0,
+    "alpha": 1
+  },
+  "EnclosurePane": {
+    "color": [
+      0.077,
+      0.22,
+      0.26
+    ],
+    "worn": [
+      0.077,
+      0.22,
+      0.26
+    ],
+    "roughness": 0.3,
+    "metallic": 0.08,
+    "normal": null,
+    "strength": 0.21,
+    "emission": 0,
+    "alpha": 0.18
+  },
+  "OpalStrip": {
+    "color": [
+      0.64,
+      0.83,
+      0.77
+    ],
+    "worn": [
+      0.64,
+      0.83,
+      0.77
+    ],
+    "roughness": 0.4,
+    "metallic": 0,
+    "normal": null,
+    "strength": 0.21,
+    "emission": 1.15,
+    "alpha": 1
+  }
+}

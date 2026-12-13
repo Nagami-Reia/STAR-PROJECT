@@ -1,0 +1,96 @@
+{
+  "StationBerth": {
+    "materials": [
+      "FrameGraphite",
+      "Nickel",
+      "RailOchre",
+      "RailPhosphor",
+      "CouplingOpal",
+      "CeramicRadiator",
+      "PressureIvory"
+    ],
+    "triangles": 56612,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "StationLockGallery": {
+    "materials": [
+      "GripDeck",
+      "PressureIvory",
+      "ArchiveTeal",
+      "Nickel",
+      "FrameGraphite",
+      "PressureSeal",
+      "RailPhosphor",
+      "PolarisedPane",
+      "RailOchre"
+    ],
+    "triangles": 35152,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "ArchiveCounter": {
+    "materials": [
+      "ArchiveTeal",
+      "PressureIvory",
+      "FrameGraphite",
+      "Nickel",
+      "GripDeck",
+      "PressureSeal"
+    ],
+    "triangles": 3348,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "OuterHatch": {
+    "materials": [
+      "PressureIvory",
+      "FrameGraphite",
+      "RailOchre",
+      "ArchiveTeal",
+      "CouplingOpal",
+      "PressureSeal",
+      "Nickel"
+    ],
+    "triangles": 4740,
+    "pivot_m": [
+      4.45,
+      0,
+      -0.56
+    ],
+    "collision": [
+      "UCX_OuterHatch_00"
+    ]
+  },
+  "InnerHatch": {
+    "materials": [
+      "PressureIvory",
+      "FrameGraphite",
+      "RailOchre",
+      "ArchiveTeal",
+      "PressureSeal",
+      "Nickel"
+    ],
+    "triangles": 5172,
+    "pivot_m": [
+      9.6,
+      0,
+      -0.56
+    ],
+    "collision": [
+      "UCX_InnerHatch_00"
+    ]
+  }
+}

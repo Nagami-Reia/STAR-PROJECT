@@ -1,0 +1,252 @@
+{
+  "ExchangeArcade": {
+    "materials": [
+      "CastAggregate",
+      "GalleryTeal",
+      "BrushedNickel",
+      "ServiceIvory",
+      "EnclosurePane",
+      "MillSteel",
+      "CeramicLagging"
+    ],
+    "triangles": 9052,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "FieldHallThreshold": {
+    "materials": [
+      "ApronGrit",
+      "CastAggregate",
+      "MillSteel",
+      "CraneOchre",
+      "ServiceIvory",
+      "GalleryTeal",
+      "BrushedNickel"
+    ],
+    "triangles": 11880,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "FieldHallShell": {
+    "materials": [
+      "ApronGrit",
+      "ServiceIvory",
+      "BrushedNickel",
+      "GalleryTeal",
+      "CeramicLagging",
+      "EnclosurePane",
+      "MillSteel"
+    ],
+    "triangles": 15660,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "FieldDesk": {
+    "materials": [
+      "GalleryTeal",
+      "ServiceIvory",
+      "MillSteel",
+      "CeramicLagging",
+      "BrushedNickel"
+    ],
+    "triangles": 6052,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "RedbankHeadframe": {
+    "materials": [
+      "CastAggregate",
+      "OxidePrimer",
+      "MillSteel",
+      "ServiceIvory",
+      "CraneOchre",
+      "BrushedNickel"
+    ],
+    "triangles": 13548,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "GalleryBay": {
+    "materials": [
+      "CastAggregate",
+      "MillSteel",
+      "CraneOchre",
+      "ServiceIvory",
+      "GalleryTeal",
+      "EnclosurePane"
+    ],
+    "triangles": 3024,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "ColdstepShelterBay": {
+    "materials": [
+      "GalleryTeal",
+      "ServiceIvory",
+      "CastAggregate",
+      "BrushedNickel",
+      "OpalStrip",
+      "CeramicLagging",
+      "EnclosurePane"
+    ],
+    "triangles": 3472,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "ColdstepColdTrap": {
+    "materials": [
+      "CeramicLagging",
+      "GalleryTeal",
+      "ServiceIvory",
+      "BrushedNickel"
+    ],
+    "triangles": 7784,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "AshgateStack": {
+    "materials": [
+      "Refractory",
+      "OxidePrimer",
+      "BrushedNickel",
+      "MillSteel",
+      "CraneOchre"
+    ],
+    "triangles": 12652,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "AshgateWorkshop": {
+    "materials": [
+      "Refractory",
+      "MillSteel",
+      "CraneOchre",
+      "BrushedNickel",
+      "ServiceIvory",
+      "OxidePrimer",
+      "EnclosurePane"
+    ],
+    "triangles": 5524,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "ColdstepCoreArchive": {
+    "materials": [
+      "MillSteel",
+      "GalleryTeal",
+      "ServiceIvory",
+      "BrushedNickel",
+      "EnclosurePane",
+      "CeramicLagging",
+      "OpalStrip"
+    ],
+    "triangles": 25844,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "AshgateSampleLab": {
+    "materials": [
+      "Refractory",
+      "OxidePrimer",
+      "MillSteel",
+      "BrushedNickel",
+      "CraneOchre"
+    ],
+    "triangles": 8312,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "RedbankEaves": {
+    "materials": [
+      "OxidePrimer",
+      "CraneOchre",
+      "MillSteel",
+      "BrushedNickel"
+    ],
+    "triangles": 4208,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "ColdstepEaves": {
+    "materials": [
+      "CeramicLagging",
+      "EnclosurePane",
+      "GalleryTeal",
+      "BrushedNickel"
+    ],
+    "triangles": 5616,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  },
+  "AshgateEaves": {
+    "materials": [
+      "OxidePrimer",
+      "MillSteel",
+      "Refractory",
+      "BrushedNickel"
+    ],
+    "triangles": 3240,
+    "pivot_m": [
+      0,
+      0,
+      0
+    ],
+    "collision": []
+  }
+}

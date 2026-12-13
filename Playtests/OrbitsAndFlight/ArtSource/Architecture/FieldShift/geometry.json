@@ -1,10 +1,10 @@
 {
   "PumpChangeout": {
-    "triangles": 30420,
+    "triangles": 31296,
     "metres": [
       2.0399999618530273,
       1.3799999952316284,
-      0.9395245909690857
+      0.939673900604248
     ],
     "materials": [
       "Carbon",
@@ -15,10 +15,10 @@
     "collision_hulls": 3
   },
   "MusterLamps": {
-    "triangles": 13404,
+    "triangles": 20516,
     "metres": [
       2.4000000953674316,
-      0.4833260476589203,
+      0.4833270311355591,
       2.0299999713897705
     ],
     "materials": [
@@ -31,11 +31,11 @@
     "collision_hulls": 3
   },
   "OreSkip": {
-    "triangles": 17412,
+    "triangles": 23238,
     "metres": [
-      2.7994163036346436,
+      2.8084118366241455,
       1.2518260478973389,
-      0.9900000095367432
+      1.0160000324249268
     ],
     "materials": [
       "Carbon",
@@ -46,7 +46,7 @@
     "collision_hulls": 1
   },
   "SplintedSledge": {
-    "triangles": 16428,
+    "triangles": 17548,
     "metres": [
       2.7969160079956055,
       1.1089999675750732,
@@ -62,7 +62,7 @@
     "collision_hulls": 3
   },
   "JacketSplice": {
-    "triangles": 48412,
+    "triangles": 55764,
     "metres": [
       2.374000072479248,
       1.0299999713897705,
@@ -80,7 +80,7 @@
     "collision_hulls": 1
   },
   "CoreCradle": {
-    "triangles": 12068,
+    "triangles": 23960,
     "metres": [
       1.6200000047683716,
       0.8100000023841858,
@@ -96,7 +96,7 @@
     "collision_hulls": 1
   },
   "CrucibleCradle": {
-    "triangles": 5402,
+    "triangles": 13178,
     "metres": [
       2.115000009536743,
       0.8700000047683716,
@@ -110,7 +110,7 @@
     "collision_hulls": 3
   },
   "ScreenCart": {
-    "triangles": 5164,
+    "triangles": 8320,
     "metres": [
       2.6186041831970215,
       1.1740000247955322,
@@ -125,11 +125,11 @@
     "collision_hulls": 1
   },
   "CooledSpill": {
-    "triangles": 5128,
+    "triangles": 7368,
     "metres": [
-      2.6041202545166016,
-      1.3746857643127441,
-      0.7404227256774902
+      2.6174516677856445,
+      1.3886628150939941,
+      0.7434227466583252
     ],
     "materials": [
       "NewFlow",
@@ -140,11 +140,11 @@
     "collision_hulls": 1
   },
   "DistrictBoard": {
-    "triangles": 6904,
+    "triangles": 9096,
     "metres": [
       0.8600000143051147,
       9.819999694824219,
-      3.9720001220703125
+      4.029999732971191
     ],
     "materials": [
       "Carbon",

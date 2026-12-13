@@ -2,6 +2,8 @@
 #include "CrewPilotGrip.h"
 #include "CrewStairs.h"
 #include "CrewFoley.h"
+#include "GameFramework/PlayerController.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Engine/World.h"
 #include "Engine/SkeletalMesh.h"
 #include "SurveyGait.inl"
@@ -304,6 +306,27 @@ void USurveySuit::RestOnRail(int32 Side,FVector Contact,FVector Axis,FVector2D T
     }
 }
 
+void USurveySuit::UpdateDetailFloor(const FTransform& SuitFrame)
+{
+    // Animation expands the culling bounds beyond the suit. Base the closest
+    // useful detail on the projected body height, independent of those bounds.
+    const auto* PC=GetWorld()->GetFirstPlayerController();
+    const auto* Camera=PC?PC->PlayerCameraManager.Get():nullptr;
+    if(!Camera || GetForcedLOD()>0) return;
+    const FVector Chest=SuitFrame.TransformPosition(FVector(0.,0.,107.));
+    const double HalfAngle=FMath::DegreesToRadians(FMath::Clamp(double(Camera->GetFOVAngle()),5.,165.)*.5);
+    const double Range=FVector::Distance(Camera->GetCameraLocation(),Chest)*FMath::Tan(HalfAngle);
+    constexpr double Cuts[]={238.,680.,1540.};
+    int32 Level=DetailFloor;
+    while(Level<UE_ARRAY_COUNT(Cuts) && Range>Cuts[Level]*1.06) ++Level;
+    while(Level>0 && Range<Cuts[Level-1]*.94) --Level;
+    if(Level!=DetailFloor)
+    {
+        DetailFloor=Level;
+        OverrideMinLOD(Level);
+    }
+}
+
 void USurveySuit::Pose(const FCrewPose& In)
 {
 #if !UE_BUILD_SHIPPING
@@ -320,6 +343,7 @@ void USurveySuit::Pose(const FCrewPose& In)
     const double Dt=FMath::Clamp(In.Dt,0.,.12);
     const auto Frame=FTransform(In.Facing,In.Feet);
     SetWorldTransform(Frame);
+    UpdateDetailFloor(Frame);
     BoneSpaceTransforms=Ref.GetRefBonePose();
     ComponentPose.SetNumUninitialized(BoneSpaceTransforms.Num());
     Rebuild();
@@ -331,6 +355,7 @@ void USurveySuit::Pose(const FCrewPose& In)
             for(int32 J=I;J>=0;J=Ref.GetParentIndex(J))Descendants[J].Add(I);
     }
     const bool BodyReset=LastBodyPose.IsEmpty() || (!In.MovingFrame && FVector::DistSquared(RecordedOrigin,In.Feet)>FMath::Square(200.));
+    AnimateLoad(In,BodyReset);
     if(BodyReset || !In.OnStairs) StairHipDrop=0.;
     if(RecordedPose(In,BodyReset))
     {
@@ -680,6 +705,16 @@ void USurveySuit::Pose(const FCrewPose& In)
 
 void USurveySuit::FinishPose(const FCrewPose& In)
 {
+    // Add the breathing and load response after the base motion is cached.
+    // Constrained poses use their original hand, eye and pedal references.
+    if(!In.FirstPerson && !In.OnStairs && In.Seat<.001 && In.Reach<.001 &&
+       !In.HandTargets[0].IsSet() && !In.HandTargets[1].IsSet() && In.Grounded)
+    {
+        const FQuat Carry=FQuat(FVector::YAxisVector,FMath::DegreesToRadians(ChestPitch))*
+            FQuat(FVector::XAxisVector,FMath::DegreesToRadians(ChestRoll));
+        Rotate(Joint(TEXT("chest")),Carry);
+        Rotate(Joint(TEXT("neck")),FQuat::Slerp(FQuat::Identity,Carry.Inverse(),.74));
+    }
     Rotate(Joint(TEXT("neck")),FQuat(FVector::ZAxisVector,FMath::DegreesToRadians(FMath::Clamp(In.LookYaw,-52.,52.)*.48)));
     const int32 Head=Joint(TEXT("head"));
     Rotate(Head,FQuat(FVector::ZAxisVector,FMath::DegreesToRadians(FMath::Clamp(In.LookYaw,-52.,52.)*.52))*

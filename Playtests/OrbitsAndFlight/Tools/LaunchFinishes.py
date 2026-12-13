@@ -143,7 +143,6 @@ def refit_finishes():
 def pressure_glazing():
     m=asset("M_LaminatedPressureGlass",ue.Material,ue.MaterialFactoryNew())
     current=E.get_material_property_input_node(m,ue.MaterialProperty.MP_OPACITY)
-    if current and current.get_editor_property("desc")=="Smoked exterior pressure laminate":return m
     m.set_editor_property("blend_mode",ue.BlendMode.BLEND_TRANSLUCENT)
     m.set_editor_property("translucency_lighting_mode",ue.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
     m.set_editor_property("two_sided",True)
@@ -184,21 +183,26 @@ def pressure_glazing():
         for key,src,out in inputs:assert E.connect_material_expressions(src,out,n,key)
         assert E.connect_material_property(n,"",prop)
     one=ue.CustomMaterialOutputType.CMOT_FLOAT1;three=ue.CustomMaterialOutputType.CMOT_FLOAT3
-    edge="float e=1.-smoothstep(.012,.19,min(min(P.x,1.-P.x),min(P.y,1.-P.y))); "
+    edge="float e=1.-smoothstep(.008,.105,min(min(P.x,1.-P.x),min(P.y,1.-P.y))); "
     coating=("float angle=dot(ToEye,Forward); float outside=max(smoothstep(-.22,.47,angle),"
              "saturate(Face)*.64*(1.-smoothstep(.14,.80,abs(angle)))); ")
-    optical("Smoked exterior pressure laminate",edge+coating+
-            "return clamp(lerp(.042,.785,outside)+F*(.20+.10*outside)+e*.032+Wear*(.16+.28*e),.035,.96);",
+    # Neutral transmission when viewed head on. Keep the thicker edge and the
+    # anti-glare treatment on the outside, with the flight instruments behind it.
+    optical("Angle dependent pressure laminate",edge+coating+
+            "float rim=saturate((F-.04)*1.04);"
+            "return clamp(lerp(.032,.40,outside)+rim*(.13+.47*outside)+e*(.036+.11*outside)+Wear*(.085+.22*e),.025,.91);",
             one,ue.MaterialProperty.MP_OPACITY,0)
     optical("Tinted outer laminate",edge+
-            "return lerp(float3(.012,.027,.038),float3(.24,.27,.27),saturate(Wear*(.67+.42*e)));",
+            "return lerp(float3(.021,.028,.024),float3(.24,.21,.17),saturate(Wear*(.48+.48*e)));",
             three,ue.MaterialProperty.MP_BASE_COLOR,-260)
     optical("Pressure pane sky reflection",edge+coating+
-            "float h=dot(Reflected,Up); float3 env=lerp(float3(.042,.055,.058),float3(.16,.29,.40),smoothstep(-.16,.67,h));"
-            "return Daylight*(outside*env*(.28+.78*F)+Wear*(.028+.085*e));",three,ue.MaterialProperty.MP_EMISSIVE_COLOR,325)
-    optical("Polish and rubbed perimeter",edge+"return .068+e*.045+saturate(Wear)*.39;",one,ue.MaterialProperty.MP_ROUGHNESS,180)
+            "float h=dot(Reflected,Up)+.014*(.5-Wear);"
+            "float3 env=lerp(float3(.084,.060,.038),float3(.107,.163,.178),smoothstep(-.11,.28,h));"
+            "env+=float3(.115,.102,.070)*(1.-smoothstep(.025,.275,abs(h-.055)));"
+            "return Daylight*outside*(env*(.158+.46*F)+float3(.028,.023,.018)*Wear*(.27+e));",three,ue.MaterialProperty.MP_EMISSIVE_COLOR,325)
+    optical("Polish and rubbed perimeter",edge+"return .097+e*.086+saturate(Wear)*.31;",one,ue.MaterialProperty.MP_ROUGHNESS,180)
     spec=E.get_material_property_input_node(m,ue.MaterialProperty.MP_SPECULAR) or node(ue.MaterialExpressionConstant,-190,475)
-    spec.set_editor_property("r",.68)
+    spec.set_editor_property("r",.49)
     assert E.connect_material_property(spec,"",ue.MaterialProperty.MP_SPECULAR)
     E.recompile_material(m);assert L.save_loaded_asset(m,False)
     return m

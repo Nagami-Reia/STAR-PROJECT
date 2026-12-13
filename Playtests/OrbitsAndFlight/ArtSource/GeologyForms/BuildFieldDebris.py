@@ -45,32 +45,68 @@ def generate(name,kind,length,width,height,seed,main,layer,top_mat):
         value=1.+.19*u-.11*v+.035*math.sin(3.3*x+2.4*y)
         if kind=="flow":
             if name=="RopeFold":
-                value+=.22*math.cos(13.2*(v+.95*u*u)+2.5*u)+.083*math.sin(31.*v+24.*u*u)
+                fold=19.4*(v+.80*u*u)+2.5*u+.85*math.sin(8*u+4*v)
+                value+=.14*math.cos(fold)+.087*math.cos(fold*1.7-4.*u)*max(0.,.58+u)
+            elif name=="FlowCrustPlate":
+                value+=.21*math.sin(3.*u-1.2*v)-.11*abs(v)+.047*math.sin(11.*u+8.*v)
             else:
                 for cx,cy,r in pits:
                     radius=((x-cx)**2+(y-cy)**2)**.5/r
-                    if radius<1.:value-=.17*(1.-radius*radius)**2
+                    if radius<1.45:
+                        value+=.049*math.exp(-((radius-1.)/.22)**2)
+                        if radius<1.:value-=.22*(1.-radius*radius)**2
         if kind=="ice":
-            value+=.18*u-.11*max(0.,v-.07)+.035*math.sin(7.*u-14.*v)
-            if name=="FractureFin":value-=.47*abs(2.*v+.36*u)
+            if name=="MoraineErratic":
+                value=min(1.02+.052*v,value+.06-.51*(u*u+v*v))
+            elif name=="PressureRaft":
+                value+=.29*u-.23*max(0.,v-.07)+.025*math.sin(7.*u-14.*v)
+            else:
+                ridge=2.*v+.36*u-.08
+                value+=.13*u-.39*abs(ridge)+.047*math.sin(18.*ridge)
+        if name=="ShaleFlag":value-=.16*math.floor((u+.4)*3.)/3.
+        if name=="FerricBreak":value-=.12*max(0.,2.*u+v)
         return value
     def add_face(ids,mat):
         m.faces.append(tuple(ids));m.names.append(mat)
     levels=[(-.20,.70),(-.055,.95),(.09,1.01),(.25,.99),(.30,.95),(.35,1.0),
             (.53,.98),(.58,.95),(.63,.98),(.79,.934),(.90,.865)]
+    if name=='ShaleFlag':
+        levels=[(-.24,.7),(.02,.91),(.17,1.),(.20,.81),(.29,.93),(.41,.92),(.44,.8),(.51,.95),(.70,.92),(.77,.77),(.84,.87)]
+    elif name=='MoraineErratic':
+        levels=[(-.22,.54),(-.03,.87),(.18,1.),(.38,1.02),(.61,.958),(.72,.874),(.78,.796)]
+    elif name in ('PressureRaft','FlowCrustPlate'):
+        levels=[(-.26,.68),(.0,.94),(.18,.96),(.34,.87),(.50,.97),(.61,1.01),(.76,.93)]
+    elif name=='FractureFin':
+        levels=[(-.24,.78),(.02,1.05),(.22,.99),(.47,.93),(.52,.89),(.76,.87),(.84,.81)]
+    elif kind=='flow':
+        levels=[(-.26,.65),(-.05,.93),(.21,1.02),(.34,.965),(.56,.985),(.72,.91),(.81,.85)]
     for k,(z,r) in enumerate(levels):
         for j,(x,y) in enumerate(perimeter):
             tilt=.06*math.sin(.84*x-.6*y+seed*.11)
             ring=r+.028*math.sin(k*1.46+j*.79+seed)
-            m.vertices.append((x*ring+.14*length*z,y*ring-.07*width*z,height*(z+tilt*.93*z)))
+            if name=='BandedOreLens' and k in (3,4,6,7):
+                ring+=.049*max(0.,1.-4.*(x/length)**2)
+            if name=='FerricBreak' and x>.16*length:ring=min(ring,.86+tilt*.45)
+            xx=x*ring+.14*length*z
+            yy=y*ring-.07*width*z
+            zz=z+tilt*.93*z
+            if z>0. and name in ('PressureRaft','FractureFin','FlowCrustPlate','RopeFold'):
+                # Follow the elevated or torn rim so the cap never folds through a vertical wall.
+                zz*=max(.31,crown(xx,yy)-.147)
+            m.vertices.append((xx,yy,height*zz))
         if k:
             for j in range(count):
                 a=(k-1)*count+j;b=(k-1)*count+(j+1)%count
                 mat=layer if k in ((4,7) if kind!="flow" else (3,8)) else main
+                if name=='BandedOreLens' and abs(perimeter[j][0])>length*.386:mat=main
+                if name=='FerricBreak' and perimeter[j][0]>.15*length and k>=2:mat=layer
+                if name=='MoraineErratic':mat=layer if k in (1,2) else main
                 if kind=="flow" and math.sin(j*.84+k*2.03)<-.74:mat=top_mat
                 add_face((a,b,b+count,a+count),mat)
     add_face(reversed(range(count)),main)
-    for r in (.97,.82,.67,.53,.40,.28,.16,.065):
+    cap_rows=15 if kind=='flow' else 9
+    for row in range(cap_rows):
+        r=.96*(1.-row/cap_rows)
         last=len(m.vertices)-count
         start=len(m.vertices)
         for j,(x,y) in enumerate(perimeter):
@@ -79,7 +115,11 @@ def generate(name,kind,length,width,height,seed,main,layer,top_mat):
             m.vertices.append((xx,yy,z))
         for j in range(count):
             a=last+j;b=last+(j+1)%count;c=start+(j+1)%count;d=start+j
-            mat=top_mat if kind!="flow" or name!="ClinkerBomb" or (j//5)%3==0 else main
+            mat=top_mat
+            if name=="ClinkerBomb":mat=layer if m.vertices[d][2]<height*.855 else (top_mat if (j//4)%3==0 else main)
+            if name=="BandedOreLens" and abs(m.vertices[d][1])<width*(.14-.24*abs(m.vertices[d][0]/length)):mat=layer
+            if name=="MoraineErratic" and m.vertices[d][0]>.09*length:mat=main
+            if name=="RopeFold":mat=main if m.vertices[d][2]>height*.91 else layer
             add_face((a,b,c),mat);add_face((a,c,d),mat)
     add_face(range(len(m.vertices)-count,len(m.vertices)),top_mat)
     hull=Mesh()

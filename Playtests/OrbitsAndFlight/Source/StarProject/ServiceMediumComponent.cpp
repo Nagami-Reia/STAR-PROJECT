@@ -98,14 +98,20 @@ void Hose(const FServiceWeave& Rig,FSurface& Main)
 
 void SightGlass(const FLiquidSightGlass& Liquid,FSurface& Main)
 {
-    constexpr int Segments=18;
+    constexpr int Segments=24;
     constexpr double Length=FLiquidSightGlass::LengthM,Front=-.024,Back=-.010,Base=.003;
     for(int I=0;I<Segments;++I)
     {
         const double U=Length*I/Segments,V=Length*(I+1)/Segments,X=U-Length*.5,Y=V-Length*.5;
-        const double H=Liquid.Level(U),K=Liquid.Level(V);
+        auto Level=[&](double Along){
+            const double ToEdge=FMath::Min(Along,Length-Along);
+            return FMath::Min(.105,Liquid.Level(Along)+.0022*FMath::Exp(-ToEdge/.007));
+        };
+        const double H=Level(U),K=Level(V);
+        const double InnerH=I==0?H:H-.0012,InnerK=I==Segments-1?K:K-.0012;
         Main.Face({X,Front,Base},{Y,Front,Base},{Y,Front,K},{X,Front,H});
-        Main.Face({X,Front,H},{Y,Front,K},{Y,Back,K},{X,Back,H});
+        Main.Face({X,Front,H},{Y,Front,K},{Y,Front+.003,InnerK},{X,Front+.003,InnerH});
+        Main.Face({X,Front+.003,InnerH},{Y,Front+.003,InnerK},{Y,Back,K},{X,Back,H});
         Main.Face({X,Back,H},{Y,Back,K},{Y,Back,Base},{X,Back,Base});
         Main.Face({X,Back,Base},{Y,Back,Base},{Y,Front,Base},{X,Front,Base});
         if(I==0)Main.Face({X,Back,Base},{X,Front,Base},{X,Front,H},{X,Back,H});

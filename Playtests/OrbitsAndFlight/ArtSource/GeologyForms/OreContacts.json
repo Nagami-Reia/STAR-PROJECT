@@ -1,0 +1,14 @@
+{
+  "Ferrum_FirstSampleFace": {
+    "protected_vertices": 48,
+    "moved_vertices": 2922
+  },
+  "Ferrum_SecondSampleFace": {
+    "protected_vertices": 48,
+    "moved_vertices": 2542
+  },
+  "Ferrum_MineExposure": {
+    "protected_vertices": 0,
+    "moved_vertices": 6160
+  }
+}

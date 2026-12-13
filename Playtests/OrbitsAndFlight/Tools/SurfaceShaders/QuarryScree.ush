@@ -9,8 +9,8 @@ struct FQuarrySurface
         float3 bedding=Texture2DSample(MineralMap,MineralSampler,measured/33.).rgb;
         float2 drift=float2(dot(bedding-.5,float3(.85,.48,.10)),dot(bedding-.5,float3(-.23,.74,.13)));
         float2 a=measured+drift;
-        float2 b=.93*a+float2(.37,.51);
-        float k=smoothstep(.41,.61,bedding.g);
+        float2 b=.71*a+float2(.37,.51);
+        float k=smoothstep(.29,.68,bedding.g+.22*(bedding.r-.5));
         float3 base=lerp(Texture2DSample(ColorMap,ColorSampler,a).rgb,Texture2DSample(ColorMap,ColorSampler,b).rgb,k);
         packed=lerp(Texture2DSample(PackedMap,PackedSampler,a).rgb,Texture2DSample(PackedMap,PackedSampler,b).rgb,k);
         slopes=strength*(2.*lerp(Texture2DSample(NormalMap,NormalSampler,a).rg,Texture2DSample(NormalMap,NormalSampler,b).rg,k)-1.);
@@ -22,8 +22,8 @@ struct FQuarrySurface
 };
 FQuarrySurface rocks;
 float3 mineral=Texture2DSample(WeatherMap,WeatherMapSampler,LocalCm.xy*.0036).rgb;
-float dustline=LocalCm.z*.01+.24*(mineral.r-.49)+.12*(mineral.g-.51);
-float rock=smoothstep(.035,.435,dustline);
+float dustline=LocalCm.z*.01+.59*(mineral.r-.49)+.28*(mineral.g-.51);
+float rock=smoothstep(-.17,.62,dustline);
 float3 finesPacked,stonePacked;
 float2 finesSlopes,stoneSlopes;
 float paint=dot(Paint.rgb,float3(.21,.72,.07));
@@ -36,4 +36,4 @@ FaceNormalTS=normalize(float3(lerp(finesSlopes,stoneSlopes,rock),1.));
 Occlusion=packed.r;
 Roughness=clamp(packed.g+lerp(RoughShift,.04,rock),.11,.98);
 Metallic=packed.b;
-return lerp(fines,basalt,rock);
+return lerp(fines*(.91+.15*(mineral.b-.5)),basalt,rock);

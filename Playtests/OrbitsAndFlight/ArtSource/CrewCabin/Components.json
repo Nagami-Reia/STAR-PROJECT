@@ -25,7 +25,7 @@
       "M_Hull_Accent",
       "M_NavLight_Port"
     ],
-    "triangles": 349470,
+    "triangles": 347630,
     "pivot_m": [
       0,
       0,
@@ -117,7 +117,7 @@
       "M_Glazing_OpticalClear",
       "M_DeckHud"
     ],
-    "triangles": 158953,
+    "triangles": 163345,
     "pivot_m": [
       0,
       0,
@@ -134,7 +134,7 @@
       "M_Deck_Key",
       "M_Hull_Accent"
     ],
-    "triangles": 5532,
+    "triangles": 5688,
     "pivot_m": [
       4.480000019073486,
       0.0,
@@ -145,10 +145,10 @@
   "CrewThrottle": {
     "materials": [
       "M_Metal_Bare",
-      "M_Deck_Burnished",
-      "M_Cockpit_FrameMatte"
+      "M_Cockpit_FrameMatte",
+      "M_Deck_Burnished"
     ],
-    "triangles": 4456,
+    "triangles": 4680,
     "pivot_m": [
       4.550000190734863,
       0.4779999852180481,
@@ -162,7 +162,7 @@
       "M_Deck_Burnished",
       "M_Cockpit_FrameMatte"
     ],
-    "triangles": 4456,
+    "triangles": 1420,
     "pivot_m": [
       4.550000190734863,
       0.5699999928474426,
@@ -175,7 +175,7 @@
       "M_Walkway_Tread",
       "M_Metal_Bare"
     ],
-    "triangles": 332,
+    "triangles": 852,
     "pivot_m": [
       4.920000076293945,
       -0.25699999928474426,
@@ -188,7 +188,7 @@
       "M_Walkway_Tread",
       "M_Metal_Bare"
     ],
-    "triangles": 332,
+    "triangles": 852,
     "pivot_m": [
       4.920000076293945,
       0.25699999928474426,
@@ -206,7 +206,7 @@
       "M_Shoe_Rubber",
       "M_Hull_Paint"
     ],
-    "triangles": 22472,
+    "triangles": 22696,
     "pivot_m": [
       0.4099999666213989,
       -1.25,
@@ -220,7 +220,7 @@
       "M_Metal_Bare",
       "M_Safety_Yellow"
     ],
-    "triangles": 564,
+    "triangles": 5172,
     "pivot_m": [
       1.1600000858306885,
       -1.309999942779541,
@@ -245,9 +245,10 @@
   "CrewUpperRail": {
     "materials": [
       "M_Safety_Yellow",
-      "M_Metal_Bare"
+      "M_Metal_Bare",
+      "M_Cockpit_FrameMatte"
     ],
-    "triangles": 1088,
+    "triangles": 2040,
     "pivot_m": [
       0.385,
       -2.37,
@@ -272,9 +273,11 @@
   },
   "CrewLowerRail": {
     "materials": [
-      "M_Safety_Yellow"
+      "M_Safety_Yellow",
+      "M_Metal_Bare",
+      "M_Cockpit_FrameMatte"
     ],
-    "triangles": 204,
+    "triangles": 1156,
     "pivot_m": [
       0.385,
       -2.92,

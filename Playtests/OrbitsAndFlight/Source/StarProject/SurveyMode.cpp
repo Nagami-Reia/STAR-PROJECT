@@ -17,6 +17,9 @@
 #include "SurveyShip.h"
 #include "SurveyRegolith.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/SkinnedAsset.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/GameViewportClient.h"
 #include "SurveyTerrain.h"
 #include "CollisionQueryParams.h"
@@ -115,6 +118,18 @@ ASurveyPawn::ASurveyPawn()
     SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Body")));
     Suit=CreateDefaultSubobject<USurveySuit>(TEXT("ExpeditionSuit"));
     Suit->SetupAttachment(RootComponent);
+    // The two canvas sleeves were fitted to the pack in mesh space at the chest bind pose.
+    const FName Chest(TEXT("chest"));
+    auto* Satchels=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SurveySatchels"));
+    Satchels->SetupAttachment(Suit,Chest);
+    Satchels->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Satchels->SetCanEverAffectNavigation(false);
+    const int32 ChestIndex=Suit->GetBoneIndex(Chest);
+    if(ChestIndex!=INDEX_NONE)
+    {
+        Satchels->SetRelativeTransform(Suit->GetSkinnedAsset()->GetRefSkeleton().GetBoneAbsoluteTransform(ChestIndex).Inverse());
+        Satchels->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Survey/Crew/SurveySatchels")));
+    }
     static ConstructorHelpers::FObjectFinder<UStaticMesh> Tube(TEXT("/Engine/BasicShapes/Cylinder"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> PoleFinish(TEXT("/Game/Survey/Port/M_Alloy"));
     static ConstructorHelpers::FObjectFinder<UMaterialInterface> TagFinish(TEXT("/Game/Survey/Port/M_AmberLight"));
@@ -220,9 +235,22 @@ void ASurveyPawn::UpdateSurveyLamp()
     double SurfaceLight=0.,SunElevation=0.;
     float SkyGlare=0.f;
     FVector SkyUp=FVector::ZAxisVector;
-    Camera->PostProcessSettings.bOverride_AutoExposureBias=false;
-    Camera->PostProcessSettings.bOverride_WhiteTemp=true;
-    Camera->PostProcessSettings.WhiteTemp=Station.Attached()?5300.f:4550.f;
+    auto& LensSettings=Camera->PostProcessSettings;
+    const float ReferenceBias=GetDefault<UCameraComponent>()->PostProcessSettings.AutoExposureBias;
+    LensSettings.bOverride_AutoExposureBias=true;
+    LensSettings.AutoExposureBias=ReferenceBias-(Station.Attached()?.30f:.12f);
+    LensSettings.bOverride_WhiteTemp=true;
+    LensSettings.WhiteTemp=Station.Attached()?5050.f:4140.f;
+    LensSettings.bOverride_ColorSaturation=true;
+    LensSettings.ColorSaturation=FVector4(1.f,1.f,1.f,.94f);
+    LensSettings.bOverride_BloomIntensity=true;
+    LensSettings.BloomIntensity=.19f;
+    LensSettings.bOverride_AmbientOcclusionIntensity=true;
+    LensSettings.AmbientOcclusionIntensity=.79f;
+    LensSettings.bOverride_AmbientOcclusionRadius=true;
+    LensSettings.AmbientOcclusionRadius=32.f;
+    LensSettings.bOverride_AmbientOcclusionRadiusInWS=true;
+    LensSettings.AmbientOcclusionRadiusInWS=true;
     if (SourceStar && BodyFrame!=ESurveyBody::DeepSpace)
     {
         const FVector Centre=SurveySystem::StageCentreM(BodyFrame,GetWorld())*100.,Local=GetActorLocation()-Centre;
@@ -240,15 +268,15 @@ void ASurveyPawn::UpdateSurveyLamp()
             SurfaceLight=1.-FMath::SmoothStep(12000.,30000.,Altitude()*.01);
             const double AtmosphereLight=1.-FMath::SmoothStep(90000.,350000.,DatumM);
             const double ExteriorLight=FMath::SmoothStep(-.05,.25,SunElevation)*SourceStar->VisibleSun*AtmosphereLight;
-            Camera->PostProcessSettings.WhiteTemp=FMath::Lerp(4550.f,3450.f,float(ExteriorLight));
+            // Adapt the camera to the red dwarf while preserving a warm sun and cooler skylight.
+            LensSettings.WhiteTemp=FMath::Lerp(4140.f,2810.f,float(ExteriorLight));
         }
-        if (BodyFrame==ESurveyBody::Ferrum) FerrumSurface::SetDaylightExposure(*Camera,SunElevation,DatumM);
+        if (!Station.Attached() && BodyFrame==ESurveyBody::Ferrum) FerrumSurface::SetDaylightExposure(*Camera,SunElevation,DatumM);
         else if (!Station.Attached())
         {
             const double Day=FMath::SmoothStep(-.04,.22,SunElevation)*(1.-FMath::SmoothStep(90000.,350000.,DatumM));
-            Camera->PostProcessSettings.bOverride_AutoExposureBias=Day>.002;
-            const double Stops=BodyFrame==ESurveyBody::Rime ? 1.7 : BodyFrame==ESurveyBody::Cinder ? 1.5 : 1.35;
-            Camera->PostProcessSettings.AutoExposureBias=GetDefault<UCameraComponent>()->PostProcessSettings.AutoExposureBias-Stops*Day;
+            const float Stops=BodyFrame==ESurveyBody::Rime ? 1.60f : BodyFrame==ESurveyBody::Cinder ? 1.53f : 1.30f;
+            LensSettings.AutoExposureBias=ReferenceBias-FMath::Lerp(.12f,Stops,float(Day));
         }
         const auto Air=SurveyAtmosphere::Sample(Planet,DatumM,FMath::Asin(FMath::Clamp(Local.GetSafeNormal().Z,-1.,1.)));
         SkyGlare=FMath::Clamp(float(Air.PressurePa/4500.),0.f,1.f)*
@@ -323,13 +351,15 @@ FVector2D ASurveyPawn::LookDelta(APlayerController& InputController,double Secon
     return Delta;
 }
 
-void ASurveyPawn::DisturbGround(FVector ContactCm,FVector Up,double Speed)
+void ASurveyPawn::DisturbGround(FVector ContactCm,FVector Up,double Speed,FVector SoleCenter,FVector Facing)
 {
     if(!Ship || !SurveySystem::IsLandable(BodyFrame) || Station.Attached() || bFlying || bRiding) return;
     const FVector Local=SurveySystem::LocalCm(BodyFrame,ContactCm,GetWorld());
     if(FMath::Abs(Local.Size()-SurveyTerrain::GroundRadius(Local.GetSafeNormal(),BodyFrame))>10.) return;
     const auto Air=WeatherHere();
     Ship->Grains->Disturb(BodyFrame,ContactCm,Up,Speed,Air.DensityKgM3,Air.Wind,Air.GravityMS2);
+    if(BodyFrame!=ESurveyBody::Meridian || !SurveyTerrain::IsGradedMeridianGround(Local))
+        Ship->Grains->LeavePrint(BodyFrame,SoleCenter,Facing,Up,Air.Wind.Size());
 }
 
 void ASurveyPawn::ServiceParkedLaunch(double Seconds)

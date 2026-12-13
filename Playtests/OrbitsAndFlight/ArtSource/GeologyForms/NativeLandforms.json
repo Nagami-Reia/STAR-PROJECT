@@ -1,7 +1,7 @@
 {
   "BasaltColonnade": {
     "asset": "/Game/Survey/WorldKits/BasaltColonnade",
-    "source_fbx_sha256": "63a79b813d0e2a630fbd4e24c194a580b4b6c5e573a53474bb5b5974311da07e",
+    "source_fbx_sha256": "15df2b3770cd4d82993239a47902be53f94e86a07311258b1dd0b8373bb7506e",
     "materials": {
       "BasaltStone": "MI_CountryRock",
       "OxideStone": "MI_OchreRind",
@@ -9,57 +9,58 @@
       "QuarryFines": "MI_QuarryFines"
     },
     "lod_vertices": [
-      294193,
-      115600,
-      30710
+      295787,
+      116558,
+      30935
     ],
     "collision": "<CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE: 3>",
     "full_precision_uvs": true
   },
   "Cinder_FirstSampleFace": {
     "asset": "/Game/Survey/FieldArt/Cinder_FirstSampleFace",
-    "source_fbx_sha256": "87ade0dca6fd53d18d2501a8d261f23c07213ae2113b80deb25410b210c79705",
+    "source_fbx_sha256": "58db64c1f17f28ce65dc34f3f375418b01158f9fc2211b155ac128a52ad21e13",
     "materials": {
       "VesicularFlow": "MI_YoungBasaltFlow",
       "FreshClinker": "MI_Clinker",
       "ScoriaFracture": "MI_Scoria"
     },
     "lod_vertices": [
-      140346,
-      62171,
-      17856
+      139932,
+      61821,
+      17706
     ],
     "collision": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
     "full_precision_uvs": true
   },
   "Rime_FirstSampleFace": {
     "asset": "/Game/Survey/FieldArt/Rime_FirstSampleFace",
-    "source_fbx_sha256": "6a23a3cbfa851d4cfbb40d2f59ff2eaa76868eac86cc2094df3c2e45ec4f4f4a",
+    "source_fbx_sha256": "477ceb56b1de62d23648e7fab90589e74072f25ad1926eb9087c94fd2ec54e3f",
     "materials": {
       "DeepIce": "MI_ClearIce",
       "ShelfIce": "MI_BlueIce",
       "AeratedIce": "MI_AeratedIce"
     },
     "lod_vertices": [
-      31614,
-      15123,
-      3767
+      31615,
+      13464,
+      2893
     ],
     "collision": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
     "full_precision_uvs": true
   },
   "Rime_MineExposure": {
     "asset": "/Game/Survey/FieldArt/Rime_MineExposure",
-    "source_fbx_sha256": "e23ce9c359e3628fd7b70e1dde559b1b8556c38513530f48c7c28b8be99d9238",
+    "source_fbx_sha256": "1d857233e8b7a6447226f63b13ccb180fde86031e6174cc65812b45081e3488c",
     "materials": {
       "ShelfGneiss": "MI_CountryRock",
       "AeratedIce": "MI_AeratedIce",
-      "Firn": "MI_Firn"
+      "Firn": "MI_Firn",
+      "ShelfIce": "MI_BlueIce"
     },
     "lod_vertices": [
-      62017,
-      18950,
-      4672
+      72433,
+      26935,
+      11462
     ],
     "collision": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
     "full_precision_uvs": true
@@ -78,6 +79,24 @@
       15784,
       6095,
       1504
+    ],
+    "collision": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+    "full_precision_uvs": true
+  },
+  "Cinder_MineExposure": {
+    "asset": "/Game/Survey/FieldArt/Cinder_MineExposure",
+    "source_fbx_sha256": "fe865bc8d325d35a5609665772d1d4841ee4546e572d676eb23ca57ea0e55578",
+    "materials": {
+      "OlderLava": "MI_OldBasaltFlow",
+      "VesicularFlow": "MI_YoungBasaltFlow",
+      "FreshClinker": "MI_Clinker",
+      "RopeHighlight": "MI_GlassyRope",
+      "ScoriaFracture": "MI_Scoria"
+    },
+    "lod_vertices": [
+      74343,
+      27054,
+      9920
     ],
     "collision": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
     "full_precision_uvs": true

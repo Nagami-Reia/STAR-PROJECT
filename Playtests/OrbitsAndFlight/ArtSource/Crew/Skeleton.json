@@ -1204,16 +1204,16 @@
     "weight_sum_errors": 0,
     "deform_bones_with_weights": 49,
     "max_joint_origin_error_m": 0.0,
-    "vertices": 244351,
-    "faces": 258120,
-    "triangles": 486050,
+    "vertices": 250579,
+    "faces": 264682,
+    "triangles": 498482,
     "ngons": 0,
     "duplicate_faces_skipped": 0,
-    "degenerate_faces": 52,
+    "degenerate_faces": 0,
     "unweighted_vertices": 0,
     "islands_flipped_outward": 0,
     "open_edges_by_part": {},
-    "parts": 137
+    "parts": 138
   },
   "render": {
     "engine": "BLENDER_EEVEE",

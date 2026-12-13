@@ -13,11 +13,17 @@ if(footprint<90.) {
                  weights.z*Texture2DSampleGrad(DepthMap,DepthMapSampler,P.xy/128.,gx.xy/128.,gy.xy/128.).rg;
     deposits=(dot(depth,float2(.64,.36))-.5)*(1.-smoothstep(4.,90.,footprint));
 }
-float cover=saturate(.40+1.35*deposits+1.65*saturate(1.-dot(radial,n)));
+// At walking distance, the wind-scoured and sheltered patches have different
+// grain sizes. Anchor variation to the same metre coordinates on adjacent tiles.
+float slopeWeight=saturate(1.-dot(radial,n));
+float cover=saturate(.40+1.74*deposits+1.85*slopeWeight);
 if(Body>1.5 && Body<2.5)
     cover=saturate(cover+.42-.85*smoothstep(.10,.38,terrain.b));
 cover=smoothstep(.21,.80,cover);
-float3 bsdf=terrain*(1.+.34*deposits);
+float3 dust=Body<.5?float3(1.16,1.06,.94):Body<1.5?float3(1.27,1.02,.82):
+            Body<2.5?float3(1.05,1.14,1.20):float3(1.18,1.06,.98);
+float finePatch=saturate(.47-2.25*deposits)*(1.-cover)*nearWeight;
+float3 bsdf=terrain*(1.+.47*deposits)*lerp(1.,dust,finePatch);
 float3 albedo=0.,delta=0.,arm=0.;
 if(nearWeight>.001)
 {
@@ -49,8 +55,9 @@ if(nearWeight>.001)
         }
     }
 }
-WorldNormal=normalize(n+Strength*nearWeight*(delta-n*dot(delta,n)));
+float edgeFade=1.-.27*smoothstep(.018,.39,footprint);
+WorldNormal=normalize(n+Strength*nearWeight*edgeFade*(delta-n*dot(delta,n)));
 Occlusion=lerp(1.,arm.r,nearWeight*.87);
-Roughness=clamp(lerp(.82,arm.g,nearWeight),.11,.98);
+Roughness=clamp(lerp(.82,arm.g,nearWeight)+.074*finePatch+.08*(1.-edgeFade),.15,.97);
 Metallic=saturate(arm.b*nearWeight);
 return max(.002,bsdf*lerp(1.,albedo,nearWeight));

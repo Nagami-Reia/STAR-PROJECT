@@ -9,6 +9,18 @@ LIB=ue.EditorAssetLibrary
 ASSETS=ue.AssetToolsHelpers.get_asset_tools()
 P=ue.MaterialProperty
 
+FROST_FRONT="""
+float2 edge=min(UV,1.-UV);
+float distanceToSeal=min(edge.x,edge.y);
+float rim=1.-smoothstep(.02,.285,distanceToSeal);
+float front=clamp(.09+.62*(1.-rim)+.37*(1.-Grain)+.07*UV.x,.02,1.1);
+float crystals=saturate(Grain*1.48+.12);
+float film=smoothstep(front-.135,front+.045,Ice)*smoothstep(0.,.07,Ice);
+return film*crystals*(.39+.61*rim);
+"""
+PANE_OPACITY="return saturate(.128+.805*C+.084*W);"
+PANE_ROUGHNESS="return clamp(.121+.695*C-.071*W,.052,.86);"
+
 
 def surface(name):
     LIB.make_directory(DEST)
@@ -52,15 +64,12 @@ def install():
     ice=scalar(m,"FrostFraction",0.,-720,0)
     water=scalar(m,"WaterFraction",0.,-720,220)
     coord=EDIT.create_material_expression(m,ue.MaterialExpressionTextureCoordinate,-720,400)
-    covered=custom(m,"""
-float front=clamp(.04+UV.x*.58+(1.-Grain)*.55,.03,1.09);
-return saturate((Ice-front)*9.+1.)*saturate(Grain*1.8+.045)*smoothstep(0.,.07,Ice);
-""",[("Ice",ice,""),("UV",coord,""),("Grain",pic,"R")],one,-350,0)
+    covered=custom(m,FROST_FRONT,[("Ice",ice,""),("UV",coord,""),("Grain",pic,"R")],one,-350,0)
     inputs=[("C",covered,""),("W",water,"")]
     for text,prop,output,y in [
         ("return lerp(float3(.07,.135,.144),float3(.69,.80,.82),C);",P.MP_BASE_COLOR,three,-220),
-        ("return saturate(.19+.76*C+.05*W);",P.MP_OPACITY,one,-30),
-        ("return clamp(.095+.65*C-.033*W,.055,.82);",P.MP_ROUGHNESS,one,130)]:
+        (PANE_OPACITY,P.MP_OPACITY,one,-30),
+        (PANE_ROUGHNESS,P.MP_ROUGHNESS,one,130)]:
         assert EDIT.connect_material_property(custom(m,text,inputs,output,-60,y),"",prop)
     EDIT.recompile_material(m);assert LIB.save_loaded_asset(m,False)
     m=surface("M_SecondSurfaceRadiator")

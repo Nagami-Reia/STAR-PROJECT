@@ -546,6 +546,13 @@ for yl, sign in ((-1.335, -1), (-1.19, 1)):
                                  .022, .030, yellow, .008, .8))
     handle_parts.append(kit.tube("Gloved lever grip", (HANDLE.x + .095, yl + sign * .006, HANDLE.z), (HANDLE.x + .158, yl + sign * .012, HANDLE.z),
                                  .019, yellow, end_radius=.022, sides=18, wear=.9))
+    for j in range(6):
+        handle_parts.append(kit.ring("Latch grip bead",(HANDLE.x+.102+.009*j,yl+sign*(.0067+.00086*j),HANDLE.z),
+                                    (1,.095*sign,0),.0195+.00043*j,.00145,yellow,24))
+    for i in range(4):
+        y=HANDLE.y-.008 if sign<0 else HINGE.y+.007
+        p=Vector((HANDLE.x+.026*math.cos(i*math.pi/2),y,HANDLE.z+.026*math.sin(i*math.pi/2)))
+        hatch_parts.append(kit.tube("Latch plate stud",p,p+Vector((0,sign*.003,0)),.004,alloy,sides=8))
 
 # ---------------------------------------------------------------------------
 # Stairs: original steps and pivots, trimmed stringer heads and one connected gloved rail
@@ -607,6 +614,8 @@ for yy in (-4.13,-3.38,-2.71,-2.37):
     flight=lower if yy<mid[1] else upper
     z=z_rail(yy)
     flight.append(kit.tube("Boarding stanchion",(RAIL_X,yy,z-.88),(RAIL_X,yy,z-.018),.021,yellow,sides=20))
+    flight.append(kit.tube("Rail socket",(RAIL_X,yy,z-.88),(RAIL_X,yy,z-.805),.032,alloy,end_radius=.027,sides=24))
+    flight.append(kit.ring("Post seal",(RAIL_X,yy,z-.806),(0,0,1),.024,.003,steel,24))
     flight.append(kit.beam("Handrail foot bracket",(RAIL_X,yy,z-.88),(.405,yy,z-.88),.045,.042,alloy,.006))
 for flight,y0,y1 in ((lower,-4.13,mid[1]-.005),(upper,mid[1]+.005,-2.35)):
     flight.append(sweep("Yellow handrail",[(RAIL_X,y0,z_rail(y0)),(RAIL_X,y1,z_rail(y1))],.026,yellow))
@@ -689,7 +698,7 @@ for name,(pivot,parts) in moving_controls.items():
     kit.export(name,parts,pivot=tuple(pivot))
 kit.export("CrewHatch", hatch_parts, pivot=tuple(HINGE))
 kit.export("CrewHandle", handle_parts, pivot=tuple(HANDLE))
-rail_parts=("Boarding stanchion","Yellow handrail","Handrail top return","Splice collar")
+rail_parts=("Boarding stanchion","Yellow handrail","Handrail top return","Splice collar","Rail socket","Post seal")
 for name,railname,pieces,hinge,y in (("CrewStairHead","CrewUpperRail",upper,top,-2.37),
                                     ("CrewStairFoot","CrewLowerRail",lower,mid,mid[1])):
     rail=[o for o in pieces if base(o) in rail_parts]

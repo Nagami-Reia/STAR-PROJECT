@@ -84,6 +84,7 @@ private:
     bool bBootSupported=false;
     double JumpCooldown=0.;
     double LastMassKg=-1.,NextGroundWash=0.;
+    bool bLeftLandingPrints=false;
     bool bProbeOnSoil=false;
     double GatherElapsed=-1., GatherDuration=.25, LaunchSpeed=0., JumpReturnTime=0.;
     FVector GatherCarry=FVector::ZeroVector;
