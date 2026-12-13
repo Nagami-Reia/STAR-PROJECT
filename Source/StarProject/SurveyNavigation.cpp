@@ -64,11 +64,131 @@ bool ASurveyPawn::SelectFreight(int Index)
     }
     return MarkPosition(S.Code+TEXT(" / ")+S.Name,S.Pad(),Key);
 }
+int32 ASurveyPawn::DeliveryTerminalAtPilot() const
+{
+    if (!IsValid(Freight) || !MeridianSignals() || bFlying || bRiding || bInCabin || bDrivingRover ||
+        TravelTarget != INDEX_NONE || GravityAt(GetActorLocation()).Zone == ESurveyGravity::Space)
+        return INDEX_NONE;
+    return Freight->TerminalAt(GetActorLocation());
+}
+
+bool ASurveyPawn::SaveSuggestedFreightPlan(FString& Message)
+{
+    const int32 Index = DeliveryTerminalAtPilot();
+    if (Index == INDEX_NONE || !Delivery.Initialize(Freight->Sites()))
+    {
+        Message = TEXT("An operational plan requires a known starting terminal.");
+        return false;
+    }
+    const FString& Start = Freight->Sites()[Index].Code;
+    const auto Proposal = Delivery.SuggestActiveJobPlan(Start);
+    if (!Delivery.UpdateActiveJobPlan(Start, Proposal, Proposal.Revision, Message)) return false;
+    if (bCheckpointEnabled && !WriteCheckpoint()) Message += TEXT(" Checkpoint pending.");
+    return true;
+}
+
+bool ASurveyPawn::MoveFreightPlanStop(int32 From, int32 To, int32 ExpectedRevision, FString& Message)
+{
+    const int32 Index = DeliveryTerminalAtPilot();
+    auto Proposal = Delivery.Get().Jobs.Plan;
+    if (Index == INDEX_NONE || !Proposal.Actions.IsValidIndex(From) || !Proposal.Actions.IsValidIndex(To) ||
+        ExpectedRevision != Proposal.Revision)
+    {
+        Message = TEXT("Plan or terminal changed. Refresh the plan.");
+        return false;
+    }
+    Proposal.Actions.Swap(From, To);
+    if (!Delivery.UpdateActiveJobPlan(Freight->Sites()[Index].Code, Proposal, ExpectedRevision, Message)) return false;
+    if (bCheckpointEnabled && !WriteCheckpoint()) Message += TEXT(" Checkpoint pending.");
+    return true;
+}
+
+bool ASurveyPawn::PrioritizeFreightJob(const FString& Id, int32 Priority, FString& Message)
+{
+    if (!Delivery.SetActiveJobPriority(Id, Priority))
+    {
+        Message = TEXT("The requested active job or priority is unavailable.");
+        return false;
+    }
+    Message = Priority > 0 ? TEXT("Job marked high priority.") : TEXT("Job priority reset.");
+    return true;
+}
+
+bool ASurveyPawn::ConductFreightAcceptance(const FFreightAcceptanceRequest& Request, FString& Message)
+{
+    const int32 Index = DeliveryTerminalAtPilot();
+    if (Index == INDEX_NONE || !Delivery.Initialize(Freight->Sites()))
+    {
+        Message = TEXT("Delivery service is unavailable at this terminal.");
+        return false;
+    }
+    const auto Result = Delivery.SubmitAcceptanceRequest(Request, Freight->Sites()[Index].Code);
+    Message = Result.Message;
+    if (!Result.Success()) return false;
+    if (bCheckpointEnabled && !WriteCheckpoint())
+        Message += TEXT(" Checkpoint pending. The assignment is active in this session.");
+    return true;
+}
+
+bool ASurveyPawn::ConductDeliveryHandover(EFreightAction Action, const FString& Id, const TArray<FString>& CargoIds, FString& Message)
+{
+    const int32 Index = DeliveryTerminalAtPilot();
+    if (Index == INDEX_NONE || !Delivery.Initialize(Freight->Sites()))
+    {
+        Message = TEXT("Delivery service is unavailable at this terminal.");
+        return false;
+    }
+    const auto& Site = Freight->Sites()[Index];
+    const bool Parked = IsValid(Ship) && IsShipLanded() &&
+        FVector::Dist(ShipPosition(), Site.Desk()) <= Delivery.Radius() * 1.e5;
+    if (!Delivery.Act(Action, Id, Site.Code, Parked, CargoIds, Message)) return false;
+    if (Action == EFreightAction::Collect) TrackDelivery(Id, Message);
+    if (Action == EFreightAction::Cancel && bCheckpointEnabled && !WriteCheckpoint())
+        Message += TEXT(" Checkpoint pending.");
+    return true;
+}
+
+bool ASurveyPawn::TrackDelivery(const FString& Id, FString& Message)
+{
+    if (!IsValid(Freight)) return false;
+    const auto* Contract = Delivery.Find(Id);
+    if (!Contract || !Contract->Active()) return false;
+    FString TrackedMessage;
+    if (!Delivery.Act(EFreightAction::Track, Id, Contract->Terms.Origin, false, {}, TrackedMessage)) return false;
+    const bool Aboard = Contract->Cargo.ContainsByPredicate([&](const auto& Cargo) { return Cargo.Holder == Delivery.VesselId(); });
+    const auto& T = Contract->Terms;
+    const FString& Target = Aboard && Contract->Stage() != EContractStage::Returning ? T.Destination : T.Origin;
+    if (!SelectFreight(Freight->ByCode(Target)))
+        Message = TEXT("Contract tracked. Navigation target unavailable from this location.");
+    else if (Message.IsEmpty())
+        Message = TrackedMessage;
+    return true;
+}
+
+bool ASurveyPawn::BuyFreightUpgrade(const FString& Id, FString& Message)
+{
+    const int32 Index = DeliveryTerminalAtPilot();
+    if (Index != INDEX_NONE && Delivery.Initialize(Freight->Sites()))
+    {
+        const auto& Site = Freight->Sites()[Index];
+        if (IsValid(Ship) && IsShipLanded() && FVector::Dist(ShipPosition(), Site.Desk()) <= Delivery.Radius() * 1.e5)
+            return Delivery.BuyUpgrade(Site.Code, Id, Message);
+    }
+    Message = TEXT("Park the vessel at a regional freight hub to install an upgrade.");
+    return false;
+}
+
 bool ASurveyPawn::UseFreightTerminal()
 {
     if(bFlying || bRiding || bInCabin || !Freight)return false;
     FreightContext=Freight->TerminalAt(GetActorLocation());
     if(FreightContext==INDEX_NONE)return false;
+    if (DeliveryTerminalAtPilot() != INDEX_NONE && Delivery.Initialize(Freight->Sites()))
+    {
+        const auto& Site = Freight->Sites()[FreightContext];
+        const bool Parked = IsValid(Ship) && IsShipLanded() && FVector::Dist(ShipPosition(), Site.Desk()) <= Delivery.Radius() * 1.e5;
+        Delivery.OpenMarket(Site.Code, Parked);
+    }
     OpenNavigation();return true;
 }
 FString ASurveyPawn::TargetLabel(int I) const
@@ -247,6 +367,7 @@ bool ASurveyPawn::WriteCheckpoint()
     }
     if(WheelRegion!=INDEX_NONE) S->PilotLanded=false;
     S->Marks=Marks;S->Destination=Destination;S->Generation=SaveGeneration+1;
+    S->FreightEconomy = Delivery.Get();
     if(OrbitSystem)S->SystemSeconds=OrbitSystem->Seconds();
     if(const auto* B=FindQuantumBeacon(Destination);B&&Destination<0){S->AtlasDestination=B->Source;S->Destination=0;}
     // Repeated saves at the same state (e.g. Save and quit followed by window
@@ -425,6 +546,8 @@ bool ASurveyPawn::ContinueCheckpoint(bool Previous)
         const int Hangar=NearestHangar(Old);
         Destination=Hangar==0?0:Hangar+1;
     }
+    Delivery.Restore(Best->FreightEconomy, Best->Logistics);
+    if (IsValid(Freight)) Delivery.Initialize(Freight->Sites());
     SaveGeneration=LatestGeneration;NextSave=GetWorld()->GetTimeSeconds()+30.;
     Report(TEXT("Checkpoint restored"));return true;
 }

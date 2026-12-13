@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Contract generator shipment plan batch v2",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "marketEpoch",
+    "kind",
+    "plans",
+    "diagnostics"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "marketEpoch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "kind": {
+      "const": "shipmentPlans"
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/offer"
+      },
+      "minItems": 0,
+      "maxItems": 10000
+    },
+    "diagnostics": {
+      "type": "object",
+      "required": [
+        "reason",
+        "demandsWithWork",
+        "stockBlocked",
+        "routeBlocked",
+        "serviceBlocked",
+        "capacityBlocked"
+      ],
+      "properties": {
+        "reason": {
+          "enum": [
+            "planned",
+            "noDemand",
+            "insufficientStock",
+            "noFeasibleRoute",
+            "noEligibleService",
+            "capacityLimited",
+            "invalidConfiguration",
+            "invalidInput"
+          ]
+        },
+        "demandsWithWork": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stockBlocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "routeBlocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "serviceBlocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "capacityBlocked": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/-]{1,120}$"
+    },
+    "offer": {
+      "type": "object",
+      "required": [
+        "serviceType",
+        "quantity",
+        "shipmentSize",
+        "demandId",
+        "sourceType",
+        "worldStateVersion",
+        "cargoId",
+        "originNodeId",
+        "destinationNodeId",
+        "outstandingBefore",
+        "originAvailableBefore",
+        "planningId"
+      ],
+      "properties": {
+        "serviceType": {
+          "enum": [
+            "Economy",
+            "Standard",
+            "Priority",
+            "Express",
+            "Critical",
+            "Scheduled",
+            "Dedicated"
+          ]
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "shipmentSize": {
+          "enum": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL",
+            "XXL"
+          ]
+        },
+        "demandId": {
+          "$ref": "#/$defs/id"
+        },
+        "sourceType": {
+          "enum": [
+            "InventoryResupply",
+            "ProductionOutput",
+            "ConsumerOrder",
+            "ScheduledShipment",
+            "EquipmentReplacement",
+            "EmergencyRequest",
+            "Redistribution",
+            "ReturnLogistics"
+          ]
+        },
+        "worldStateVersion": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "cargoId": {
+          "$ref": "#/$defs/id"
+        },
+        "originNodeId": {
+          "$ref": "#/$defs/id"
+        },
+        "destinationNodeId": {
+          "$ref": "#/$defs/id"
+        },
+        "outstandingBefore": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "originAvailableBefore": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "planningId": {
+          "type": "string",
+          "pattern": "^FR/[A-Za-z0-9._:/-]+/[0-9]+/[0-9]+$"
+        }
+      }
+    }
+  }
+}

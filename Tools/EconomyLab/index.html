@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STAR-PROJECT | Economy Lab</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <main>
+    <h1>Economy Lab</h1>
+    <p>Compare freight strategies and reprice recorded flights.</p>
+    <div class="inputs">
+      <section>
+        <h2>Economy configuration</h2>
+        <label>Load LogisticsEconomy.json <input id="config-file" type="file" accept=".json,application/json"></label>
+        <label for="config">Edit JSON</label>
+        <textarea id="config" spellcheck="false" rows="12"></textarea>
+        <button id="export" type="button">Export configuration</button>
+      </section>
+      <section>
+        <h2>Route and flight records</h2>
+        <label>Reference route distance (km) <input id="distance" type="number" value="447" min="0.01" step="any"></label>
+        <label class="inline"><input id="quantum" type="checkbox" checked> Quantum route available</label>
+        <label>Import delivery telemetry <input id="telemetry" type="file" multiple accept=".json,application/json"></label>
+        <p id="records">No flight records loaded. The reference distance comes from the repository’s Meridian freight documentation.</p>
+        <button id="calculate" type="button">Calculate</button>
+      </section>
+    </div>
+    <p id="status" role="status"></p>
+    <section>
+      <h2>Reference quote</h2>
+      <dl id="quote"></dl>
+    </section>
+    <section id="comparison" hidden>
+      <h2>Recorded and repriced flights</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>File</th><th>Elapsed (min)</th><th>Manual (km)</th><th>Recorded reward</th>
+            <th>Repriced reward</th><th>Recorded net</th><th>Repriced net</th></tr></thead>
+          <tbody id="flights"></tbody>
+        </table>
+      </div>
+      <button id="export-results" type="button">Export comparison CSV</button>
+    </section>
+    <section>
+      <h2>Monte Carlo experiments</h2>
+      <div class="inputs">
+        <label>Seed <input type="number" step="1" id="simulation-seed" value="84127"></label>
+        <label>Generated contracts per strategy <input type="number" id="simulation-count" min="10000" max="100000" step="1" value="10000"></label>
+        <label>Strategy <select id="simulation-strategy"></select></label>
+        <label>Careers <select id="simulation-careers"><option>20</option><option>200</option><option>1000</option></select></label>
+        <label>Import exported network.json <input id="simulation-network" type="file" accept=".json,application/json"></label>
+      </div>
+      <button id="simulate" type="button">Run experiment</button>
+      <button id="simulation-csv" type="button" disabled>Export simulation CSV</button>
+      <button id="simulation-json" type="button" disabled>Export simulation JSON</button>
+      <label>Sensitivity parameter <select id="sensitivity">
+        <option value="labor">Labor rate</option><option value="quantum">Quantum cost</option>
+        <option value="timeCost">Operating time cost</option><option value="balance">Initial balance</option>
+        <option value="capacity">Mass capacity</option><option value="haulMultiplier">Market multiplier maximum</option>
+      </select></label>
+      <button id="sensitivity-run" type="button">Compare ±20%</button>
+      <p id="sensitivity-results" role="status"></p>
+      <p id="simulation-status" role="status"></p>
+      <div class="table-wrap">
+        <table id="simulation-comparison" hidden>
+          <thead><tr><th>Strategy</th><th>Attempts</th><th>Completed</th><th>CR per hour</th>
+            <th>Insolvency</th><th>Utilization</th><th>Empty returns</th><th>Supply</th><th>Demand</th></tr></thead>
+          <tbody id="simulation-results"></tbody>
+        </table>
+      </div>
+      <div id="simulation-plots" hidden>
+        <label>Show charts for <select id="simulation-detail"></select></label>
+        <div class="inputs">
+          <figure><figcaption>Profit distribution by contract (CR)</figcaption>
+            <canvas id="profit-chart" width="420" height="210" aria-label="Contract profit histogram"></canvas></figure>
+          <figure><figcaption>Reward (CR) versus duration (min)</figcaption>
+            <canvas id="reward-chart" width="420" height="210" aria-label="Reward and duration scatterplot"></canvas></figure>
+          <figure><figcaption>Career balances (CR)</figcaption>
+            <canvas id="balance-chart" width="420" height="210" aria-label="Balance over orders across 20 simulated careers"></canvas></figure>
+          <figure><figcaption>Net income by tier and difficulty</figcaption><div id="income-by-group"></div></figure>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

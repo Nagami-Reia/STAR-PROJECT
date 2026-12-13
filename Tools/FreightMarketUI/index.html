@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Freight Market | STAR-PROJECT</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/market.css">
+  <script type="module" src="src/app.mjs"></script>
+</head>
+<body>
+  <header id="masthead"></header>
+  <nav id="market-nav"></nav>
+  <main id="workspace">
+    <aside id="filters"></aside>
+    <div id="left-split" class="split" role="separator" aria-orientation="vertical" aria-label="Resize filters" tabindex="0"></div>
+    <section id="center">
+      <section id="book">
+        <div id="book-toolbar"></div>
+        <div id="book-scroll"></div>
+        <div id="book-footer"></div>
+      </section>
+      <div id="map-split" class="split horizontal" role="separator" aria-orientation="horizontal" aria-label="Resize map" tabindex="0"></div>
+      <section id="map-panel"></section>
+    </section>
+    <div id="right-split" class="split" role="separator" aria-orientation="vertical" aria-label="Resize inspector" tabindex="0"></div>
+    <aside id="inspector"></aside>
+  </main>
+  <footer id="statusbar"></footer>
+  <dialog id="modal"></dialog>
+  <div id="announcement" role="status" aria-live="polite"></div>
+  <input id="snapshot-file" type="file" accept=".json,application/json" hidden>
+</body>
+</html>

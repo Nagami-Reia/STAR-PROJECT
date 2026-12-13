@@ -1,0 +1,36 @@
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--surface)}
+h1{font-size:22px}
+main{max-width:1450px;padding:16px;margin:auto}
+.controls{padding:10px;border:1px solid var(--line);background:var(--surface)}
+.controls label,.action-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.action-row+.action-row{margin-top:7px}
+select,input{padding:4px 7px;min-height:30px}
+input[type=number]{width:65px}
+.report{padding:8px 11px;margin:10px 0;background:var(--secondary);border-left:2px solid var(--amber);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#outcome{font-weight:700}
+#environment{color:var(--secondary-ink)}
+#inspectors{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
+article{min-width:0;background:var(--surface);border:1px solid var(--line);grid-column:span 4}
+.registry,.plan{grid-column:span 8}
+.objectives{grid-column:span 8}
+.events,.deadlines{grid-column:span 4}
+h2{font-size:13px;border-bottom:1px solid var(--line);padding:8px 10px}
+dl{display:grid;grid-template-columns:1fr 1.01fr;gap:6px;padding:10px}
+dt{color:var(--secondary-ink)}
+dd{overflow-wrap:anywhere}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;vertical-align:middle;border-bottom:1px solid var(--line-subtle)}
+th,.summary{background:var(--secondary);color:var(--secondary-ink)}
+td button{min-height:25px;padding:2px 6px}
+td button[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+.summary{padding:7px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}
+.problem{padding:6px 8px;border-top:1px solid var(--line-subtle);color:var(--critical)}
+.note{padding:8px;color:var(--secondary-ink)}
+tr[data-phase="Completed"]{color:var(--ok)}
+tr[data-phase="Available"],tr[data-phase="Active"]{color:var(--accent)}
+tr[data-phase="Blocked"],tr[data-phase="Failed"]{color:var(--critical)}
+tr[data-phase="Locked"]{color:var(--muted)}
+table .controls-cell{min-width:56px;white-space:nowrap}
+@media(max-width:850px){#inspectors{display:block}article{margin-bottom:10px}}
+@media(max-width:600px){main{padding:10px}header{padding:10px}header .pill{white-space:normal}}

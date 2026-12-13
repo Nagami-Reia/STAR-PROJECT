@@ -1,0 +1,20 @@
+body.specimen{display:block;height:auto;min-height:100dvh;overflow:auto}
+.specimen #masthead{gap:var(--s5);justify-content:flex-start}
+.examples{max-width:1150px;margin:auto;padding:var(--s6);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.examples h1{grid-column:1/-1;font-size:25px;padding-bottom:var(--s2);border-bottom:1px solid var(--line);font-weight:700}
+.specimen-section{background:var(--surface);border:1px solid var(--line);min-width:0}
+.specimen-section h2{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+.specimen-body{padding:var(--s3)}
+.swatches,.spacing,.specimen-row{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.swatches>div{flex:1 1 57px;font-size:10px}
+.swatches i{width:100%;height:23px;border:1px solid var(--line);display:block;margin-bottom:3px}
+.specimen-row{margin-top:var(--s3)}
+.type-title{font-size:19px;font-weight:700}
+.spacing{margin-top:var(--s3)}
+.spacing i{height:5px;background:var(--accent);display:block}
+.specimen-symbols{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:8px;margin-bottom:8px}
+.specimen-symbols div{min-height:51px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;color:var(--secondary-ink);text-align:center}
+.specimen-symbols svg{color:var(--accent)}
+.specimen .focus-sample{outline:2px solid var(--accent);outline-offset:-2px}
+.specimen .status-samples span{display:inline-flex;align-items:center;gap:4px}
+@media(max-width:720px){.examples{grid-template-columns:minmax(0,1fr);padding:var(--s3)}}
